@@ -19,6 +19,7 @@ export const ROUTES = {
   supportChat: "/help/chat",
   listings: "/account/listings",
   newListing: "/account/listings/new",
+  payouts: "/account/payouts",
   cancellation: "/cancellation-policy",
   trust: "/trust-and-safety",
   hostStandards: "/host-standards",
@@ -115,3 +116,19 @@ export const MENU_ITEM =
   "flex w-full items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
 export const NAV_LINK =
   "text-label-lg text-on-surface-variant hover:text-primary aria-[current=page]:text-on-surface aria-[current=page]:font-semibold transition-colors duration-state-change"
+
+// Filter / tab chip (CHIP in design/pug/components/section.pug)
+export const CHIP = {
+  base: "inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change",
+  off: "bg-surface-lowest border-outline-variant text-on-surface hover:border-primary",
+  on: "bg-primary border-primary text-on-primary",
+}
+
+// Heading of the account pages built from the design (+accountPage in design/pug/components/account),
+// keyed by path. Starter pages not listed here keep their own heading.
+export const ACCOUNT_PAGES: Record<string, { title: string; text: string }> = {
+  [ROUTES.accountSettings]: {
+    title: "Account settings",
+    text: "Your photo, name, email, phone, password and payment methods. Payouts appear once you post a listing.",
+  },
+}

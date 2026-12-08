@@ -84,6 +84,162 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
   return updateRes
 }
 
+// Result of an account settings form (name, phone, password)
+export type SettingsFormState =
+  | { state: "success" }
+  | { state: "error"; error: string }
+  | null
+
+const errorText = (error: unknown) =>
+  error instanceof Error ? error.message : String(error)
+
+export async function updateCustomerName(
+  _currentState: SettingsFormState,
+  formData: FormData
+): Promise<SettingsFormState> {
+  const first_name = String(formData.get("first_name") ?? "").trim()
+  const last_name = String(formData.get("last_name") ?? "").trim()
+
+  if (!first_name || !last_name) {
+    return { state: "error", error: "Enter your first and last name." }
+  }
+
+  try {
+    await updateCustomer({ first_name, last_name })
+    return { state: "success" }
+  } catch (error) {
+    return { state: "error", error: errorText(error) }
+  }
+}
+
+export async function updateCustomerPhone(
+  _currentState: SettingsFormState,
+  formData: FormData
+): Promise<SettingsFormState> {
+  const phone = String(formData.get("phone") ?? "").trim()
+  const digits = phone.replace(/\D/g, "").replace(/^1(?=\d{10})/, "")
+
+  if (digits.length !== 10) {
+    return {
+      state: "error",
+      error: "Enter a 10-digit US phone number, e.g. (415) 890-3412.",
+    }
+  }
+
+  const formatted = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
+
+  try {
+    await updateCustomer({ phone: formatted })
+    return { state: "success" }
+  } catch (error) {
+    return { state: "error", error: errorText(error) }
+  }
+}
+
+// Checks the current password on the backend (POST /store/customers/me/password),
+// then logs in again with the new one: a password change stops older tokens from
+// being renewed, so the session continues on a fresh token.
+export async function updateCustomerPassword(
+  _currentState: SettingsFormState,
+  formData: FormData
+): Promise<SettingsFormState> {
+  const current_password = String(formData.get("current_password") ?? "")
+  const new_password = String(formData.get("new_password") ?? "")
+  const repeat_password = String(formData.get("repeat_password") ?? "")
+
+  if (new_password.length < 8 || !/[^A-Za-z]/.test(new_password)) {
+    return {
+      state: "error",
+      error: "Use at least 8 characters with a number or symbol.",
+    }
+  }
+  if (new_password !== repeat_password) {
+    return { state: "error", error: "The new passwords don't match." }
+  }
+  if (new_password === current_password) {
+    return {
+      state: "error",
+      error: "The new password must differ from the current one.",
+    }
+  }
+
+  const customer = await retrieveCustomer()
+  if (!customer) {
+    return { state: "error", error: "Your session has ended. Log in again." }
+  }
+
+  try {
+    await sdk.client.fetch("/store/customers/me/password", {
+      method: "POST",
+      body: { current_password, new_password },
+      headers: await getAuthHeaders(),
+    })
+  } catch (error) {
+    return { state: "error", error: errorText(error) }
+  }
+
+  try {
+    const token = await sdk.auth.login("customer", "emailpass", {
+      email: customer.email,
+      password: new_password,
+    })
+    if (typeof token === "string") {
+      await setAuthToken(token)
+    }
+  } catch {
+    // The password is changed; at worst the customer logs in again later
+  }
+
+  return { state: "success" }
+}
+
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"]
+
+// Sends the profile photo (cropped and scaled in the browser) to
+// POST /store/customers/me/avatar, which stores it with the File Module
+export async function updateCustomerAvatar(
+  formData: FormData
+): Promise<SettingsFormState> {
+  const photo = formData.get("photo")
+
+  if (!(photo instanceof Blob) || !AVATAR_TYPES.includes(photo.type)) {
+    return { state: "error", error: "Choose a JPEG, PNG or WebP photo." }
+  }
+  if (photo.size > 2 * 1024 * 1024) {
+    return { state: "error", error: "The photo is larger than 2 MB." }
+  }
+
+  try {
+    await sdk.client.fetch("/store/customers/me/avatar", {
+      method: "POST",
+      body: {
+        mime_type: photo.type,
+        content: Buffer.from(await photo.arrayBuffer()).toString("base64"),
+      },
+      headers: await getAuthHeaders(),
+    })
+  } catch (error) {
+    return { state: "error", error: errorText(error) }
+  }
+
+  revalidateTag(await getCacheTag("customers"), { expire: 0 })
+  return { state: "success" }
+}
+
+export async function removeCustomerAvatar(): Promise<SettingsFormState> {
+  try {
+    await sdk.client.fetch("/store/customers/me/avatar", {
+      method: "DELETE",
+      headers: await getAuthHeaders(),
+    })
+  } catch (error) {
+    return { state: "error", error: errorText(error) }
+  }
+
+  revalidateTag(await getCacheTag("customers"), { expire: 0 })
+  return { state: "success" }
+}
+
 export async function signup(
   _currentState: unknown,
   formData: FormData

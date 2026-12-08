@@ -57,6 +57,7 @@ type FormFieldProps = {
   hint?: string
   link?: { label: string; href: string }
   required?: boolean
+  readOnly?: boolean
   optional?: boolean
   autoComplete?: string
   phone?: boolean
@@ -78,6 +79,7 @@ export function FormField({
   hint,
   link,
   required,
+  readOnly,
   optional,
   autoComplete,
   phone,
@@ -131,6 +133,7 @@ export function FormField({
           type={isPassword && showPassword ? "text" : type}
           placeholder={placeholder || " "}
           required={required}
+          readOnly={readOnly}
           minLength={minLength}
           pattern={pattern}
           title={title}

@@ -3,6 +3,7 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import HeaderDropdown from "@modules/layout/components/header-dropdown"
 import Icon from "@modules/layout/components/icon"
+import Avatar from "@modules/layout/components/avatar"
 import Logo from "@modules/layout/components/logo"
 import NavLink from "@modules/layout/components/nav-link"
 import SignOutButton from "@modules/layout/components/sign-out-button"
@@ -25,18 +26,6 @@ import {
 // browser (useSessionPerson); until it is known the actions area stays empty.
 
 type Size = "desktop" | "tablet" | "mobile"
-
-function Avatar({ person, className }: { person: Person; className: string }) {
-  return (
-    <span
-      role="img"
-      aria-label={person.name}
-      className={`rounded-full bg-primary-subtle text-primary border border-outline-variant shrink-0 inline-flex items-center justify-center text-label-md ${className}`}
-    >
-      {person.initials}
-    </span>
-  )
-}
 
 function MenuIdentity({ person }: { person: Person }) {
   return (

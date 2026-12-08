@@ -1,11 +1,13 @@
 import { HttpTypes } from "@medusajs/types"
 
-// What the header shows about the signed-in traveler
+// What the header and account pages show about the signed-in traveler
 export type Person = {
   name: string
   shortName: string
   initials: string
   email: string
+  // Profile photo uploaded in account settings (customer.metadata.avatar_url)
+  avatarUrl: string | null
 }
 
 export const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
@@ -15,11 +17,13 @@ export const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
   const shortName = first ? (last ? `${first} ${last[0]}.` : first) : name
   const initials =
     (first[0] ?? "") + (last[0] ?? "") || customer.email[0] || "?"
+  const avatarUrl = customer.metadata?.avatar_url
 
   return {
     name,
     shortName,
     initials: initials.toUpperCase(),
     email: customer.email,
+    avatarUrl: typeof avatarUrl === "string" && avatarUrl ? avatarUrl : null,
   }
 }
