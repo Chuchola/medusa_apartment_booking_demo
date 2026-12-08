@@ -214,7 +214,6 @@ claude mcp add --transport http medusa-cloud https://cloud.medusajs.com/mcp # or
 ## Git
 
 - **Commit straight to `main`.** Don't create feature branches and don't ask which branch to use.
-- **Commit all changes when a task is done**, without asking first. One commit per task, with a clear subject line and a body that explains what changed and why.
 - **Commits are authored by the repository owner**: the git user already configured in this repository. Never override the author (`--author`, `-c user.name`, `-c user.email`) or change the git config.
 - Don't push, rewrite history (`rebase`, `--amend` of pushed commits, `reset --hard`) or force anything unless asked.
 
