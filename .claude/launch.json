@@ -4,8 +4,16 @@
     {
       "name": "design",
       "runtimeExecutable": "node",
-      "runtimeArgs": [".claude/scripts/serve-design.mjs", "4173"],
+      "runtimeArgs": [
+        ".claude/scripts/serve-design.mjs",
+        "4173"
+      ],
       "port": 4173
+    },
+    {
+      "name": "storefront",
+      "url": "http://localhost:8000",
+      "port": 8000
     }
   ]
 }

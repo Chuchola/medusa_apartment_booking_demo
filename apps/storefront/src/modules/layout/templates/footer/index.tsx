@@ -1,215 +1,122 @@
-import { listCategories } from "@lib/data/categories";
-import { listCollections } from "@lib/data/collections";
-import { Text, clx } from "@modules/common/components/ui";
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import Icon from "@modules/layout/components/icon"
+import Logo from "@modules/layout/components/logo"
+import { CONTAINER, FOOTER_COLUMNS, ROUTES } from "@modules/layout/site-map"
 
-import LocalizedClientLink from "@modules/common/components/localized-client-link";
-import MedusaCTA from "@modules/layout/components/medusa-cta";
+// Site footer ported from design/pug/components/footer.pug: one variant per breakpoint,
+// columns collapse into <details> accordions on mobile.
 
-export default async function Footer() {
-  const [{ collections }, productCategories] = await Promise.all([
-    listCollections({ fields: "id,handle,title" }),
-    listCategories({
-      fields:
-        "id,name,handle,parent_category_id,category_children.id,category_children.name,category_children.handle",
-    }),
-  ]);
+type Size = "desktop" | "tablet" | "mobile"
+
+const FOOTER_GRID: Record<Size, string> = {
+  desktop: "grid grid-cols-[1.5fr_1fr_1fr_1fr] gap-gutter-xl",
+  tablet: "grid grid-cols-3 gap-gutter-xl",
+  mobile: "grid grid-cols-1 gap-gutter-xl",
+}
+
+function FooterVariant({ size }: { size: Size }) {
+  const isMobile = size === "mobile"
 
   return (
-    <footer className="border-t border-ui-border-base w-full">
-      <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
+    <footer className="py-section">
+      <div
+        className={`${FOOTER_GRID[size]} pb-gutter-xl border-b border-outline-variant`}
+      >
+        <div
+          className={`flex flex-col gap-gutter-sm max-w-xs ${
+            size === "tablet" ? "col-span-3" : ""
+          }`}
+        >
+          <Logo size="sm" />
+          <p className="text-body-sm text-on-surface-variant text-pretty">
+            Curated countryside cottages, A-frame cabins, and architectural
+            glampings across the United States.
+          </p>
+        </div>
+        {FOOTER_COLUMNS.map((col) =>
+          isMobile ? (
+            <details
+              key={col.title}
+              className="border-t border-outline-variant pt-gutter-md"
             >
-              Medusa Store
-            </LocalizedClientLink>
-          </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-            {productCategories && productCategories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
-                >
-                  {productCategories?.slice(0, 6).map((c) => {
-                    if (c.parent_category_id) {
-                      return;
-                    }
-
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null;
-
-                    return (
-                      <li
-                        className="flex flex-col gap-2 text-ui-fg-subtle txt-small"
-                        key={c.id}
-                      >
-                        <LocalizedClientLink
-                          className={clx(
-                            "hover:text-ui-fg-base",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
-                          data-testid="category-link"
-                        >
-                          {c.name}
-                        </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="hover:text-ui-fg-base"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-            {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-ui-fg-subtle txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
-                    <li key={c.id}>
-                      <LocalizedClientLink
-                        className="hover:text-ui-fg-base"
-                        href={`/collections/${c.handle}`}
-                      >
-                        {c.title}
-                      </LocalizedClientLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
-              </span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/shipping"
-                  >
-                    Shipping information
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/returns"
-                  >
-                    Return policy
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/terms"
-                  >
-                    Terms of service
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/privacy"
-                  >
-                    Privacy policy
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/contact"
-                  >
-                    Contact
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/search"
-                  >
-                    Search
-                  </LocalizedClientLink>
-                </li>
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                <span>{col.title}</span>
+                <Icon
+                  name="chevronDown"
+                  className="w-4 h-4 text-on-surface-variant"
+                />
+              </summary>
+              <ul className="flex flex-col gap-gutter-sm pt-gutter-sm">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <LocalizedClientLink
+                      href={link.href}
+                      className="text-body-md text-on-surface-variant hover:text-primary"
+                    >
+                      {link.label}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
               </ul>
-            </div>
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">Medusa</span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <a
-                    href="https://github.com/medusajs"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    GitHub
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://docs.medusajs.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Documentation
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/medusajs/dtc-starter"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Source code
-                  </a>
-                </li>
+            </details>
+          ) : (
+            <nav
+              key={col.title}
+              aria-label={col.title}
+              className="flex flex-col gap-gutter-sm"
+            >
+              <h3 className="text-title-sm text-on-surface">{col.title}</h3>
+              <ul className="flex flex-col gap-gutter-sm">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <LocalizedClientLink
+                      href={link.href}
+                      className="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                    >
+                      {link.label}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
               </ul>
-            </div>
-          </div>
-        </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
-          <Text className="txt-compact-small">
-            © {new Date().getFullYear()} Medusa Store. All rights reserved.
-          </Text>
-          <MedusaCTA />
-        </div>
+            </nav>
+          )
+        )}
+      </div>
+      <div className="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+        <span className="text-body-sm">
+          © {new Date().getFullYear()} bookiland Inc.
+        </span>
+        <LocalizedClientLink
+          href={ROUTES.privacy}
+          className="text-body-sm hover:text-primary"
+        >
+          Privacy
+        </LocalizedClientLink>
+        <LocalizedClientLink
+          href={ROUTES.terms}
+          className="text-body-sm hover:text-primary"
+        >
+          Terms
+        </LocalizedClientLink>
       </div>
     </footer>
-  );
+  )
+}
+
+export default function Footer() {
+  return (
+    <div className="mt-section-lg bg-surface-lowest border-t border-outline-variant">
+      <div className={CONTAINER}>
+        <div className="hidden lg:block">
+          <FooterVariant size="desktop" />
+        </div>
+        <div className="hidden md:block lg:hidden">
+          <FooterVariant size="tablet" />
+        </div>
+        <div className="md:hidden">
+          <FooterVariant size="mobile" />
+        </div>
+      </div>
+    </div>
+  )
 }
