@@ -32,6 +32,15 @@
         "storefront:dev"
       ],
       "port": 8000
+    },
+    {
+      "name": "dashboard",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "run",
+        "dashboard:dev"
+      ],
+      "port": 5173
     }
   ]
 }

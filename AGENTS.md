@@ -2,7 +2,7 @@
 
 ## Overview
 
-Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backend (`@medusajs/medusa` 2.x, Node 22.22+, PostgreSQL 15+) and an optional Next.js storefront.
+Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backend (`@medusajs/medusa` 2.x, Node 22.22+, PostgreSQL 15+), an admin dashboard (an editable copy of `@medusajs/dashboard`) and an optional Next.js storefront.
 
 ## Before You Start
 
@@ -24,7 +24,8 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 | Events / cron | `apps/backend/src/subscribers/`, `apps/backend/src/jobs/` | `@medusajs/framework` |
 | Product search index | `apps/backend/src/search/` | `@medusajs/framework` (`/types` `SearchTypes`) |
 | One-off scripts | `apps/backend/src/scripts/` (run with `medusa exec`) | `@medusajs/cli` |
-| Admin widgets / pages | `apps/backend/src/admin/` | `@medusajs/admin-sdk`, `@medusajs/ui`, `@medusajs/icons` |
+| Admin layout, core pages, menus | `apps/dashboard/src/` | [apps/dashboard/AGENTS.md](./apps/dashboard/AGENTS.md), [docs/admin-dashboard.md](./docs/admin-dashboard.md) |
+| Admin widgets / pages (extensions) | `apps/backend/src/admin/` (loaded by `apps/dashboard`) | `@medusajs/admin-sdk`, `@medusajs/ui`, `@medusajs/icons` |
 | Module/plugin config | `apps/backend/medusa-config.ts` | `@medusajs/framework` |
 | Tests | `apps/backend/integration-tests/`, `src/**/__tests__/` | `@medusajs/test-utils` |
 | Storefront API calls | `apps/storefront/src/lib/data/` | `@medusajs/js-sdk`, `@medusajs/types` (`HttpTypes`) |
@@ -50,6 +51,7 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 │   │       ├── search/           # Product search index definition
 │   │       ├── subscribers/      # Event subscribers
 │   │       └── workflows/        # Workflows and workflow steps
+│   ├── dashboard/                # Admin dashboard (@dtc/dashboard): copy of @medusajs/dashboard, Vite, :5173
 │   └── storefront/               # OPTIONAL Next.js storefront (@dtc/storefront)
 │       └── src/
 │           ├── app/              # Next.js App Router routes
@@ -85,7 +87,8 @@ Run from the repo root unless noted. Turbo skips missing apps automatically.
 
 ```bash
 <pm> run dev                # all apps
-<pm> run backend:dev        # backend only (http://localhost:9000, admin at /app)
+<pm> run backend:dev        # backend only (http://localhost:9000; built-in admin disabled)
+<pm> run dashboard:dev      # admin dashboard (http://localhost:5173, needs the backend)
 <pm> run storefront:dev     # storefront only (http://localhost:8000)
 ```
 
@@ -102,9 +105,10 @@ Run from the repo root unless noted. Turbo skips missing apps automatically.
 <pm> run lint                          # all apps via turbo
 cd apps/backend && <pm> run lint       # medusa lint
 cd apps/storefront && <pm> run lint    # eslint (flat config)
+cd apps/dashboard && <pm> run typecheck && <pm> run test   # dashboard (ignored by root ESLint)
 ```
 
-### Test (backend only; the storefront has no test suite)
+### Test (backend; the dashboard has its own vitest suite, the storefront none)
 
 Run the suites from `apps/backend` — it defines no plain `test` script, so the root `<pm> run test` runs nothing there.
 

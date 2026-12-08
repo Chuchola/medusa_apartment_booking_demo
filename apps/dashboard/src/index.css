@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@medusajs/ui-preset/theme.css";
+@import "./app.css";
+
+/* Classes used by the compiled @medusajs/ui components */
+@source "../node_modules/@medusajs/ui/dist";
