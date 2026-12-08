@@ -13,6 +13,11 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // Listing photos pass through a server action (scaled in the browser to
+    // about 1 MB; the backend accepts up to 5 MB)
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   async headers() {
     return [
       {

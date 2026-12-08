@@ -3,7 +3,18 @@ import {
   configureStoreSearch,
   defineMiddlewares,
   validateAndTransformBody,
+  validateAndTransformQuery,
 } from '@medusajs/framework/http'
+
+import {
+  AdminGetListingsParams,
+  AdminReviewListing,
+} from './admin/listings/validators'
+import {
+  StoreAddListingPhoto,
+  StoreCreateListing,
+  StoreUpdateListing,
+} from './store/listings/validators'
 
 import { StoreUpdateCustomerAvatar } from './store/customers/me/avatar/validators'
 import { StoreUpdateCustomerPassword } from './store/customers/me/password/validators'
@@ -33,6 +44,39 @@ export default defineMiddlewares({
       method: ['DELETE'],
       matcher: '/store/customers/me/avatar',
       middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    // Listings: every signed-in customer can host
+    {
+      matcher: '/store/listings*',
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    {
+      method: ['POST'],
+      matcher: '/store/listings',
+      middlewares: [validateAndTransformBody(StoreCreateListing)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/store/listings/:id',
+      middlewares: [validateAndTransformBody(StoreUpdateListing)],
+    },
+    // Listing photos: one base64 image per request, so the body limit is raised
+    {
+      method: ['POST'],
+      matcher: '/store/listings/:id/photos',
+      bodyParser: { sizeLimit: '8mb' },
+      middlewares: [validateAndTransformBody(StoreAddListingPhoto)],
+    },
+    // Listing moderation (admin routes require a signed-in user by default)
+    {
+      method: ['GET'],
+      matcher: '/admin/listings',
+      middlewares: [validateAndTransformQuery(AdminGetListingsParams, {})],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/listings/:id/review',
+      middlewares: [validateAndTransformBody(AdminReviewListing)],
     },
     // The product index declares filterable `status` and `sales_channel_ids`, so
     // the route narrows it to published products in the key's sales channels.

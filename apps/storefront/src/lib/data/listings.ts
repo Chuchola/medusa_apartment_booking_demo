@@ -1,0 +1,128 @@
+"use server"
+
+import { sdk } from "@lib/config"
+import { revalidateTag } from "next/cache"
+
+import { getAuthHeaders, getCacheTag } from "./cookies"
+
+// A host's listing as /store/listings returns it (apps/backend/src/workflows/listings/utils.ts)
+export type Listing = {
+  id: string
+  status: "draft" | "pending" | "published" | "rejected"
+  title: string
+  description: string
+  handle: string | null
+  product_id: string | null
+  property_type: string
+  guests: number
+  bedrooms: number
+  beds: number
+  baths: number
+  address_1: string | null
+  address_2: string | null
+  city: string | null
+  province: string | null
+  postal_code: string | null
+  amenities: string[]
+  price: number | null
+  cleaning_fee: number | null
+  booking_mode: "request" | "instant"
+  check_in_time: string
+  check_out_time: string
+  min_nights: number
+  cancellation_policy: "flexible" | "moderate" | "strict"
+  house_rules: string | null
+  photos: { id: string; url: string }[]
+  submitted_at: string | null
+  reviewed_at: string | null
+  review_note: string | null
+  // Wizard steps still to fill before submitting
+  missing: string[]
+}
+
+export type ListingResult =
+  | { listing: Listing; error?: never }
+  | { listing?: never; error: string }
+
+const errorText = (error: unknown) =>
+  error instanceof Error && error.message
+    ? error.message
+    : "Something went wrong. Try again."
+
+const send = async (
+  path: string,
+  body: Record<string, unknown>
+): Promise<ListingResult> => {
+  try {
+    const { listing } = await sdk.client.fetch<{ listing: Listing }>(path, {
+      method: "POST",
+      body,
+      headers: await getAuthHeaders(),
+    })
+    return { listing }
+  } catch (error) {
+    return { error: errorText(error) }
+  }
+}
+
+// One of the signed-in host's listings; null if it isn't theirs
+export async function retrieveListing(id: string): Promise<Listing | null> {
+  const headers = await getAuthHeaders()
+  if (!("authorization" in headers)) return null
+
+  return sdk.client
+    .fetch<{ listing: Listing }>(`/store/listings/${id}`, {
+      method: "GET",
+      headers,
+      cache: "no-store",
+    })
+    .then(({ listing }) => listing)
+    .catch(() => null)
+}
+
+// Wizard step 1: starts the draft
+export async function createListing(
+  details: Record<string, unknown>
+): Promise<ListingResult> {
+  return send("/store/listings", details)
+}
+
+// Any later step; only the fields sent change
+export async function updateListing(
+  id: string,
+  data: Record<string, unknown>
+): Promise<ListingResult> {
+  return send(`/store/listings/${id}`, data)
+}
+
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"]
+
+// One photo (scaled in the browser) to the end of the listing's photos
+export async function addListingPhoto(
+  id: string,
+  formData: FormData
+): Promise<ListingResult> {
+  const photo = formData.get("photo")
+
+  if (!(photo instanceof Blob) || !PHOTO_TYPES.includes(photo.type)) {
+    return { error: "Choose a JPEG, PNG or WebP photo." }
+  }
+  if (photo.size > 5 * 1024 * 1024) {
+    return { error: "The photo is larger than 5 MB." }
+  }
+
+  return send(`/store/listings/${id}/photos`, {
+    mime_type: photo.type,
+    content: Buffer.from(await photo.arrayBuffer()).toString("base64"),
+  })
+}
+
+// Sends the listing to moderation. The host's customer record gets
+// has_listing, so the cached customer is refreshed (payouts in settings).
+export async function submitListing(id: string): Promise<ListingResult> {
+  const result = await send(`/store/listings/${id}/submit`, {})
+  if (result.listing) {
+    revalidateTag(await getCacheTag("customers"), { expire: 0 })
+  }
+  return result
+}

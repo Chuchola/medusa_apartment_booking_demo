@@ -244,6 +244,7 @@ export function TextAreaField({
   maxLength,
   placeholder,
   hint,
+  defaultValue,
 }: {
   id: string
   name?: string
@@ -254,6 +255,7 @@ export function TextAreaField({
   maxLength?: number
   placeholder?: string
   hint?: string
+  defaultValue?: string
 }) {
   const hintId = hint ? `${id}-hint` : undefined
 
@@ -268,6 +270,7 @@ export function TextAreaField({
         minLength={minLength}
         maxLength={maxLength}
         placeholder={placeholder || " "}
+        defaultValue={defaultValue}
         aria-describedby={hintId}
         className={`${FIELD} resize-y`}
       />

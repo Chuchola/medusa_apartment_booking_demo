@@ -18,7 +18,8 @@ export const ROUTES = {
   contact: "/help#contact",
   supportChat: "/help/chat",
   listings: "/account/listings",
-  newListing: "/account/listings/new",
+  // Outside /account: the wizard has no account sidebar (design page 16)
+  newListing: "/listings/new",
   payouts: "/account/payouts",
   cancellation: "/cancellation-policy",
   trust: "/trust-and-safety",

@@ -12,5 +12,7 @@ module.exports = defineConfig({
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
     }
-  }
+  },
+  // Stays posted by hosts, linked to a product and to the host customer
+  modules: [{ resolve: './src/modules/listing' }],
 })

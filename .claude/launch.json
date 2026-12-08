@@ -23,6 +23,15 @@
         "backend:dev"
       ],
       "port": 9000
+    },
+    {
+      "name": "storefront-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "run",
+        "storefront:dev"
+      ],
+      "port": 8000
     }
   ]
 }

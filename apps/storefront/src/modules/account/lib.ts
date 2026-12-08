@@ -12,6 +12,6 @@ export const tripCount = (customer: HttpTypes.StoreCustomer) =>
     ?.length ?? 0
 
 // Any user can post a listing; once they have one, payouts show in settings.
-// Listings are not built yet: the listing wizard is expected to set metadata.has_listing.
+// Submitting a listing for review sets metadata.has_listing (backend submit-listing workflow).
 export const hasListing = (customer: HttpTypes.StoreCustomer) =>
   customer.metadata?.has_listing === true
