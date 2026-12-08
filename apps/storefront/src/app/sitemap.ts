@@ -10,7 +10,13 @@ const STATIC_PATHS = [
   "/returns",
   "/terms",
   "/privacy",
-  "/contact",
+  "/help",
+  "/list-your-cabin",
+  "/cancellation-policy",
+  "/trust-and-safety",
+  "/host-standards",
+  "/host-protection",
+  "/sustainability-guide",
 ]
 const PAGE_SIZE = 200
 

@@ -54,7 +54,15 @@ ${links.join("\n")}
 - [Return policy](${base}/returns)
 - [Terms of service](${base}/terms)
 - [Privacy policy](${base}/privacy)
-- [Contact](${base}/contact)
+- [Cancellation policy](${base}/cancellation-policy)
+- [Trust & safety](${base}/trust-and-safety)
+- [Help Center and contact](${base}/help)
+
+## Hosting
+- [List your cabin](${base}/list-your-cabin)
+- [Host standards](${base}/host-standards)
+- [Host protection](${base}/host-protection)
+- [Sustainability guide](${base}/sustainability-guide)
 
 ## For agents
 - [Sitemap](${origin}/sitemap.xml)

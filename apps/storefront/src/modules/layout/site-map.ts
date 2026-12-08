@@ -15,7 +15,10 @@ export const ROUTES = {
   inbox: "/account/inbox",
   hosting: "/list-your-cabin",
   support: "/help",
-  contact: "/contact",
+  contact: "/help#contact",
+  supportChat: "/help/chat",
+  listings: "/account/listings",
+  newListing: "/account/listings/new",
   cancellation: "/cancellation-policy",
   trust: "/trust-and-safety",
   hostStandards: "/host-standards",
@@ -90,6 +93,20 @@ export const BTN = {
   ghost:
     "inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change",
   icon: "inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low transition-colors duration-state-change",
+  link: "inline-flex items-center gap-gutter-xs text-label-lg text-primary hover:underline",
+}
+
+// Cards are 12px hairline tiles; TILE is a flat inset panel (design/pug/components/section.pug)
+export const CARD = "rounded-md bg-surface-lowest border border-outline-variant"
+export const TILE = "rounded bg-surface-low"
+export const EYEBROW = "text-label-md uppercase tracking-wider text-primary"
+export const BADGE = {
+  base: "inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase",
+  superhost: "bg-secondary-container text-secondary-on-container",
+  neutral: "bg-surface-lowest text-on-surface border border-outline-variant",
+  success: "bg-success-soft text-success",
+  info: "bg-primary-subtle text-primary",
+  muted: "bg-surface-container text-on-surface-variant",
 }
 
 export const MENU_PANEL =

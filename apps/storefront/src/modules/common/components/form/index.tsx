@@ -9,7 +9,7 @@ import Icon, { type IconName } from "@modules/layout/components/icon"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { BTN } from "@modules/layout/site-map"
 
-const FIELD =
+export const FIELD =
   "w-full min-h-12 rounded border border-outline-variant bg-surface-low px-gutter-lg py-gutter-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 invalid:[&:not(:placeholder-shown):not(:focus)]:border-error read-only:bg-surface-container read-only:text-on-surface-variant transition-colors duration-state-change"
 
 // Formats a US number as "(415) 890-3412" and flags anything but 10 digits
@@ -64,6 +64,7 @@ type FormFieldProps = {
   pattern?: string
   title?: string
   defaultValue?: string
+  mono?: boolean
   "data-testid"?: string
 }
 
@@ -84,12 +85,15 @@ export function FormField({
   pattern,
   title,
   defaultValue,
+  mono,
   "data-testid": dataTestId,
 }: FormFieldProps) {
   const [showPassword, setShowPassword] = useState(false)
   const hintId = hint ? `${id}-hint` : undefined
   const isPassword = type === "password"
-  const pad = `${icon ? "pl-11" : ""} ${isPassword ? "pr-12" : ""}`
+  const pad = `${icon ? "pl-11" : ""} ${isPassword ? "pr-12" : ""} ${
+    mono ? "font-mono" : ""
+  }`
 
   return (
     <div className="flex flex-col gap-gutter-xs">
@@ -154,6 +158,116 @@ export function FormField({
           </button>
         )}
       </div>
+      {hint && (
+        <p id={hintId} className="text-body-sm text-on-surface-variant">
+          {hint}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function FieldLabel({
+  id,
+  label,
+  required,
+}: {
+  id: string
+  label: string
+  required?: boolean
+}) {
+  return (
+    <label htmlFor={id} className="text-label-md text-on-surface-variant">
+      {label}
+      {required ? (
+        <span className="text-error" aria-hidden="true">
+          {" "}
+          *
+        </span>
+      ) : (
+        <span className="text-outline"> (optional)</span>
+      )}
+    </label>
+  )
+}
+
+// A select styled like the text fields (formField with options in form.pug)
+export function SelectField({
+  id,
+  name,
+  label,
+  options,
+  defaultValue,
+}: {
+  id: string
+  name?: string
+  label: string
+  options: readonly string[]
+  defaultValue?: string
+}) {
+  return (
+    <div className="flex flex-col gap-gutter-xs">
+      <label htmlFor={id} className="text-label-md text-on-surface-variant">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          name={name ?? id}
+          defaultValue={defaultValue ?? options[0]}
+          className={`${FIELD} appearance-none pr-10`}
+        >
+          {options.map((opt) => (
+            <option key={opt}>{opt}</option>
+          ))}
+        </select>
+        <Icon
+          name="chevronDown"
+          className="w-4 h-4 text-on-surface-variant absolute right-gutter-md top-1/2 -translate-y-1/2 pointer-events-none"
+        />
+      </div>
+    </div>
+  )
+}
+
+// Multi-line field (textArea in form.pug)
+export function TextAreaField({
+  id,
+  name,
+  label,
+  required,
+  rows = 5,
+  minLength,
+  maxLength,
+  placeholder,
+  hint,
+}: {
+  id: string
+  name?: string
+  label: string
+  required?: boolean
+  rows?: number
+  minLength?: number
+  maxLength?: number
+  placeholder?: string
+  hint?: string
+}) {
+  const hintId = hint ? `${id}-hint` : undefined
+
+  return (
+    <div className="flex flex-col gap-gutter-xs">
+      <FieldLabel id={id} label={label} required={required} />
+      <textarea
+        id={id}
+        name={name ?? id}
+        rows={rows}
+        required={required}
+        minLength={minLength}
+        maxLength={maxLength}
+        placeholder={placeholder || " "}
+        aria-describedby={hintId}
+        className={`${FIELD} resize-y`}
+      />
       {hint && (
         <p id={hintId} className="text-body-sm text-on-surface-variant">
           {hint}

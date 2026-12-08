@@ -1,11 +1,13 @@
-import { retrieveCustomer } from "@lib/data/customer"
-import { HttpTypes } from "@medusajs/types"
+"use client"
+
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import HeaderDropdown from "@modules/layout/components/header-dropdown"
 import Icon from "@modules/layout/components/icon"
 import Logo from "@modules/layout/components/logo"
 import NavLink from "@modules/layout/components/nav-link"
 import SignOutButton from "@modules/layout/components/sign-out-button"
+import useSessionPerson from "@modules/layout/components/use-session-person"
+import type { Person } from "@modules/layout/lib/person"
 import {
   BTN,
   MENU_ITEM,
@@ -19,26 +21,10 @@ import {
 // Site header ported from design/pug/components/header (states guest and traveler).
 // Like the design, it renders a desktop, tablet and mobile variant and shows one per breakpoint.
 // Dropdowns and the mobile menu are <details> (see HeaderDropdown).
+// Many pages are static and rendered without cookies, so the signed-in state is read in the
+// browser (useSessionPerson); until it is known the actions area stays empty.
 
 type Size = "desktop" | "tablet" | "mobile"
-
-type Person = {
-  name: string
-  shortName: string
-  initials: string
-  email: string
-}
-
-const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
-  const first = customer.first_name?.trim() ?? ""
-  const last = customer.last_name?.trim() ?? ""
-  const name = [first, last].filter(Boolean).join(" ") || customer.email
-  const shortName = first ? (last ? `${first} ${last[0]}.` : first) : name
-  const initials =
-    (first[0] ?? "") + (last[0] ?? "") || customer.email[0] || "?"
-
-  return { name, shortName, initials: initials.toUpperCase(), email: customer.email }
-}
 
 function Avatar({ person, className }: { person: Person; className: string }) {
   return (
@@ -231,7 +217,13 @@ function UserActions({ size, person }: { size: Size; person: Person }) {
   )
 }
 
-function Header({ size, person }: { size: Size; person: Person | null }) {
+function Header({
+  size,
+  person,
+}: {
+  size: Size
+  person: Person | null | undefined
+}) {
   const isDesktop = size === "desktop"
   const isMobile = size === "mobile"
 
@@ -264,7 +256,9 @@ function Header({ size, person }: { size: Size; person: Person | null }) {
           </nav>
         )}
       </div>
-      {person ? (
+      {person === undefined ? (
+        <div aria-hidden="true" className="h-10 shrink-0" />
+      ) : person ? (
         <UserActions size={size} person={person} />
       ) : (
         <GuestActions size={size} />
@@ -273,9 +267,8 @@ function Header({ size, person }: { size: Size; person: Person | null }) {
   )
 }
 
-export default async function Nav() {
-  const customer = await retrieveCustomer().catch(() => null)
-  const person = customer ? toPerson(customer) : null
+export default function Nav() {
+  const person = useSessionPerson()
 
   return (
     <div className="sticky top-0 z-40 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-variant">

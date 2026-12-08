@@ -41,6 +41,53 @@ const ICONS = {
   logout: [
     "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1",
   ],
+  arrowRight: ["M17 8l4 4m0 0l-4 4m4-4H3"],
+  chevronRight: ["M9 5l7 7-7 7"],
+  check: ["M5 13l4 4L19 7"],
+  x: ["M6 18L18 6M6 6l12 12"],
+  plus: ["M12 4v16m8-8H4"],
+  search: ["M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"],
+  searchOff: [
+    "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+    "M7.5 7.5l5 5m0-5l-5 5",
+  ],
+  calendar: [
+    "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+  ],
+  shield: [
+    "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+  ],
+  badgeCheck: [
+    "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z",
+  ],
+  home: [
+    "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+  ],
+  clock: ["M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"],
+  cash: [
+    "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+  ],
+  tree: ["M12 3l6 8h-3l4 6H5l4-6H6l6-8z", "M12 17v4"],
+  coffee: [
+    "M4 8h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5V8z",
+    "M16 10h1.5a2.5 2.5 0 010 5H16",
+    "M8 3v2M12 3v2",
+  ],
+  compass: [
+    "M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+    "M15.5 8.5l-2 5-5 2 2-5 5-2z",
+  ],
+  key: [
+    "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z",
+  ],
+  send: ["M12 19l9 2-9-18-9 18 9-2zm0 0v-8"],
+  camera: [
+    "M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z",
+    "M15 13a3 3 0 11-6 0 3 3 0 016 0z",
+  ],
+  star: [
+    "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z",
+  ],
 } as const
 
 export type IconName = keyof typeof ICONS
@@ -49,13 +96,20 @@ type IconProps = {
   name: IconName
   className?: string
   strokeWidth?: number
+  // Filled shape, for ratings and saved hearts (iconSolid in icons.pug)
+  solid?: boolean
 }
 
-export default function Icon({ name, className, strokeWidth = 2 }: IconProps) {
+export default function Icon({
+  name,
+  className,
+  strokeWidth = 2,
+  solid,
+}: IconProps) {
   return (
     <svg
       className={className}
-      fill="none"
+      fill={solid ? "currentColor" : "none"}
       viewBox="0 0 24 24"
       stroke="currentColor"
       aria-hidden="true"
@@ -65,7 +119,7 @@ export default function Icon({ name, className, strokeWidth = 2 }: IconProps) {
           key={d}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={strokeWidth}
+          strokeWidth={solid ? 1 : strokeWidth}
           d={d}
         />
       ))}
