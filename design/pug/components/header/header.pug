@@ -4,16 +4,18 @@
 //- Usage on pages:  +siteHeader(state, active)
 //-   state: "shop"     — shared pages: shows the header of the stored design actor (guest / traveler / host)
 //-          "guest"    — signed out: nav + Log in / Sign up (also the header of the log-in and sign-up pages)
-//-          "traveler" — signed in as customer: nav, Saved, Inbox, avatar menu (bookings, saved, settings)
+//-          "traveler" — signed in as customer: nav, Post a new listing, Saved, Inbox, avatar menu (bookings, saved, settings)
 //-          "host"     — signed in as provider: Post a new listing, Inbox, avatar menu (listings, inbox, settings)
 //-   active: key of NAV_ITEMS or of the role's USER_MENUS entry, marked aria-current="page" (optional)
 //- Usage in showcases: +header(state, size, active) — size: "desktop" | "tablet" | "mobile"
 include menus.pug
 -
+  const POST_LISTING = { label: "Post a new listing", short: "New listing", href: PAGES.newListing }
   const HEADER_STATES = {
     guest: { signedIn: false, tagline: null, nav: true },
-    traveler: { signedIn: true, role: "customer", roleLabel: "Traveler", tagline: "Traveler", nav: true, person: ACCOUNT, saved: "3" },
-    host: { signedIn: true, role: "provider", roleLabel: "Host", tagline: "Host", nav: true, compactNav: true, person: HOST, post: { label: "Post a new listing", short: "New listing", href: PAGES.newListing } },
+    // Every signed-in user can post a listing, so customers get the same button as providers
+    traveler: { signedIn: true, role: "customer", roleLabel: "Traveler", tagline: "Traveler", nav: true, person: ACCOUNT, saved: "3", post: POST_LISTING },
+    host: { signedIn: true, role: "provider", roleLabel: "Host", tagline: "Host", nav: true, compactNav: true, person: HOST, post: POST_LISTING },
   }
   // Design actors shown on shared ("shop") pages, in the order of the start page
   const SHOP_ACTORS = ["guest", "traveler", "host"]
@@ -99,7 +101,7 @@ mixin header(state, size, active)
       +logo({ size: isMobile ? "sm" : "md", tagline: s.tagline })
       if s.nav && isDesktop && !s.compactNav
         nav(aria-label="Primary" class="flex items-center gap-gutter-xl")
-          +navLinks(active)
+          +navLinks(active, s.post)
       //- Tablet, and desktop for providers: only the search link, so their actions fit
       if s.nav && (size === "tablet" || (isDesktop && s.compactNav))
         nav(aria-label="Primary")

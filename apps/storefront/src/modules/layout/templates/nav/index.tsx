@@ -18,7 +18,7 @@ import {
   USER_MENU,
 } from "@modules/layout/site-map"
 
-// Site header ported from design/pug/components/header (states guest and traveler).
+// Site header ported from design/pug/components/header (states guest and traveler; signed-in users get "Post a new listing").
 // Like the design, it renders a desktop, tablet and mobile variant and shows one per breakpoint.
 // Dropdowns and the mobile menu are <details> (see HeaderDropdown).
 // Many pages are static and rendered without cookies, so the signed-in state is read in the
@@ -103,6 +103,24 @@ function NavList({ items }: { items: typeof NAV_ITEMS }) {
   )
 }
 
+// Every signed-in user can post a listing, so "Host your cabin" is dropped from their nav
+const SIGNED_IN_NAV_ITEMS = NAV_ITEMS.filter((i) => i.key !== "host")
+
+function PostListingLink({
+  size,
+  className,
+}: {
+  size: Size
+  className: string
+}) {
+  return (
+    <LocalizedClientLink href={ROUTES.newListing} className={className}>
+      <Icon name="plus" className="w-4 h-4" />
+      <span>{size === "tablet" ? "New listing" : "Post a new listing"}</span>
+    </LocalizedClientLink>
+  )
+}
+
 // Burger: guests on tablet and mobile, signed-in travelers on mobile only
 function MobileMenu({ person }: { person: Person | null }) {
   return (
@@ -116,7 +134,13 @@ function MobileMenu({ person }: { person: Person | null }) {
         className={`${MENU_PANEL} w-[calc(100vw-2rem)] max-w-xs`}
       >
         {person && <MenuIdentity person={person} />}
-        <NavList items={NAV_ITEMS} />
+        {person && (
+          <PostListingLink
+            size="mobile"
+            className={`${BTN.primary} w-full mb-gutter-sm`}
+          />
+        )}
+        <NavList items={person ? SIGNED_IN_NAV_ITEMS : NAV_ITEMS} />
         {person ? (
           <div className="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
             <UserMenuList />
@@ -163,6 +187,12 @@ function UserActions({ size, person }: { size: Size; person: Person }) {
 
   return (
     <div className="flex items-center gap-gutter-sm shrink-0">
+      {size !== "mobile" && (
+        <PostListingLink
+          size={size}
+          className={isDesktop ? BTN.primary : BTN.secondary}
+        />
+      )}
       {/* Saved: not on mobile, where it lives in the burger */}
       {size !== "mobile" && (
         <NavLink
@@ -204,7 +234,9 @@ function UserActions({ size, person }: { size: Size; person: Person }) {
             {/* Tablet has no burger: the nav links not shown in the bar live here */}
             {size === "tablet" && (
               <div className="mb-gutter-xs pb-gutter-xs border-b border-outline-variant">
-                <NavList items={NAV_ITEMS.filter((i) => i.key !== "search")} />
+                <NavList
+                  items={SIGNED_IN_NAV_ITEMS.filter((i) => i.key !== "search")}
+                />
               </div>
             )}
             <UserMenuList />
@@ -240,7 +272,7 @@ function Header({
         />
         {isDesktop && (
           <nav aria-label="Primary" className="flex items-center gap-gutter-xl">
-            {NAV_ITEMS.map((item) => (
+            {(person ? SIGNED_IN_NAV_ITEMS : NAV_ITEMS).map((item) => (
               <NavLink key={item.key} href={item.href} className={NAV_LINK}>
                 {item.label}
               </NavLink>

@@ -1,5 +1,5 @@
 //- Header navigation data and menu pieces, shared by the header and the account sidebar.
-//- Signed-in menus follow the Sharetribe rental marketplace template: providers get "Post a new listing",
+//- Signed-in menus follow the Sharetribe rental marketplace template: every signed-in user (customer and provider) gets "Post a new listing",
 //- both roles get Inbox, and the avatar menu holds the role's pages, Account settings (profile, contact, password, money) and Log out.
 //- Usage: USER_MENUS.customer / USER_MENUS.provider · +userMenuList(role, active) · +menuIdentity(person)
 -
@@ -62,6 +62,7 @@ mixin userMenuList(role, active)
         +icon("logout", "w-5 h-5 text-on-surface-variant shrink-0", 1.75)
         span Log out
 
-mixin navLinks(active)
-  each item in NAV_ITEMS
+//- hidePost: the user already has "Post a new listing", so "Host your cabin" is dropped
+mixin navLinks(active, hidePost)
+  each item in NAV_ITEMS.filter((i) => !(hidePost && i.key === "host"))
     a(href=item.href aria-current=(item.key === active ? "page" : undefined) class="text-label-lg text-on-surface-variant hover:text-primary aria-[current=page]:text-on-surface aria-[current=page]:font-semibold transition-colors duration-state-change")= item.label

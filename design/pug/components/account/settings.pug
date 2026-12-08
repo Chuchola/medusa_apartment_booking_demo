@@ -1,6 +1,7 @@
 //- Account settings sections for both roles: profile photo, name, email, phone, password, payments or payouts.
 //- Usage: +settingsIdentity(role) · +settingsName(role) · +settingsEmail(role) · +settingsPhone(role)
 //-        +settingsPassword(role) · +settingsPayments() (traveler) · +settingsPayouts() (host)
+//-        +settingsPayoutsSetup() (traveler who posted a listing: payouts appear in settings, not set up yet)
 -
   const SETTINGS = {
     customer: {
@@ -158,3 +159,21 @@ mixin settingsPayouts()
     div(class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-low text-body-sm text-on-surface-variant")
       +icon("info", "w-4 h-4 shrink-0 mt-0.5", 1.75)
       span Tax form W-9 is on file. Your 1099-K for 2026 will be available here by January 31.
+
+//- Shown to any user once they have a listing; a traveler who just posted one has no payout account yet
+mixin settingsPayoutsSetup()
+  +accountCard({ id: "t-payouts", title: "Payout details", text: "You have a listing, so add where your earnings go. bookiland pays out through Stripe in US dollars." })
+    div(class="flex flex-col sm:flex-row sm:items-center gap-gutter-md p-gutter-md rounded border border-dashed border-outline")
+      span(class="w-12 h-12 rounded-md bg-surface-container text-on-surface-variant inline-flex items-center justify-center shrink-0")
+        +icon("cash", "w-6 h-6", 1.75)
+      div(class="flex-1 min-w-0")
+        p(class="text-title-sm text-on-surface flex flex-wrap items-center gap-gutter-sm")
+          span No payout account yet
+          +badge("Not set up", "muted")
+        p(class="text-body-sm text-on-surface-variant text-pretty") Add a US bank account to get paid for bookings. It takes about 5 minutes.
+      a(href=notDesigned("Set up payouts (Stripe)") class=`${BTN.primary} shrink-0`)
+        +icon("plus", "w-4 h-4")
+        span Set up payouts
+    div(class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-low text-body-sm text-on-surface-variant")
+      +icon("info", "w-4 h-4 shrink-0 mt-0.5", 1.75)
+      span We send each payout 1 day after the guest checks in, minus the 3% host fee.

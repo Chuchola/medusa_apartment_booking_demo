@@ -11,13 +11,18 @@ block content
   include ../components/account/account.pug
   include ../components/account/settings.pug
 
-  +accountPage("account", "Account settings", "Your photo, name, email, phone, password and payment methods.")
+  //- Payouts appear only once the user has a listing (any user can post one)
+  +accountPage("account", "Account settings", "Your photo, name, email, phone, password and payment methods. Payouts appear once you post a listing.")
+    +designPreview("settings-preview", "listings", { none: "No listings", listed: "Has a listing" }, "none")
     +settingsIdentity("customer")
     +settingsName("customer")
     +settingsEmail("customer")
     +settingsPhone("customer")
     +settingsPassword("customer")
     +settingsPayments()
+    div(data-preview-for="settings-preview" data-preview-state="listed" class="flex flex-col")
+      +settingsPayoutsSetup()
   +phoneMaskScript()
   +passwordToggleScript()
   +dirtyFormScript()
+  +designPreviewScript()
