@@ -1,0 +1,207 @@
+//- Support page (Help Center): search, topics and answers for travelers and hosts, ways to reach the team, a contact form.
+//- Usage: +supportHero() · +supportTopics() · +supportFaq() · +supportContact() · +supportScript() — needs form.pug
+-
+  const SUPPORT_HOURS = "Every day, 7 AM – 10 PM PT"
+  const SUPPORT = {
+    traveler: {
+      label: "Travelers",
+      topics: [
+        { id: "booking", icon: "luggage", title: "Booking & payments", text: "Requests, Instant book, charges and receipts",
+          faq: [
+            ["When am I charged for a stay?", "For Instant book stays, right after you book. For requests, only when the host accepts. Until then your card is just authorized and the hold disappears if the host declines or doesn't answer within 24 hours."],
+            ["What's the difference between Instant book and a request?", "Instant book confirms the dates straight away. A request goes to the host first, who accepts or declines within 24 hours. Both show the full price, including fees, before you pay."],
+            ["Where do I find my receipt?", "Open Your bookings, choose the stay and select Price details. Receipts are also emailed to the address in Account settings."],
+          ] },
+        { id: "cancellations", icon: "calendar", title: "Cancellations & refunds", text: "Policies, refunds and changing dates",
+          faq: [
+            ["How do cancellation policies work?", "Each listing shows its policy at checkout. Flexible: full refund up to 24 hours before check-in. Moderate: full refund up to 5 days before. Strict: 50% refund up to 14 days before."],
+            ["How long does a refund take?", "We send refunds the same day you cancel. Your bank usually shows them in 5–10 business days."],
+            ["Can I change the dates of a booking?", "Message your host from the Inbox. If they agree, they send you a change request with the new price, which you accept in one click."],
+          ] },
+        { id: "stay", icon: "key", title: "Check-in & your stay", text: "Arrival details, codes and problems during a stay",
+          faq: [
+            ["When do I get the check-in details?", "The lockbox code or key instructions arrive by text and email 24 hours before check-in, and they're always on the booking in Your bookings."],
+            ["Something is wrong at the cabin. What do I do?", "Message your host first. If it isn't fixed within an hour, or you can't stay, call our 24/7 stay line and we'll help find a solution or a refund."],
+            ["Can I bring my dog?", "Only to listings marked Pet-friendly. Check the house rules for any pet fee and ask the host about size or number of pets."],
+          ] },
+        { id: "account", icon: "shield", title: "Account & security", text: "Logging in, verification and privacy",
+          faq: [
+            ["I forgot my password.", "Select Forgot password? on the log-in page and we'll email you a reset link that works for 30 minutes."],
+            ["Why do you verify my ID?", "Hosts welcome verified guests into their homes. Your ID is checked by our verification partner and never shown to hosts."],
+            ["How do I change my email or phone number?", "Go to Account settings. A new email address needs to be confirmed from the link we send to it."],
+          ] },
+      ],
+    },
+    host: {
+      label: "Hosts",
+      topics: [
+        { id: "listings", icon: "home", title: "Listings & calendar", text: "Creating, editing and closing listings",
+          faq: [
+            ["How do I keep my calendar up to date?", "Set the nights you host every week, then add availability exceptions for trips or holiday weeks. Guests can only book open nights inside your booking window."],
+            ["Can I pause a listing?", "Yes. In Your listings choose Close listing. It disappears from search, while confirmed stays still go ahead."],
+            ["What makes a listing stand out?", "Five or more bright horizontal photos, an honest description and quick replies. Listings that answer within an hour get twice as many requests."],
+          ] },
+        { id: "requests", icon: "chat", title: "Requests & guests", text: "Accepting, declining and guest messages",
+          faq: [
+            ["How long do I have to answer a request?", "24 hours. After that the request expires and the dates open up again. Expired requests lower your response rate."],
+            ["Can I decline a request?", "Yes, but tell the guest why in a message. Declining often for no reason can lower your listing in search."],
+            ["A guest broke the house rules. What now?", "Write down what happened, add photos and contact host support within 14 days of checkout. We'll review it with you."],
+          ] },
+        { id: "payouts", icon: "cash", title: "Payouts & taxes", text: "When you're paid, fees and tax forms",
+          faq: [
+            ["When do I get paid?", "We send each payout 1 day after the guest checks in. Banks usually show it within 2–3 business days."],
+            ["What does bookiland charge hosts?", "A 3% host service fee, taken from each payout. There's no fee to list a cabin."],
+            ["Do you send tax forms?", "Yes. With a W-9 on file, your 1099-K is available in Account settings by January 31."],
+          ] },
+        { id: "protection", icon: "shield", title: "Host protection & safety", text: "Damage cover, standards and safety",
+          faq: [
+            ["What does host protection cover?", "Damage by guests to your cabin and belongings up to $1,000,000 when you report it within 14 days of checkout."],
+            ["What are the host standards?", "Accurate listings, clean cabins, working smoke and CO alarms, and replies within 24 hours. We check them before your first stay."],
+            ["How do I report a safety issue?", "Call the 24/7 stay line for anything urgent. For everything else, use the form below and choose Safety."],
+          ] },
+      ],
+    },
+  }
+  const CONTACT_WAYS = [
+    { icon: "chat", title: "Chat with us", text: "Replies in about 2 minutes", meta: SUPPORT_HOURS, action: "Start a chat", href: notDesigned("Support chat") },
+    { icon: "mail", title: "Email", text: "help@bookiland.com", meta: "Answers within 1 hour during support hours", action: "Write an email", href: "mailto:help@bookiland.com" },
+    { icon: "phone", title: "24/7 stay line", text: "(888) 264-5263", meta: "For urgent problems during a stay", action: "Call now", href: "tel:+18882645263" },
+  ]
+  const CONTACT_TOPICS = ["A booking or request", "Payment or refund", "Check-in or a problem during a stay", "My account", "Hosting or payouts", "Safety", "Something else"]
+
+mixin supportHero()
+  section(class="bg-primary text-on-primary")
+    div(class=`${CONTAINER} py-section md:py-section-lg flex flex-col items-center gap-gutter-lg text-center`)
+      span(class="text-label-md uppercase tracking-wider opacity-80") Support
+      h1(class="text-display-lg-mobile md:text-display-lg text-balance") How can we help?
+      div(class="relative w-full max-w-2xl")
+        label(for="support-search" class="sr-only") Search answers
+        +icon("search", "w-5 h-5 text-on-surface-variant absolute left-gutter-lg top-1/2 -translate-y-1/2 pointer-events-none")
+        input(id="support-search" type="search" placeholder="Search: refund, check-in, payouts…" autocomplete="off" class="w-full min-h-14 rounded-full bg-surface-lowest text-on-surface text-body-lg pl-12 pr-gutter-lg shadow-md placeholder:text-outline focus:outline-none focus:ring-4 focus:ring-on-primary/30")
+      p(class="text-body-sm opacity-80") Answers are available any time. Our team: #{SUPPORT_HOURS}.
+
+mixin supportAudience()
+  div(role="group" aria-label="Show answers for" class="inline-flex p-1 rounded-full bg-surface-container")
+    each key in ["traveler", "host"]
+      button(type="button" data-audience=key aria-pressed=(key === "traveler" ? "true" : "false") class="min-h-10 px-gutter-lg rounded-full text-label-lg text-on-surface-variant aria-[pressed=true]:bg-surface-lowest aria-[pressed=true]:text-on-surface aria-[pressed=true]:shadow-sm transition-colors duration-state-change")
+        | For #{SUPPORT[key].label.toLowerCase()}
+
+mixin supportTopics()
+  each key in ["traveler", "host"]
+    div(data-audience-view=key hidden=(key !== "traveler") class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md")
+      each t in SUPPORT[key].topics
+        a(href=`#faq-${t.id}` data-topic=t.id class=`${CARD} p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:shadow-sm transition-colors duration-state-change`)
+          span(class="w-11 h-11 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center")
+            +icon(t.icon, "w-6 h-6", 1.75)
+          span(class="text-title-md text-on-surface")= t.title
+          span(class="text-body-sm text-on-surface-variant")= t.text
+          span(class="text-label-md text-primary mt-auto") #{t.faq.length} answers
+
+mixin supportFaq()
+  each key in ["traveler", "host"]
+    div(data-audience-view=key hidden=(key !== "traveler") class="flex flex-col gap-gutter-xl")
+      each t in SUPPORT[key].topics
+        section(id=`faq-${t.id}` data-faq-group aria-labelledby=`faq-${t.id}-title` class="flex flex-col gap-gutter-sm scroll-mt-24")
+          h3(id=`faq-${t.id}-title` class="text-title-lg text-on-surface flex items-center gap-gutter-sm")
+            +icon(t.icon, "w-5 h-5 text-primary", 1.75)
+            = t.title
+          div(class=`${CARD} divide-y divide-outline-variant`)
+            each qa in t.faq
+              details(data-faq class="group/faq")
+                summary(class="list-none cursor-pointer flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md text-title-sm text-on-surface hover:text-primary")
+                  span= qa[0]
+                  +icon("chevronDown", "w-5 h-5 text-on-surface-variant shrink-0 group-open/faq:rotate-180 transition-transform")
+                p(class="px-gutter-lg pb-gutter-lg -mt-gutter-xs text-body-md text-on-surface-variant text-pretty max-w-3xl")= qa[1]
+  div(data-faq-none hidden class=`${CARD} p-gutter-xl flex flex-col items-center gap-gutter-sm text-center`)
+    +icon("searchOff", "w-8 h-8 text-on-surface-variant", 1.5)
+    p(class="text-title-md text-on-surface") No answers match your search
+    p(class="text-body-md text-on-surface-variant") Try other words, or ask our team directly.
+    a(href="#contact" class=BTN.secondary) Contact support
+
+mixin supportContact()
+  div(class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-gutter-xl items-start")
+    div(class="flex flex-col gap-gutter-md")
+      each c in CONTACT_WAYS
+        div(class=`${CARD} p-gutter-lg flex items-start gap-gutter-md`)
+          span(class="w-11 h-11 rounded-full bg-primary-subtle text-primary inline-flex items-center justify-center shrink-0")
+            +icon(c.icon, "w-5 h-5", 1.75)
+          div(class="flex-1 min-w-0 flex flex-col gap-0.5")
+            p(class="text-title-sm text-on-surface")= c.title
+            p(class="text-body-md text-on-surface tabular-nums")= c.text
+            p(class="text-body-sm text-on-surface-variant")= c.meta
+            a(href=c.href class=`${BTN.link} mt-gutter-xs`)
+              span= c.action
+              +icon("arrowRight", "w-4 h-4")
+    form(data-support-form class=`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg`)
+      div(class="flex flex-col gap-gutter-xs")
+        h3(class="text-title-lg text-on-surface") Send us a message
+        p(class="text-body-sm text-on-surface-variant") We reply by email, usually within an hour.
+      +fieldRow()
+        +formField({ id: "support-name", label: "Your name", required: true, autocomplete: "name", placeholder: "Alex Mercer" })
+        +formField({ id: "support-email", label: "Email", type: "email", required: true, autocomplete: "email", icon: "mail", placeholder: "you@example.com" })
+      +fieldRow()
+        +formField({ id: "support-topic", label: "Topic", value: CONTACT_TOPICS[0], options: CONTACT_TOPICS })
+        +formField({ id: "support-booking", label: "Booking number", optional: true, mono: true, placeholder: "BKL-48213" })
+      +textArea("support-message", "How can we help?", { required: true, rows: 5, minlength: 20, placeholder: "Tell us what happened and what you'd like us to do.", hint: "At least 20 characters." })
+      div(data-support-done hidden)
+        +formAlert("success", "Message sent", "Thanks! We'll reply to your email within an hour. Your request number is SUP-20931.")
+      div(class="flex justify-end")
+        button(type="submit" class=BTN.primary)
+          +icon("send", "w-4 h-4 rotate-90", 1.75)
+          span Send message
+
+mixin supportScript()
+  script.
+    (function () {
+      var search = document.getElementById("support-search")
+      var audience = document.documentElement.dataset.actor === "host" ? "host" : "traveler"
+      function setAudience(key) {
+        audience = key
+        document.querySelectorAll("[data-audience]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.audience === key ? "true" : "false") })
+        document.querySelectorAll("[data-audience-view]").forEach(function (el) { el.hidden = el.dataset.audienceView !== key })
+        filter()
+      }
+      function filter() {
+        var q = search.value.trim().toLowerCase(), any = false
+        document.querySelectorAll('[data-audience-view="' + audience + '"] [data-faq-group]').forEach(function (group) {
+          var shown = 0
+          group.querySelectorAll("[data-faq]").forEach(function (d) {
+            var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1
+            d.hidden = !hit
+            if (q) d.open = hit
+            if (hit) shown++
+          })
+          group.hidden = shown === 0
+          if (shown) any = true
+        })
+        document.querySelector("[data-faq-none]").hidden = any
+      }
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest("[data-audience]")
+        if (a) return setAudience(a.dataset.audience)
+        var t = e.target.closest("[data-topic]")
+        if (t) {
+          var first = document.querySelector("#faq-" + t.dataset.topic + " [data-faq]")
+          if (first) first.open = true
+        }
+      })
+      search.addEventListener("input", filter)
+      var form = document.querySelector("[data-support-form]")
+      form.addEventListener("submit", function (e) {
+        e.preventDefault()
+        if (!form.reportValidity()) return
+        form.querySelector("[data-support-done]").hidden = false
+        form.querySelector('[type="submit"]').disabled = true
+      })
+      // Hash links such as #faq-cancellations open the matching group for the right audience
+      var hash = location.hash.replace("#", "")
+      var target = hash && document.getElementById(hash)
+      if (target) {
+        var view = target.closest("[data-audience-view]")
+        if (view) audience = view.dataset.audienceView
+        var first = target.querySelector("[data-faq]")
+        if (first) first.open = true
+      }
+      setAudience(audience)
+      if (target) target.scrollIntoView()
+    })()

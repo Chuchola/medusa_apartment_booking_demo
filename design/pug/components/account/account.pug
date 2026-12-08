@@ -1,0 +1,104 @@
+//- Account pages frame for both signed-in roles: side column + content. The side column lists USER_MENUS[role]
+//- (header/menus.pug): the same items, order, labels and icons as that role's header avatar menu. Change them there.
+//- Usage: +accountPage(active, title, text, role) (block = page content; role defaults to "customer")
+//-        +accountSidebar(active, { role: "customer"|"provider", size: "responsive"|"desktop"|"strip" })
+//-          role defaults to "customer"; "desktop" / "strip" force one form (showcase)
+//-        +accountCard({ title, text, id }) (block = card body)
+-
+  const ACCOUNT_ROLES = {
+    customer: { person: ACCOUNT, roleLabel: "Traveler", eyebrow: "Your account", since: `Member since ${ACCOUNT.memberSince}`,
+      help: { title: "Need a hand?", text: "Our team answers within an hour, every day from 7 AM to 10 PM PT.", link: "Contact support", href: PAGES.support + "#contact" } },
+    provider: { person: HOST, roleLabel: "Host", eyebrow: "Hosting", since: `Hosting since ${HOST.memberSince}`, badge: "Superhost",
+      help: { title: "Host support", text: "Questions about payouts, calendars or a guest? Our host team answers within an hour, 7 AM to 10 PM PT.", link: "Contact host support", href: PAGES.support + "#contact" } },
+  }
+
+mixin accountIdentity(role)
+  - const r = ACCOUNT_ROLES[role || "customer"]
+  div(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-lg`)
+    div(class="flex items-center gap-gutter-md")
+      +avatar(r.person, "w-14 h-14")
+      div(class="min-w-0 flex flex-col gap-0.5")
+        p(class="text-title-md text-on-surface truncate")= r.person.name
+        p(class="text-body-sm text-on-surface-variant") #{r.roleLabel} · #{r.since}
+        if r.badge
+          span(class="self-start")
+            +badge(r.badge, "superhost")
+    dl(class="grid grid-cols-3 gap-gutter-sm")
+      each s in r.person.stats
+        div(class=`${TILE} py-gutter-sm flex flex-col items-center`)
+          dt(class="text-label-sm text-on-surface-variant")= s.label
+          dd(class="text-title-md text-on-surface tabular-nums")= s.value
+
+mixin accountNavList(active, role)
+  ul(class="flex flex-col gap-gutter-xs")
+    each item in USER_MENUS[role || "customer"]
+      if item.divider
+        li(class="my-gutter-xs border-t border-outline-variant" role="presentation")
+      else
+        li
+          a(href=item.href aria-current=(item.key === active ? "page" : undefined) class="flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary")
+            +icon(item.icon, "w-5 h-5 shrink-0", 1.75)
+            span(class="flex-1")= item.label
+            if item.count
+              span(class="min-w-6 h-6 px-1.5 rounded-full bg-surface-container text-label-md tabular-nums inline-flex items-center justify-center")= item.count
+    li(class="mt-gutter-xs pt-gutter-xs border-t border-outline-variant")
+      a(href=PAGES.home data-set-actor="guest" class="flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface-variant hover:bg-surface-low")
+        +icon("logout", "w-5 h-5 shrink-0", 1.75)
+        span Log out
+
+mixin accountHelp(role)
+  - const h = ACCOUNT_ROLES[role || "customer"].help
+  div(class="rounded-md bg-surface-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm")
+    p(class="text-title-sm text-on-surface")= h.title
+    p(class="text-body-sm text-on-surface-variant")= h.text
+    a(href=h.href class=BTN.link)
+      span= h.link
+      +icon("arrowUpRight", "w-4 h-4")
+
+mixin accountColumn(active, role, cls)
+  aside(aria-label="Account" class=cls)
+    +accountIdentity(role)
+    nav(aria-label="Account sections" class=`${CARD} p-gutter-sm`)
+      +accountNavList(active, role)
+    +accountHelp(role)
+
+mixin accountSidebar(active, options)
+  - const o = Object.assign({ size: "responsive", role: "customer" }, options)
+  if o.size === "desktop"
+    +accountColumn(active, o.role, "flex flex-col gap-gutter-lg w-80")
+  else
+    //- Below lg: a horizontal strip of the same items
+    nav(aria-label="Account sections" class=`${o.size === "strip" ? "" : "lg:hidden"} -mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto`)
+      ul(class="flex items-center gap-gutter-sm pb-1")
+        each item in USER_MENUS[o.role].filter((i) => !i.divider)
+          li
+            a(href=item.href aria-current=(item.key === active ? "page" : undefined) class=`${CHIP.base} ${CHIP.off} min-h-10 whitespace-nowrap aria-[current=page]:bg-primary aria-[current=page]:border-primary aria-[current=page]:text-on-primary`)
+              +icon(item.icon, "w-4 h-4", 1.75)
+              span= item.label
+              if item.count
+                span(class="tabular-nums opacity-80")= item.count
+    if o.size !== "strip"
+      +accountColumn(active, o.role, "hidden lg:flex flex-col gap-gutter-lg lg:sticky lg:top-28")
+
+mixin accountPage(active, title, text, role)
+  div(class=`${CONTAINER} py-gutter-xl md:py-section flex flex-col gap-gutter-xl`)
+    div(class="flex flex-col gap-gutter-xs")
+      span(class=EYEBROW)= ACCOUNT_ROLES[role || "customer"].eyebrow
+      h1(class="text-display-lg-mobile md:text-display-lg text-on-surface")= title
+      if text
+        p(class="text-body-md text-on-surface-variant text-pretty")= text
+    div(class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start")
+      div(class="lg:col-span-4 xl:col-span-3 flex flex-col")
+        +accountSidebar(active, { role: role || "customer" })
+      div(class="lg:col-span-8 xl:col-span-9 flex flex-col gap-gutter-xl min-w-0")
+        block
+
+mixin accountCard(options)
+  - const o = Object.assign({ title: null, text: null, id: null, cls: "" }, options)
+  section(aria-labelledby=(o.id ? `${o.id}-title` : undefined) class=`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg ${o.cls}`)
+    if o.title
+      div(class="flex flex-col gap-gutter-xs")
+        h2(id=(o.id ? `${o.id}-title` : undefined) class="text-title-lg text-on-surface")= o.title
+        if o.text
+          p(class="text-body-sm text-on-surface-variant")= o.text
+    block

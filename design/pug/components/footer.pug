@@ -1,0 +1,72 @@
+//- Site footer in three sizes, the same on every page (log-in and sign-up included).
+//- Usage on pages: +siteFooter() — the right size per breakpoint
+//- Usage in showcases: +footer(size) — size: "desktop" | "tablet" | "mobile"
+-
+  const FOOTER_COLUMNS = [
+    { title: "Destinations", links: [
+      { label: "Big Sur & Lake Tahoe", href: PAGES.search },
+      { label: "Sedona Red Rocks", href: PAGES.search },
+      { label: "Blue Ridge & Asheville", href: PAGES.search },
+      { label: "Hudson Valley", href: PAGES.search },
+    ] },
+    { title: "Hosting", links: [
+      { label: "List your cabin", href: PAGES.hosting },
+      { label: "Host standards", href: PAGES.hostStandards },
+      { label: "Sustainability guide", href: PAGES.sustainability },
+      { label: "Host protection", href: PAGES.hostProtection },
+    ] },
+    { title: "Support", links: [
+      { label: "Help Center", href: PAGES.support },
+      { label: "Cancellation policy", href: PAGES.cancellation },
+      { label: "Trust & safety", href: PAGES.trust },
+      { label: "Contact us", href: PAGES.support + "#contact" },
+    ] },
+  ]
+  const FOOTER_GRID = {
+    desktop: "grid grid-cols-[1.5fr_1fr_1fr_1fr] gap-gutter-xl",
+    tablet: "grid grid-cols-3 gap-gutter-xl",
+    mobile: "grid grid-cols-1 gap-gutter-xl",
+  }
+
+mixin footerLegal()
+  span(class="text-body-sm") © 2026 bookiland Inc.
+  a(href=PAGES.privacy class="text-body-sm hover:text-primary") Privacy
+  a(href=PAGES.terms class="text-body-sm hover:text-primary") Terms
+
+mixin footer(size)
+  - const isMobile = size === "mobile"
+  footer(class="py-section")
+    div(class=`${FOOTER_GRID[size]} pb-gutter-xl border-b border-outline-variant`)
+      div(class=`flex flex-col gap-gutter-sm max-w-xs ${size === "tablet" ? "col-span-3" : ""}`)
+        +logo({ size: "sm" })
+        p(class="text-body-sm text-on-surface-variant text-pretty")
+          | Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+      each col in FOOTER_COLUMNS
+        if isMobile
+          details(class="border-t border-outline-variant pt-gutter-md")
+            summary(class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface")
+              span= col.title
+              +icon("chevronDown", "w-4 h-4 text-on-surface-variant")
+            ul(class="flex flex-col gap-gutter-sm pt-gutter-sm")
+              each link in col.links
+                li
+                  a(href=link.href class="text-body-md text-on-surface-variant hover:text-primary")= link.label
+        else
+          nav(aria-label=col.title class="flex flex-col gap-gutter-sm")
+            h3(class="text-title-sm text-on-surface")= col.title
+            ul(class="flex flex-col gap-gutter-sm")
+              each link in col.links
+                li
+                  a(href=link.href class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change")= link.label
+    div(class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant")
+      +footerLegal()
+
+mixin siteFooter()
+  div(class="mt-section-lg bg-surface-lowest border-t border-outline-variant")
+    div(class=CONTAINER)
+      div(class="hidden lg:block")
+        +footer("desktop")
+      div(class="hidden md:block lg:hidden")
+        +footer("tablet")
+      div(class="md:hidden")
+        +footer("mobile")

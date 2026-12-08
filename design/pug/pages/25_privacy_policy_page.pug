@@ -1,0 +1,10 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Privacy policy
+
+block content
+  include ../components/policy/policy.pug
+
+  +policyPage("privacy")
+  +policyScript()

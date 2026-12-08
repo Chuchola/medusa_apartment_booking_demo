@@ -1,0 +1,147 @@
+//- Inbox demo data: Sharetribe-style transactions (inquiry → request → confirmed → completed), each with
+//- its message thread. Orders = the traveler's side (Alex Mercer), sales = the host's side (Elena Vance).
+//- The prototype's "today" is Nov 5, 2026: Alex's Cedar Ridge trip (Nov 14–16) is still upcoming.
+//- Message "from": "guest" | "host" | "event" (a booking step). The viewer's own messages sit on the right.
+-
+  const PEOPLE = {
+    marcus: { name: "Marcus Hale", firstName: "Marcus", initials: "MH" },
+    nora: { name: "Nora Lind", firstName: "Nora", initials: "NL" },
+    daniel: { name: "Daniel Ortiz", firstName: "Daniel", initials: "DO" },
+    maya: { name: "Maya Chen", firstName: "Maya", initials: "MC" },
+    priya: { name: "Priya Patel", firstName: "Priya", initials: "PP" },
+    jordan: { name: "Jordan Brooks", firstName: "Jordan", initials: "JB" },
+    sam: { name: "Sam Rivera", firstName: "Sam", initials: "SR" },
+  }
+
+  // Booking status of a transaction: label and badge tone (section.pug BADGE)
+  const TX_STATUS = {
+    inquiry: { label: "Inquiry", tone: "info" },
+    request: { label: "Request", tone: "superhost" },
+    confirmed: { label: "Confirmed", tone: "success" },
+    completed: { label: "Completed", tone: "muted" },
+    declined: { label: "Declined", tone: "muted" },
+  }
+
+  // One conversation seen from both sides: Alex's confirmed Cedar Ridge trip
+  const CEDAR_THREAD = [
+    { from: "event", text: "Booking confirmed with Instant book", time: "Oct 30" },
+    { from: "guest", text: "Hi Elena! We're driving down from San Francisco and should arrive around 6 PM. Is there an EV charger nearby?", time: "Oct 30, 4:12 PM" },
+    { from: "host", text: "Hi Alex, welcome! There's a Level 2 charger in the garage, the cable is in the left cabinet. The lockbox code arrives by text on Nov 13.", time: "9:14 AM" },
+  ]
+
+  const INBOX_ORDERS = [
+    {
+      id: "o-cedar", person: HOST, stay: STAYS.cedarRidge, status: "confirmed", unread: true, time: "9:14 AM",
+      code: BOOKINGS.upcoming.code, dates: BOOKINGS.upcoming.dates, nights: 2, guests: 2,
+      lines: BOOKINGS.upcoming.lines, total: ["Total paid (USD)", BOOKINGS.upcoming.total],
+      note: { icon: "shield", tone: "success", text: "Free cancellation until Nov 7" },
+      links: [["View booking", PAGES.trips], ["View stay", PAGES.stay]],
+      messages: CEDAR_THREAD,
+    },
+    {
+      id: "o-skyline", person: PEOPLE.marcus, stay: STAYS.skylineGeodome, status: "request", unread: true, time: "Yesterday",
+      code: "BKL-50762", dates: "Dec 18–21, 2026", nights: 3, guests: 2,
+      lines: [["$290 × 3 nights", "$870"], ["Cleaning fee", "$60"], ["bookiland service fee", "$65"]], total: ["Total (USD)", "$995"],
+      note: { icon: "clock", tone: "warning", text: "Marcus has until Nov 6, 6:00 PM to respond. You won't be charged until he accepts." },
+      links: [["View stay", PAGES.stay]], cancel: "Cancel request",
+      messages: [
+        { from: "event", text: "You sent a booking request", time: "Nov 4" },
+        { from: "guest", text: "Hi Marcus, we're celebrating our anniversary. Could we check in at 2 PM instead of 4?", time: "Nov 4, 7:40 PM" },
+        { from: "host", text: "Congratulations! 2 PM works if the morning guests leave on time. I'll confirm your request tonight.", time: "Yesterday, 8:02 AM" },
+      ],
+    },
+    {
+      id: "o-tahoe", person: PEOPLE.daniel, stay: STAYS.tahoeShore, status: "inquiry", unread: false, time: "Nov 1",
+      dates: "Jan 9–11, 2027", nights: 2, guests: 2,
+      lines: [["$360 × 2 nights", "$720"], ["Cleaning fee", "$70"], ["bookiland service fee", "$54"]], total: ["Estimated total (USD)", "$844"],
+      note: { icon: "info", tone: "muted", text: "No booking yet. Dates aren't held until you send a request." },
+      links: [["View stay", PAGES.stay]], book: "Request to book",
+      messages: [
+        { from: "guest", text: "Hi Daniel, is the private dock usable in January? And is the fireplace wood-burning?", time: "Oct 31, 6:15 PM" },
+        { from: "host", text: "The dock closes from November to April, but the lake trail is lovely in snow. Yes, wood-burning, and firewood is included.", time: "Nov 1, 10:30 AM" },
+      ],
+    },
+    {
+      id: "o-pinewood", person: PEOPLE.nora, stay: STAYS.pinewoodAFrame, status: "completed", unread: false, time: "Aug 25",
+      code: BOOKINGS.past.code, dates: BOOKINGS.past.dates, nights: 3, guests: 2,
+      lines: [["$245 × 3 nights", "$735"], ["Cleaning fee", "$55"], ["bookiland service fee", "$55"]], total: ["Total paid (USD)", BOOKINGS.past.total],
+      note: { icon: "star", tone: "muted", text: "Reviews stay open for 14 days after checkout." },
+      links: [["Book again", PAGES.stay]], review: "Write a review",
+      messages: [
+        { from: "event", text: "Booking confirmed", time: "Jul 12" },
+        { from: "event", text: "Trip completed", time: "Aug 24" },
+        { from: "host", text: "Thanks for staying, Alex! Hope the Blue Ridge trail treated you well. Come back for the fall colors.", time: "Aug 25, 11:20 AM" },
+      ],
+    },
+  ]
+
+  const INBOX_SALES = [
+    {
+      id: "s-maya", person: PEOPLE.maya, stay: STAYS.cedarRidge, status: "request", unread: true, time: "11:05 AM",
+      code: "BKL-51184", dates: "Dec 19–22, 2026", nights: 3, guests: 2,
+      lines: [["$320 × 3 nights", "$960"], ["Cleaning fee", "$65"], ["Host service fee (3%)", "−$30.75"]], total: ["You earn (USD)", "$994.25"],
+      note: { icon: "clock", tone: "warning", text: "Respond by Nov 6, 11:05 AM, or the request expires and the dates open up." },
+      respond: true,
+      messages: [
+        { from: "event", text: "Maya sent a booking request", time: "11:05 AM" },
+        { from: "guest", text: "Hi Elena! My partner and I would love to spend the winter solstice here. We're quiet non-smokers and happy to follow any house rules.", time: "11:05 AM" },
+      ],
+    },
+    {
+      id: "s-alex", person: ACCOUNT, stay: STAYS.cedarRidge, status: "confirmed", unread: false, time: "9:14 AM",
+      code: BOOKINGS.upcoming.code, dates: BOOKINGS.upcoming.dates, nights: 2, guests: 2,
+      lines: [["$320 × 2 nights", "$640"], ["Cleaning fee", "$65"], ["Host service fee (3%)", "−$21.15"]], total: ["You earn (USD)", "$683.85"],
+      note: { icon: "key", tone: "muted", text: "Lockbox code is sent to Alex automatically on Nov 13." },
+      links: [["View listing", PAGES.stay]],
+      messages: CEDAR_THREAD,
+    },
+    {
+      id: "s-priya", person: PEOPLE.priya, stay: STAYS.hudsonBarnhouse, status: "request", unread: true, time: "Yesterday",
+      code: "BKL-51027", dates: "Jan 2–5, 2027", nights: 3, guests: 5,
+      lines: [["$410 × 3 nights", "$1,230"], ["Cleaning fee", "$90"], ["Host service fee (3%)", "−$39.60"]], total: ["You earn (USD)", "$1,280.40"],
+      note: { icon: "clock", tone: "warning", text: "Respond by Nov 5, 9:30 PM, or the request expires." },
+      respond: true,
+      messages: [
+        { from: "event", text: "Priya sent a booking request", time: "Yesterday" },
+        { from: "guest", text: "Hello! Is the hot tub open in January? We're five adults and a very calm golden retriever, if that's okay.", time: "Yesterday, 9:30 PM" },
+      ],
+    },
+    {
+      id: "s-jordan", person: PEOPLE.jordan, stay: STAYS.cedarRidge, status: "inquiry", unread: true, time: "Nov 2",
+      dates: "Feb 13–15, 2027", nights: 2, guests: 2,
+      lines: [["$320 × 2 nights", "$640"], ["Cleaning fee", "$65"], ["Host service fee (3%)", "−$21.15"]], total: ["Estimated earnings (USD)", "$683.85"],
+      note: { icon: "info", tone: "muted", text: "No booking yet. Jordan can send a request after your reply." },
+      messages: [
+        { from: "guest", text: "Hi! I'm planning a proposal on Valentine's weekend. Could we check in early, around noon? Happy to pay extra.", time: "Nov 2, 3:48 PM" },
+      ],
+    },
+    {
+      id: "s-sam", person: PEOPLE.sam, stay: STAYS.hudsonBarnhouse, status: "completed", unread: false, time: "Oct 13",
+      code: "BKL-46530", dates: "Oct 9–12, 2026", nights: 3, guests: 4,
+      lines: [["$410 × 3 nights", "$1,230"], ["Cleaning fee", "$90"], ["Host service fee (3%)", "−$39.60"]], total: ["Paid out (USD)", "$1,280.40"],
+      note: { icon: "star", tone: "muted", text: "Reviews stay open for 14 days after checkout." },
+      review: "Review guest",
+      messages: [
+        { from: "event", text: "Booking confirmed", time: "Sep 20" },
+        { from: "event", text: "Stay completed", time: "Oct 12" },
+        { from: "guest", text: "Thank you, Elena! The barn was spotless and the hot tub under the stars was the highlight of our trip.", time: "Oct 13, 8:05 AM" },
+      ],
+    },
+  ]
+
+  // Per role: who the viewer is, what the other side is called, list filters
+  const INBOX_ROLES = {
+    customer: {
+      viewer: "guest", items: INBOX_ORDERS, title: "Inbox", kind: "Orders", eyebrow: "Your account",
+      text: "Messages with hosts about your requests, bookings and questions.",
+      other: "host", filters: [["all", "All"], ["unread", "Unread"], ["request", "Requests"], ["confirmed", "Bookings"]],
+      empty: { title: "No messages yet", text: "Ask a host a question or send a booking request, and the conversation will appear here.", link: ["Explore stays", PAGES.search] },
+    },
+    provider: {
+      viewer: "host", items: INBOX_SALES, title: "Inbox", kind: "Sales", eyebrow: "Hosting",
+      text: "Booking requests, guest questions and confirmed stays across your listings.",
+      other: "guest", filters: [["all", "All"], ["unread", "Unread"], ["request", "Requests"], ["confirmed", "Bookings"]],
+      empty: { title: "No requests yet", text: "When travelers ask about your cabins or request dates, you'll answer them here.", link: ["Your listings", PAGES.listings] },
+    },
+  }
+  const NOTE_TONE = { success: "text-success", warning: "text-secondary-on-container", muted: "text-on-surface-variant" }

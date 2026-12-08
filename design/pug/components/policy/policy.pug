@@ -1,0 +1,208 @@
+//- Policy and guide pages (footer links): a header band, an "On this page" contents list that follows the scroll,
+//- the article built from content blocks (docs.pug), related pages and a way to support.
+//- Usage: +policyPage(key) · +policyScript() — key is one of POLICY_DOCS
+include docs.pug
+
+-
+  const CALLOUT_TONE = {
+    info: "bg-primary-subtle text-primary",
+    warning: "bg-secondary-container text-secondary-on-container",
+  }
+  const BAR_TONE = { full: "bg-success text-on-primary", half: "bg-accent text-on-primary", none: "bg-surface-container text-on-surface-variant" }
+
+mixin policyToc(d)
+  ul(class="flex flex-col")
+    each s in d.sections
+      li
+        a(href=`#${s.id}` data-toc=s.id class="block py-gutter-xs pl-gutter-md -ml-px border-l-2 border-transparent text-body-sm text-on-surface-variant hover:text-primary aria-[current=true]:border-primary aria-[current=true]:text-primary aria-[current=true]:font-medium")= s.title
+
+mixin policyBlock(b)
+  if b.p
+    p(class="text-body-md text-on-surface leading-relaxed text-pretty")= b.p
+  else if b.list
+    ul(class="flex flex-col gap-gutter-sm pl-gutter-lg list-disc marker:text-primary text-body-md text-on-surface")
+      each item in b.list
+        li(class="pl-gutter-xs text-pretty")= item
+  else if b.checklist
+    ul(class=`${CARD} divide-y divide-outline-variant`)
+      each item in b.checklist
+        li(class="flex items-start gap-gutter-md px-gutter-lg py-gutter-md text-body-md text-on-surface")
+          span(class="w-6 h-6 rounded-full bg-success-soft text-success inline-flex items-center justify-center shrink-0")
+            +icon("check", "w-4 h-4", 2)
+          span(class="text-pretty")= item
+  else if b.steps
+    ol(class="flex flex-col gap-gutter-md")
+      each st, i in b.steps
+        li(class="flex items-start gap-gutter-md")
+          span(class="w-8 h-8 rounded-full bg-primary text-on-primary text-label-lg inline-flex items-center justify-center shrink-0 tabular-nums")= i + 1
+          div(class="flex flex-col gap-0.5 pt-1")
+            p(class="text-title-sm text-on-surface")= st[0]
+            p(class="text-body-md text-on-surface-variant text-pretty")= st[1]
+  else if b.callout
+    - const c = b.callout
+    div(class=`rounded-md p-gutter-lg flex items-start gap-gutter-md ${CALLOUT_TONE[c.tone]}`)
+      +icon(c.icon, "w-6 h-6 shrink-0", 1.75)
+      div(class="flex flex-col gap-gutter-xs")
+        p(class="text-title-sm")= c.title
+        p(class="text-body-md text-on-surface text-pretty")= c.text
+  else if b.table
+    - const t = b.table
+    //- Table from tablet up; stacked cards on phones
+    div(class=`hidden md:block ${CARD} overflow-hidden`)
+      table(class="w-full text-left")
+        thead(class="bg-surface-low")
+          tr
+            each h in t.head
+              th(scope="col" class="px-gutter-lg py-gutter-md text-label-md text-on-surface-variant")= h
+        tbody(class="divide-y divide-outline-variant")
+          each row in t.rows
+            tr
+              each cell, j in row
+                if j === 0
+                  th(scope="row" class="px-gutter-lg py-gutter-md text-title-sm text-on-surface align-top")= cell
+                else
+                  td(class="px-gutter-lg py-gutter-md text-body-sm text-on-surface-variant align-top")= cell
+    ul(class="md:hidden flex flex-col gap-gutter-sm")
+      each row in t.rows
+        li(class=`${CARD} p-gutter-md flex flex-col gap-gutter-sm`)
+          p(class="text-title-sm text-on-surface")= row[0]
+          dl(class="flex flex-col gap-gutter-xs")
+            each cell, j in row
+              if j > 0
+                div
+                  dt(class="text-label-sm text-on-surface-variant")= t.head[j]
+                  dd(class="text-body-sm text-on-surface")= cell
+  else if b.cards
+    div(class=`grid grid-cols-1 gap-gutter-md ${b.cards.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`)
+      each c in b.cards
+        div(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-sm`)
+          span(class="w-10 h-10 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center")
+            +icon(c.icon, "w-5 h-5", 1.75)
+          p(class="text-title-md text-on-surface")= c.title
+          p(class="text-body-sm text-on-surface-variant text-pretty")= c.text
+  else if b.split
+    div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+      each col in b.split
+        div(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-md`)
+          p(class="text-title-md text-on-surface")= col.title
+          ul(class="flex flex-col gap-gutter-sm")
+            each item in col.items
+              li(class="flex items-start gap-gutter-sm text-body-md text-on-surface")
+                if col.tone === "yes"
+                  span(class="w-5 h-5 mt-0.5 rounded-full bg-success-soft text-success inline-flex items-center justify-center shrink-0")
+                    +icon("check", "w-3.5 h-3.5", 2.25)
+                else
+                  span(class="w-5 h-5 mt-0.5 rounded-full bg-surface-container text-on-surface-variant inline-flex items-center justify-center shrink-0")
+                    +icon("x", "w-3.5 h-3.5", 2.25)
+                span(class="text-pretty")= item
+  else if b.timeline
+    ul(class="flex flex-col gap-gutter-md")
+      each p in b.timeline
+        li(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-md`)
+          div(class="flex flex-wrap items-baseline justify-between gap-x-gutter-md gap-y-gutter-xs")
+            p(class="text-title-md text-on-surface")= p.label
+            p(class="text-body-sm text-on-surface-variant")= p.text
+          div(class="flex flex-col gap-gutter-xs")
+            div(class="flex h-8 rounded-sm overflow-hidden" aria-hidden="true")
+              each part in p.parts
+                span(class=`flex items-center px-gutter-sm text-label-sm whitespace-nowrap overflow-hidden ${BAR_TONE[part[1]]}` style=`width: ${part[0]}%`)= part[2]
+            div(class="relative h-4 text-label-sm text-on-surface-variant")
+              span(class="absolute left-0") #{p.marks[0]}
+              span(class="absolute -translate-x-1/2 whitespace-nowrap" style=`left: ${p.parts[0][0]}%`)= p.marks[1]
+              span(class="absolute right-0") #{p.marks[2]}
+  else if b.links
+    div(class="flex flex-wrap gap-gutter-lg")
+      each l in b.links
+        a(href=l[1] class=BTN.link)
+          span= l[0]
+          +icon("arrowRight", "w-4 h-4")
+
+mixin policyRelated(key)
+  section(aria-labelledby="related-title" class="flex flex-col gap-gutter-md")
+    h2(id="related-title" class="text-title-lg text-on-surface") Related
+    div(class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md")
+      each k in POLICY_RELATED[key]
+        - const r = POLICY_DOCS[k]
+        a(href=r.href class=`${CARD} p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:shadow-sm transition-colors duration-state-change`)
+          span(class="w-10 h-10 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center")
+            +icon(r.icon, "w-5 h-5", 1.75)
+          span(class="text-label-sm uppercase tracking-wider text-on-surface-variant")= r.eyebrow
+          span(class="text-title-sm text-on-surface")= r.title
+          span(class="text-label-md text-primary mt-auto inline-flex items-center gap-gutter-xs")
+            | Read
+            +icon("arrowRight", "w-4 h-4")
+
+mixin policyHelp()
+  div(class=`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col sm:flex-row sm:items-center gap-gutter-lg`)
+    span(class="w-12 h-12 rounded-full bg-primary-subtle text-primary inline-flex items-center justify-center shrink-0")
+      +icon("chat", "w-6 h-6", 1.75)
+    div(class="flex-1 flex flex-col gap-gutter-xs")
+      p(class="text-title-md text-on-surface") Still have questions?
+      p(class="text-body-sm text-on-surface-variant") Search the Help Center or write to our team. During a stay, call #{STAY_LINE}.
+    div(class="flex flex-wrap gap-gutter-sm")
+      a(href=PAGES.support class=BTN.secondary) Help Center
+      a(href=PAGES.support + "#contact" class=BTN.primary) Contact us
+
+mixin policyPage(key)
+  - const d = POLICY_DOCS[key]
+  section(class="bg-surface-low border-b border-outline-variant")
+    div(class=`${CONTAINER} py-section flex flex-col gap-gutter-md`)
+      nav(aria-label="Breadcrumb")
+        ol(class="flex flex-wrap items-center gap-gutter-xs text-label-md text-on-surface-variant")
+          li
+            a(href=PAGES.support class="hover:text-primary") Help Center
+          li(aria-hidden="true")
+            +icon("chevronRight", "w-3.5 h-3.5")
+          li
+            span(aria-current="page" class="text-on-surface")= d.title
+      span(class=EYEBROW)= d.eyebrow
+      h1(class="text-display-lg-mobile md:text-display-lg text-on-surface text-balance")= d.title
+      p(class="text-body-lg text-on-surface-variant max-w-3xl text-pretty")= d.intro
+      div(class="flex flex-wrap items-center gap-gutter-md text-body-sm text-on-surface-variant")
+        +badge(d.audience, "info")
+        span Last updated #{d.updated}
+  div(class=`${CONTAINER} py-section grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)] gap-gutter-xl lg:gap-section items-start`)
+    //- Contents: collapsible on phones and tablets, a sticky list beside the article on desktop
+    details(class=`lg:hidden ${CARD} group/toc`)
+      summary(class="list-none cursor-pointer flex items-center justify-between min-h-12 px-gutter-lg text-title-sm text-on-surface")
+        span On this page
+        +icon("chevronDown", "w-5 h-5 text-on-surface-variant group-open/toc:rotate-180 transition-transform")
+      nav(aria-label="On this page" class="px-gutter-lg pb-gutter-md border-l border-outline-variant ml-gutter-lg")
+        +policyToc(d)
+    nav(aria-label="On this page" class="hidden lg:flex flex-col gap-gutter-sm sticky top-24")
+      p(class="text-label-md uppercase tracking-wider text-on-surface-variant") On this page
+      div(class="border-l border-outline-variant")
+        +policyToc(d)
+    div(class="flex flex-col gap-section min-w-0 max-w-3xl")
+      article(data-policy class="flex flex-col gap-section")
+        each s in d.sections
+          section(id=s.id data-policy-section aria-labelledby=`${s.id}-title` class="scroll-mt-24 flex flex-col gap-gutter-md")
+            h2(id=`${s.id}-title` class="text-headline-md text-on-surface")= s.title
+            each b in s.blocks
+              +policyBlock(b)
+      +policyRelated(key)
+      +policyHelp()
+
+mixin policyScript()
+  script.
+    (function () {
+      var sections = [].slice.call(document.querySelectorAll("[data-policy-section]"))
+      if (!sections.length) return
+      function mark(id) {
+        document.querySelectorAll("[data-toc]").forEach(function (a) { a.setAttribute("aria-current", a.dataset.toc === id ? "true" : "false") })
+      }
+      // The current section: the last one whose top has passed a line under the sticky header
+      function update() {
+        var current = sections[0].id
+        sections.forEach(function (s) { if (s.getBoundingClientRect().top <= 140) current = s.id })
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1].id
+        mark(current)
+      }
+      window.addEventListener("scroll", update, { passive: true })
+      update()
+      // Close the phone contents list after choosing a section
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest("[data-toc]")
+        if (a) { var d = a.closest("details"); if (d) d.open = false }
+      })
+    })()

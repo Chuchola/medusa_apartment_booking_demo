@@ -1,0 +1,250 @@
+//- Stay detail page sections (Cedar Ridge Cabin).
+//- Usage: +stayHeader(stay) · +stayGallery() · +stayHighlights() · +stayAbout() · +stayAmenities()
+//-        +stayReviews(stay) · +stayHost() · +reserveCard(stay) · +reserveBar(stay) · +reserveScript()
+-
+  const STAY = STAYS.cedarRidge
+  const GALLERY = [
+    { src: IMAGES.cedarRidge, alt: "Cedar Ridge Cabin exterior nestled among Big Sur redwoods" },
+    { src: IMAGES.cedarLiving, alt: "Timber living room with stone fireplace and forest view" },
+    { src: IMAGES.cedarHotTub, alt: "Private cedar hot tub on the elevated redwood deck" },
+    { src: IMAGES.cedarBedroom, alt: "Minimalist timber bedroom overlooking the canyon" },
+  ]
+  const HIGHLIGHTS = [
+    { icon: "hotTub", title: "Private cedar soaking tub", text: "Heated to 102°F on a secluded redwood deck facing the Pacific mist." },
+    { icon: "fire", title: "Wood-burning hearth", text: "Seasoned coastal oak firewood and kindling stocked for every stay." },
+    { icon: "key", title: "Seamless self check-in", text: "Check in anytime after 3:00 PM with a private smart keypad code." },
+  ]
+  const AMENITIES = [
+    { icon: "hotTub", label: "Private cedar hot tub" },
+    { icon: "fire", label: "Indoor wood fireplace" },
+    { icon: "wifi", label: "Starlink fiber-speed Wi-Fi" },
+    { icon: "coffee", label: "Chef's kitchen & espresso bar" },
+    { icon: "bolt", label: "Level 2 EV charger" },
+    { icon: "tree", label: "Private ridge trail access" },
+  ]
+  const REVIEWS = [
+    { name: "Hannah R.", initials: "HR", date: "October 2026", text: "Waking up to fog drifting through the redwoods right outside the bedroom window was unforgettable. The cedar tub and fireplace made every evening feel effortless." },
+    { name: "Marcus T.", initials: "MT", date: "September 2026", text: "Spotless architecture, fast Starlink connection for remote work on Friday, and total silence at night. Easily our favorite Big Sur stay." },
+  ]
+  const RATING_BARS = [["Cleanliness", "5.0"], ["Accuracy", "4.9"], ["Check-in", "5.0"], ["Location", "4.8"]]
+  const CHECKIN_DATES = [["Nov 14, 2026", "Nov 14"], ["Nov 20, 2026", "Nov 20"], ["Dec 4, 2026", "Dec 4"]]
+  const PRICING = { cleaning: 65, serviceRate: 0.075, maxGuests: 4 }
+
+mixin stayHeader(stay)
+  div(class="flex flex-col gap-gutter-md")
+    nav(aria-label="Breadcrumb")
+      ol(class="flex flex-wrap items-center gap-gutter-xs text-body-sm text-on-surface-variant")
+        li
+          a(href=PAGES.home class="hover:text-primary") Home
+        li(aria-hidden="true")
+          +icon("chevronRight", "w-3.5 h-3.5")
+        li
+          a(href=PAGES.search class="hover:text-primary") California
+        li(aria-hidden="true")
+          +icon("chevronRight", "w-3.5 h-3.5")
+        li
+          a(href=PAGES.search class="hover:text-primary") Big Sur
+        li(aria-hidden="true")
+          +icon("chevronRight", "w-3.5 h-3.5")
+        li(aria-current="page" class="text-on-surface")= stay.name
+    div(class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg")
+      div(class="flex flex-col gap-gutter-sm")
+        div(class="flex flex-wrap items-center gap-gutter-sm")
+          +badge("Superhost", "superhost")
+          span(class="font-mono text-mono-sm text-on-surface-variant") 36.2704° N, 121.8081° W
+        h1(class="text-display-lg-mobile md:text-display-lg text-on-surface")= stay.name
+        div(class="flex flex-wrap items-center gap-gutter-sm text-body-md text-on-surface-variant")
+          +rating(stay.rating, stay.reviews)
+          span(aria-hidden="true") ·
+          span(class="inline-flex items-center gap-gutter-xs")
+            +icon("pin", "w-4 h-4", 1.75)
+            = stay.location
+      div(class="flex items-center gap-gutter-sm")
+        button(type="button" id="share-stay" class=BTN.ghost)
+          +icon("share", "w-5 h-5", 1.75)
+          span(id="share-label") Share
+        button(type="button" data-save-toggle aria-pressed="true" aria-label=`Remove ${stay.name} from saved` class=`group/save ${BTN.ghost}`)
+          +icon("heart", "w-5 h-5 group-aria-pressed/save:hidden", 1.75)
+          +iconSolid("heart", "w-5 h-5 text-error hidden group-aria-pressed/save:block")
+          span(data-save-label) Saved
+
+mixin stayGallery()
+  section(aria-label="Photos" class="relative grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-gutter-sm rounded-lg overflow-hidden md:h-[460px]")
+    each img, i in GALLERY
+      div(class=`bg-surface-container overflow-hidden ${i === 0 ? "aspect-[4/3] md:aspect-auto md:col-span-2 md:row-span-2" : "hidden md:block"} ${i === 3 ? "md:col-span-2" : ""}`)
+        img(src=img.src alt=img.alt class="w-full h-full object-cover")
+    a(href=notDesigned("Stay photo gallery") class="absolute bottom-gutter-md right-gutter-md inline-flex items-center gap-gutter-sm min-h-10 px-gutter-lg rounded-full bg-surface-lowest border border-outline-variant shadow-sm text-label-lg hover:bg-surface-low")
+      +icon("viewGrid", "w-4 h-4", 1.75)
+      span Show all 14 photos
+
+mixin stayHighlights()
+  div(class="flex flex-col gap-gutter-lg pb-section border-b border-outline-variant")
+    div(class="flex items-center justify-between gap-gutter-lg")
+      div(class="flex flex-col gap-gutter-xs")
+        h2(class="text-headline-md text-on-surface") Architectural timber cabin hosted by #{HOST.firstName}
+        p(class="text-body-md text-on-surface-variant") 4 guests · 2 bedrooms · 2 king beds · 1.5 baths
+      +avatar(HOST, "w-14 h-14")
+    ul(class="flex flex-col gap-gutter-lg")
+      each h in HIGHLIGHTS
+        li(class="flex items-start gap-gutter-md")
+          span(class="w-10 h-10 rounded bg-primary-subtle text-primary flex items-center justify-center shrink-0")
+            +icon(h.icon, "w-5 h-5", 1.75)
+          div
+            h3(class="text-title-md text-on-surface")= h.title
+            p(class="text-body-md text-on-surface-variant")= h.text
+
+mixin stayAbout()
+  section(aria-labelledby="about-title" class="flex flex-col gap-gutter-md py-section border-b border-outline-variant")
+    h2(id="about-title" class="text-headline-md text-on-surface") About this space
+    p(class="text-body-lg text-on-surface-variant text-pretty")
+      | Perched on a quiet ridge two miles above Highway 1, Cedar Ridge Cabin blends charred cedar siding with warm Douglas fir interiors and twelve-foot glass walls framing old-growth redwoods.
+    p(class="text-body-lg text-on-surface-variant text-pretty")
+      | Spend mornings listening to coastal jays from the cantilevered deck, hike directly onto Garrapata Ridge trails from the backyard gate, and unwind under clear dark skies in the cedar hot tub.
+
+mixin stayAmenities()
+  section(aria-labelledby="amenities-title" class="flex flex-col gap-gutter-lg py-section border-b border-outline-variant")
+    h2(id="amenities-title" class="text-headline-md text-on-surface") What this place offers
+    ul(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+      each a in AMENITIES
+        li(class="flex items-center gap-gutter-md min-h-11")
+          +icon(a.icon, "w-6 h-6 text-on-surface-variant shrink-0", 1.5)
+          span(class="text-body-lg text-on-surface")= a.label
+    a(href=notDesigned("All amenities") class=`${BTN.secondary} self-start`) Show all 32 amenities
+
+mixin stayReviews(stay)
+  section(aria-labelledby="reviews-title" class="flex flex-col gap-gutter-lg py-section border-b border-outline-variant")
+    div(class="flex flex-wrap items-center justify-between gap-gutter-md")
+      h2(id="reviews-title" class="text-headline-md text-on-surface inline-flex items-center gap-gutter-sm")
+        +iconSolid("star", "w-6 h-6 text-accent")
+        | #{stay.rating} · #{stay.reviews} reviews
+      a(href=notDesigned("All reviews") class=BTN.link) Read all reviews
+    dl(class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md")
+      each r in RATING_BARS
+        div(class=`${TILE} p-gutter-md flex flex-col gap-gutter-xs`)
+          dt(class="text-label-md text-on-surface-variant")= r[0]
+          dd(class="text-title-md text-on-surface tabular-nums")= r[1]
+    div(class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg")
+      each r in REVIEWS
+        article(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-md`)
+          div(class="flex items-center gap-gutter-md")
+            span(class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant text-label-lg flex items-center justify-center" aria-hidden="true")= r.initials
+            div
+              h3(class="text-title-sm text-on-surface")= r.name
+              p(class="text-body-sm text-on-surface-variant")= r.date
+          p(class="text-body-md text-on-surface text-pretty")= r.text
+
+mixin stayHost()
+  section(aria-labelledby="host-title" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg py-section")
+    div(class="flex items-center gap-gutter-lg")
+      +avatar(HOST, "w-16 h-16")
+      div
+        p(class="text-label-md text-on-surface-variant") Meet your host
+        h2(id="host-title" class="text-title-lg text-on-surface")= HOST.name
+        p(class="text-body-sm text-on-surface-variant")= HOST.meta
+    button(type="button" id="message-host" class=`${BTN.secondary} shrink-0`)
+      +icon("chat", "w-5 h-5", 1.75)
+      span(id="message-host-label") Message host
+
+mixin guestsStepper()
+  div(class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm")
+    div
+      span(id="guests-title" class="block text-label-md text-on-surface-variant") Guests
+      output(id="guests-label" for="guests-dec guests-inc" class="text-label-lg text-on-surface tabular-nums") #{BOOKINGS.upcoming.guests} guests
+    div(class="flex items-center gap-gutter-sm" role="group" aria-labelledby="guests-title")
+      button(id="guests-dec" type="button" aria-label="Decrease guests" class=`${BTN.icon} disabled:opacity-40`)
+        +icon("minus", "w-4 h-4")
+      button(id="guests-inc" type="button" aria-label="Increase guests" class=`${BTN.icon} disabled:opacity-40`)
+        +icon("plus", "w-4 h-4")
+
+mixin reserveCard(stay)
+  - const b = BOOKINGS.upcoming
+  aside(id="reserve" aria-label="Reserve this stay" class=`${CARD} p-gutter-xl flex flex-col gap-gutter-lg shadow-sm lg:sticky lg:top-28 scroll-mt-24`)
+    div(class="flex items-baseline justify-between gap-gutter-md")
+      +price(stay, "lg")
+      span(class="inline-flex items-center gap-gutter-xs text-label-md text-primary")
+        +icon("bolt", "w-4 h-4", 1.75)
+        | Instant book
+    div(class="rounded border border-outline-variant divide-y divide-outline-variant")
+      div(class="grid grid-cols-2 divide-x divide-outline-variant")
+        div(class="relative flex flex-col px-gutter-lg py-gutter-sm")
+          label(for="checkin-select" class="text-label-md text-on-surface-variant") Check-in
+          select(id="checkin-select" class="appearance-none bg-transparent text-label-lg text-on-surface focus:outline-none pr-6 cursor-pointer")
+            each d in CHECKIN_DATES
+              option(value=d[1])= d[0]
+          +icon("chevronDown", "w-4 h-4 text-on-surface-variant absolute right-gutter-md bottom-3 pointer-events-none")
+        div(class="relative flex flex-col px-gutter-lg py-gutter-sm")
+          label(for="nights-select" class="text-label-md text-on-surface-variant") Stay length
+          select(id="nights-select" class="appearance-none bg-transparent text-label-lg text-on-surface focus:outline-none pr-6 cursor-pointer")
+            each n in [2, 3, 5]
+              option(value=n)= `${n} nights`
+          +icon("chevronDown", "w-4 h-4 text-on-surface-variant absolute right-gutter-md bottom-3 pointer-events-none")
+      +guestsStepper()
+    //- Guest: must log in to reserve; signed-in users book instantly
+    div(data-actor-view="traveler host" class="flex flex-col gap-gutter-sm")
+      button(id="reserve-btn" type="button" class=`${BTN.primary} w-full min-h-12`)
+        span(id="reserve-label") Reserve stay
+      div(id="reserve-done" hidden)
+        +formAlert("success", "Request sent to Elena", "We'll email alex.mercer@oakmail.com as soon as your stay is confirmed. Track it in Trips & bookings.")
+    div(data-actor-view="guest" class="flex flex-col gap-gutter-sm")
+      a(href=PAGES.signIn class=`${BTN.primary} w-full min-h-12`) Log in to reserve
+      p(class="text-body-sm text-on-surface-variant text-center")
+        | New here?
+        a(href=PAGES.signUp class="text-primary underline") Sign up
+    p(id="reserve-note" class="text-body-sm text-on-surface-variant text-center") Free cancellation until #{b.cancelUntil} · You won't be charged yet
+    dl(class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant text-body-md")
+      div(class="flex justify-between gap-gutter-md")
+        dt(id="nightly-label" class="text-on-surface-variant underline decoration-dotted")= b.lines[0][0]
+        dd(id="nightly-val" class="tabular-nums")= b.lines[0][1]
+      div(class="flex justify-between gap-gutter-md")
+        dt(class="text-on-surface-variant")= b.lines[1][0]
+        dd(class="tabular-nums")= b.lines[1][1]
+      div(class="flex justify-between gap-gutter-md")
+        dt(class="text-on-surface-variant")= b.lines[2][0]
+        dd(id="service-val" class="tabular-nums")= b.lines[2][1]
+      div(class="flex justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant text-title-md")
+        dt Total (USD)
+        dd(id="total-val" class="tabular-nums")= b.total
+
+//- Phones and tablets: price + jump to the reserve card, pinned to the bottom
+mixin reserveBar(stay)
+  div(class="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-surface-lowest/95 backdrop-blur border-t border-outline-variant")
+    div(class=`${CONTAINER} py-gutter-md flex items-center justify-between gap-gutter-md`)
+      div(class="flex flex-col")
+        +price(stay)
+        span(class="text-body-sm text-on-surface-variant") #{BOOKINGS.upcoming.dates.replace(", 2026", "")} · total #{BOOKINGS.upcoming.total}
+      a(href="#reserve" class=BTN.primary) Reserve
+
+mixin reserveScript()
+  script.
+    (function () {
+      var NIGHTLY = !{STAY.price}, CLEANING = !{PRICING.cleaning}, RATE = !{PRICING.serviceRate}, MAX = !{PRICING.maxGuests}
+      var guests = !{BOOKINGS.upcoming.guests}
+      var nights = document.getElementById("nights-select")
+      var fmt = function (n) { return "$" + Math.round(n).toLocaleString("en-US") }
+      function update() {
+        var n = Number(nights.value), sub = NIGHTLY * n, fee = sub * RATE
+        document.getElementById("nightly-label").textContent = fmt(NIGHTLY) + " × " + n + " nights"
+        document.getElementById("nightly-val").textContent = fmt(sub)
+        document.getElementById("service-val").textContent = fmt(fee)
+        document.getElementById("total-val").textContent = fmt(sub + CLEANING + fee)
+        document.getElementById("guests-label").textContent = guests + (guests === 1 ? " guest" : " guests")
+        document.getElementById("guests-dec").disabled = guests <= 1
+        document.getElementById("guests-inc").disabled = guests >= MAX
+      }
+      nights.addEventListener("change", update)
+      document.getElementById("guests-dec").addEventListener("click", function () { guests = Math.max(1, guests - 1); update() })
+      document.getElementById("guests-inc").addEventListener("click", function () { guests = Math.min(MAX, guests + 1); update() })
+      document.getElementById("reserve-btn").addEventListener("click", function () {
+        this.disabled = true
+        document.getElementById("reserve-label").textContent = "Request sent"
+        document.getElementById("reserve-done").hidden = false
+        document.getElementById("reserve-note").hidden = true
+      })
+      document.getElementById("share-stay").addEventListener("click", function () {
+        document.getElementById("share-label").textContent = "Link copied"
+      })
+      document.getElementById("message-host").addEventListener("click", function () {
+        document.getElementById("message-host-label").textContent = "Message sent"
+      })
+      update()
+    })()

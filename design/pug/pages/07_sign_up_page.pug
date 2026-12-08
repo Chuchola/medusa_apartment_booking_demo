@@ -1,0 +1,40 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Sign up
+
+block header
+  +siteHeader("guest")
+
+block content
+  include ../components/form.pug
+  include ../components/auth/auth.pug
+
+  +authPage()
+    +designPreview("signup-preview", "form state", { default: "Default", taken: "Email already registered" }, "default")
+    +authCard({ title: "Become a bookiland member", text: "Create your bookiland profile and get access to curated stays and instant booking." })
+      div(data-preview-for="signup-preview" data-preview-state="taken")
+        +formAlert("error", "This email is already registered", "Sign in instead, or use another email address.")
+      form(id="signup-form" data-demo-submit=PAGES.home data-actor="traveler" class="flex flex-col gap-gutter-md")
+        +fieldRow()
+          +formField({ id: "signup-first", label: "First name", required: true, autocomplete: "given-name", placeholder: ACCOUNT.firstName })
+          +formField({ id: "signup-last", label: "Last name", required: true, autocomplete: "family-name", placeholder: ACCOUNT.lastName })
+        +formField({ id: "signup-email", label: "Email", type: "email", required: true, autocomplete: "email", placeholder: ACCOUNT.email, icon: "mail" })
+        +formField({ id: "signup-phone", label: "Phone", type: "tel", optional: true, autocomplete: "tel-national", placeholder: ACCOUNT.phone, icon: "phone", phone: true, hint: "US number. We text check-in codes 24 hours before arrival." })
+        +formField({ id: "signup-password", label: "Password", type: "password", required: true, autocomplete: "new-password", placeholder: "Create a password", icon: "lock", hint: "At least 8 characters, including a number.", minlength: 8, pattern: "(?=.*\\d).{8,}", title: "At least 8 characters, including a number" })
+        p(class="text-body-sm text-on-surface-variant text-pretty")
+          | By creating an account, you agree to bookiland's
+          a(href=PAGES.privacy class="text-primary underline") Privacy Policy
+          |  and
+          a(href=PAGES.terms class="text-primary underline") Terms of Use
+          | .
+        +checkbox({ id: "signup-news", label: "Send me seasonal cabin drops", note: "One curated email a month. Unsubscribe anytime." })
+        div(class="mt-gutter-sm")
+          +submitButton("Sign up")
+        div(data-submit-done hidden)
+          +formAlert("success", "Welcome to bookiland, Alex", "Your profile is ready. Taking you to curated stays…")
+      +authSwitch("Already a member?", "Log in", PAGES.signIn)
+  +passwordToggleScript()
+  +phoneMaskScript()
+  +demoSubmitScript()
+  +designPreviewScript()

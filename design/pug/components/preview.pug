@@ -1,0 +1,26 @@
+//- Design state switcher: a dashed box above the content, NOT part of the site UI.
+//- Usage: +designPreview("auth-preview", "form state", { default: "Default", error: "Wrong password" }, "default")
+//-   Every element with data-preview-for="<id>" and data-preview-state="<key>" shows only for the selected key;
+//-   the selected key is also written to <html data-preview-<id>="<key>"> for state-dependent styling.
+mixin designPreview(id, what, states, current, cls)
+  //- Design preview only: not part of the site UI
+  div(class=`flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-md border border-dashed border-outline text-label-md text-on-surface-variant w-fit ${cls || ""}`)
+    label(for=id) Design preview, #{what}:
+    select(id=id data-preview-select class="px-3 py-1.5 rounded bg-surface-lowest border border-outline-variant font-mono text-mono-sm shadow-sm")
+      each label, key in states
+        option(value=key selected=key === current)= label
+
+mixin designPreviewScript()
+  script.
+    (function () {
+      document.querySelectorAll("[data-preview-select]").forEach(function (select) {
+        function apply() {
+          document.querySelectorAll('[data-preview-for="' + select.id + '"]').forEach(function (el) {
+            el.hidden = el.dataset.previewState.split(" ").indexOf(select.value) === -1
+          })
+          document.dispatchEvent(new CustomEvent("design-preview", { detail: { id: select.id, state: select.value } }))
+        }
+        select.addEventListener("change", apply)
+        apply()
+      })
+    })()

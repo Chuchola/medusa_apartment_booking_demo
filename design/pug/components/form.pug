@@ -1,0 +1,101 @@
+//- Form components. Labels sit above fields; hints are linked with aria-describedby="<id>-hint".
+//- Usage: +formField({ id, label, type, value, placeholder, icon, hint, link: { label, href }, required,
+//-          optional, readonly, mono, autocomplete, phone, minlength, pattern, title, options: [..] (renders a select) })
+//-        +textArea(id, label, { required, rows, placeholder, hint, minlength, maxlength })
+//-        +fieldRow() (block: two fields side by side from sm) · +checkbox({ id, label, checked, note })
+//-        +switchRow({ id, title, text, checked }) · +submitButton(label, icon) · +saveRow(label)
+//-        +formAlert(tone, title, text) — tone "error" | "success" | "info"
+-
+  const FIELD = "w-full min-h-12 rounded border border-outline-variant bg-surface-low px-gutter-lg py-gutter-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 invalid:[&:not(:placeholder-shown):not(:focus)]:border-error read-only:bg-surface-container read-only:text-on-surface-variant transition-colors duration-state-change"
+  const ALERT = {
+    error: { box: "bg-error-container text-error-on-container border-error/30", icon: "alert", role: "alert" },
+    success: { box: "bg-success-soft text-success border-success/30", icon: "checkCircle", role: "status" },
+    info: { box: "bg-primary-subtle text-primary border-primary/20", icon: "info", role: "status" },
+  }
+
+mixin formField(f)
+  - const o = Object.assign({ type: "text", value: null, placeholder: null, icon: null, hint: null, link: null, required: false, optional: false, readonly: false, mono: false, autocomplete: null, phone: false, options: null }, f)
+  - const hintId = o.hint ? `${o.id}-hint` : undefined
+  - const pad = `${o.icon ? "pl-11" : ""} ${o.type === "password" ? "pr-12" : ""} ${o.mono ? "font-mono" : ""}`
+  div(class="flex flex-col gap-gutter-xs")
+    div(class="flex items-baseline justify-between gap-gutter-sm")
+      label(for=o.id class="text-label-md text-on-surface-variant")
+        = o.label
+        if o.required
+          span(class="text-error" aria-hidden="true")  *
+        if o.optional
+          span(class="text-outline")  (optional)
+      if o.link
+        a(href=o.link.href class="text-label-md text-primary hover:underline")= o.link.label
+    div(class="relative")
+      if o.icon
+        +icon(o.icon, "w-5 h-5 text-on-surface-variant absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none", 1.75)
+      if o.options
+        select(id=o.id name=o.id class=`${FIELD} ${pad} appearance-none pr-10` aria-describedby=hintId)
+          each opt in o.options
+            option(selected=opt === o.value)= opt
+        +icon("chevronDown", "w-4 h-4 text-on-surface-variant absolute right-gutter-md top-1/2 -translate-y-1/2 pointer-events-none")
+      else
+        input(id=o.id name=o.id type=o.type value=o.value placeholder=(o.placeholder || " ") required=o.required minlength=o.minlength pattern=o.pattern title=o.title readonly=o.readonly autocomplete=o.autocomplete inputmode=(o.phone ? "tel" : undefined) data-phone-us=o.phone aria-describedby=hintId class=`${FIELD} ${pad}`)
+      if o.type === "password"
+        button(type="button" data-password-toggle=o.id aria-label="Show password" aria-pressed="false" class="group/pw absolute right-gutter-sm top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container")
+          +icon("eye", "w-5 h-5 group-aria-pressed/pw:hidden", 1.75)
+          +icon("eyeOff", "w-5 h-5 hidden group-aria-pressed/pw:block", 1.75)
+    if o.hint
+      p(id=hintId class="text-body-sm text-on-surface-variant")= o.hint
+
+mixin textArea(id, label, opts)
+  - const o = Object.assign({ required: false, rows: 5, placeholder: " ", hint: null, maxlength: null }, opts)
+  div(class="flex flex-col gap-gutter-xs")
+    label(for=id class="text-label-md text-on-surface-variant")
+      = label
+      if o.required
+        span(class="text-error" aria-hidden="true")  *
+      else
+        span(class="text-outline")  (optional)
+    textarea(id=id name=id rows=o.rows required=o.required minlength=o.minlength maxlength=o.maxlength placeholder=o.placeholder aria-describedby=(o.hint ? `${id}-hint` : undefined) class=`${FIELD} resize-y`)
+    if o.hint
+      p(id=`${id}-hint` class="text-body-sm text-on-surface-variant")= o.hint
+
+mixin fieldRow()
+  div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+    block
+
+mixin checkbox(c)
+  label(for=c.id class="flex items-start gap-gutter-sm cursor-pointer select-none")
+    input(id=c.id name=c.id type="checkbox" checked=c.checked required=c.required class="mt-0.5 w-4 h-4 rounded-sm accent-primary shrink-0")
+    span(class="flex flex-col")
+      span(class="text-body-md text-on-surface")= c.label
+      if c.note
+        span(class="text-body-sm text-on-surface-variant")= c.note
+
+mixin switchRow(s)
+  div(class="flex items-start justify-between gap-gutter-lg py-gutter-md")
+    label(for=s.id class="flex flex-col gap-gutter-xs cursor-pointer")
+      span(class="text-title-sm text-on-surface")= s.title
+      span(class="text-body-sm text-on-surface-variant text-pretty")= s.text
+    //- Switch: a styled checkbox with role="switch"
+    input(id=s.id name=s.id type="checkbox" role="switch" checked=s.checked class="relative shrink-0 mt-0.5 w-11 h-6 rounded-full appearance-none cursor-pointer bg-surface-highest checked:bg-primary transition-colors duration-state-change before:content-[''] before:absolute before:top-0.5 before:left-0.5 before:w-5 before:h-5 before:rounded-full before:bg-surface-lowest before:shadow-sm before:transition-transform checked:before:translate-x-5")
+
+mixin submitButton(label, icon)
+  button(type="submit" class=`${BTN.primary} w-full min-h-12`)
+    span= label
+    if icon
+      +icon(icon, "w-5 h-5")
+
+mixin saveRow(label)
+  div(class="flex flex-wrap items-center justify-end gap-gutter-md")
+    p(data-saved hidden role="status" class="mr-auto inline-flex items-center gap-gutter-xs text-label-lg text-success")
+      +icon("checkCircle", "w-5 h-5")
+      span Changes saved
+    button(type="reset" data-dirty-action class=BTN.secondary) Cancel
+    button(type="submit" data-dirty-action class=BTN.primary)= label || "Save changes"
+
+mixin formAlert(tone, title, text)
+  - const a = ALERT[tone]
+  div(role=a.role class=`flex items-start gap-gutter-md p-gutter-md rounded border ${a.box}`)&attributes(attributes)
+    +icon(a.icon, "w-5 h-5 shrink-0 mt-0.5")
+    div(class="flex flex-col gap-gutter-xs")
+      p(class="text-title-sm")= title
+      if text
+        p(class="text-body-sm")= text

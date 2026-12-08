@@ -1,0 +1,19 @@
+//- Auth pages: centred card.
+//- Usage: +authCard({ title, text }) (block = form and alerts) · +authSwitch(text, label, href)
+mixin authCard(options)
+  - const o = Object.assign({ title: "", text: null }, options)
+  div(class=`w-full max-w-md ${CARD} p-gutter-xl sm:p-section flex flex-col gap-gutter-xl shadow-sm`)
+    div(class="flex flex-col gap-gutter-sm text-center")
+      h1(class="text-headline-lg-mobile sm:text-headline-lg text-on-surface text-balance")= o.title
+      if o.text
+        p(class="text-body-md text-on-surface-variant text-pretty")= o.text
+    block
+
+mixin authSwitch(text, label, href)
+  p(class="text-body-md text-on-surface-variant text-center")
+    = text + " "
+    a(href=href class="text-label-lg text-primary underline hover:text-primary-hover")= label
+
+mixin authPage()
+  div(class=`${CONTAINER} py-section md:py-section-lg flex flex-col items-center gap-gutter-xl`)
+    block

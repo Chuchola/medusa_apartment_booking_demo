@@ -1,0 +1,18 @@
+extends ../layouts/showcase.pug
+
+block title
+  | bookiland - Headers
+
+block content
+  h1(class="text-headline-lg text-on-surface") Headers
+  -
+    const HEADER_SHOWCASE = [
+      ["State 1", "GUEST (ALSO LOG IN / SIGN UP PAGES)", "bg-slate-800", "guest", "home"],
+      ["State 2", "SIGNED IN: TRAVELER (CUSTOMER)", "bg-primary", "traveler", "search"],
+      ["State 3", "SIGNED IN: HOST (PROVIDER)", "bg-secondary-on-container", "host", null],
+    ]
+  each h in HEADER_SHOWCASE
+    +stateHeading(h[0], h[1], h[2])
+    each size in ["desktop", "tablet", "mobile"]
+      +breakpoint(size, size === "desktop" ? "Open the dropdowns to see menus" : (size === "tablet" && h[3] !== "guest" ? "Menu opens from the avatar" : "Menu opens from the burger"))
+        +header(h[3], size, h[4])

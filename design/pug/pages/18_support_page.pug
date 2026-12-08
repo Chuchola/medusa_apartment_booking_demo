@@ -1,0 +1,45 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Support
+
+block content
+  include ../components/form.pug
+  include ../components/support/support.pug
+  include ../components/policy/docs.pug
+
+  +supportHero()
+  div(class=`${CONTAINER} py-section flex flex-col gap-section`)
+    section(aria-labelledby="topics-title" class="flex flex-col gap-gutter-lg")
+      div(class="flex flex-wrap items-end justify-between gap-gutter-md")
+        h2(id="topics-title" class="text-headline-md text-on-surface") Browse by topic
+        +supportAudience()
+      +supportTopics()
+    section(aria-labelledby="faq-title" class="flex flex-col gap-gutter-lg")
+      h2(id="faq-title" class="text-headline-md text-on-surface") Answers
+      +supportFaq()
+    section(aria-labelledby="policies-title" class="flex flex-col gap-gutter-lg")
+      h2(id="policies-title" class="text-headline-md text-on-surface") Policies & guides
+      ul(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md")
+        each k in ["cancellation", "trust", "hostStandards", "hostProtection", "sustainability", "privacy", "terms"]
+          - const d = POLICY_DOCS[k]
+          li
+            a(href=d.href class=`${CARD} p-gutter-md h-full flex items-center gap-gutter-md hover:border-primary transition-colors duration-state-change`)
+              span(class="w-10 h-10 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center shrink-0")
+                +icon(d.icon, "w-5 h-5", 1.75)
+              span(class="flex-1 min-w-0 flex flex-col")
+                span(class="text-title-sm text-on-surface")= d.title
+                span(class="text-body-sm text-on-surface-variant")= d.audience
+        li
+          a(href=PAGES.hosting class=`${CARD} p-gutter-md h-full flex items-center gap-gutter-md hover:border-primary transition-colors duration-state-change`)
+            span(class="w-10 h-10 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center shrink-0")
+              +icon("home", "w-5 h-5", 1.75)
+            span(class="flex-1 min-w-0 flex flex-col")
+              span(class="text-title-sm text-on-surface") List your cabin
+              span(class="text-body-sm text-on-surface-variant") For future hosts
+    section(id="contact" aria-labelledby="contact-title" class="flex flex-col gap-gutter-lg scroll-mt-24")
+      div(class="flex flex-col gap-gutter-xs")
+        h2(id="contact-title" class="text-headline-md text-on-surface") Still need help?
+        p(class="text-body-md text-on-surface-variant") Real people, #{SUPPORT_HOURS.toLowerCase()}. During a stay, the stay line answers around the clock.
+      +supportContact()
+  +supportScript()

@@ -1,0 +1,31 @@
+include ../components/routes.pug
+include ../components/icons.pug
+include ../components/section.pug
+include ../components/persona.pug
+include ../components/stay-card.pug
+include ../components/logo.pug
+include ../components/header/header.pug
+include ../components/footer.pug
+include ../components/showcase.pug
+
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title
+      block title
+    //  Generated from design/pug - edit the .pug sources and run `pnpm run design:build`, not this file.
+    link(rel="stylesheet" href="../tailwind/styles.css")
+    +actorScript()
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin="")
+    link(href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet")
+    style.
+      a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #004352; outline-offset: 2px; }
+      summary::-webkit-details-marker { display: none; }
+      [hidden] { display: none !important; }
+  body(class="p-6 md:p-10 min-h-screen flex flex-col items-center gap-12 bg-slate-100 font-sans text-on-surface antialiased")
+    div(class="w-full max-w-7xl flex flex-col gap-12")
+      block content
+    +designNavLink()

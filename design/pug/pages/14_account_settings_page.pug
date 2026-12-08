@@ -1,0 +1,23 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Account settings
+
+block header
+  +siteHeader("traveler", "account")
+
+block content
+  include ../components/form.pug
+  include ../components/account/account.pug
+  include ../components/account/settings.pug
+
+  +accountPage("account", "Account settings", "Your photo, name, email, phone, password and payment methods.")
+    +settingsIdentity("customer")
+    +settingsName("customer")
+    +settingsEmail("customer")
+    +settingsPhone("customer")
+    +settingsPassword("customer")
+    +settingsPayments()
+  +phoneMaskScript()
+  +passwordToggleScript()
+  +dirtyFormScript()

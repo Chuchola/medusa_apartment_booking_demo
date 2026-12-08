@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bookiland - Your listings</title>
+    <!--  Generated from design/pug - edit the .pug sources and run `pnpm run design:build`, not this file.-->
+    <link rel="stylesheet" href="../tailwind/styles.css" />
+    <script>
+      (function () {
+        var KEY = "bookiland-design-actor";
+        try {
+          document.documentElement.dataset.actor = localStorage.getItem(KEY) || "guest";
+        } catch (e) {
+          document.documentElement.dataset.actor = "guest";
+        }
+        window.setDesignActor = function (actor) {
+          document.documentElement.dataset.actor = actor;
+          try {
+            localStorage.setItem(KEY, actor);
+          } catch (e) {}
+        };
+        document.addEventListener("click", function (event) {
+          var link = event.target.closest && event.target.closest("[data-set-actor]");
+          if (link) window.setDesignActor(link.dataset.setActor);
+        });
+      })();
+    </script>
+    <style>
+      html[data-actor="guest"] [data-actor-view]:not([data-actor-view~="guest"]),
+      html[data-actor="traveler"] [data-actor-view]:not([data-actor-view~="traveler"]),
+      html[data-actor="host"] [data-actor-view]:not([data-actor-view~="host"]) {
+        display: none !important;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      select:focus-visible,
+      input[type="checkbox"]:focus-visible,
+      input[type="range"]:focus-visible {
+        outline: 2px solid #004352;
+        outline-offset: 2px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface font-sans antialiased min-h-screen flex flex-col">
+    <div class="sticky top-0 z-40 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8">
+        <div class="hidden lg:block">
+          <header class="flex items-center justify-between gap-gutter-lg h-[72px]">
+            <div class="flex items-center gap-gutter-xl min-w-0">
+              <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                ><span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                  ><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                ><span class="flex flex-col"
+                  ><span class="font-logo text-headline-md font-semibold tracking-tight text-on-surface">booki<span class="text-primary">land</span></span
+                  ><span class="text-label-sm uppercase tracking-widest text-on-surface-variant -mt-1">Host</span></span
+                ></a
+              >
+              <nav aria-label="Primary">
+                <a
+                  class="text-label-lg text-on-surface-variant hover:text-primary aria-[current=page]:text-on-surface aria-[current=page]:font-semibold"
+                  href="../04_search_results_page/code.html"
+                  >Explore stays</a
+                >
+              </nav>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <a
+                class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-primary hover:bg-primary-hover text-on-primary text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                href="../16_new_listing_page/code.html"
+                ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg
+                ><span>Post a new listing</span></a
+              ><a
+                class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low transition-colors duration-state-change"
+                href="../13_inbox_sales_page/code.html"
+                aria-label="Inbox, 3 unread"
+                ><svg class="w-5 h-5 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  ></path></svg
+                ><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-surface-lowest"></span
+              ></a>
+              <details class="relative">
+                <summary
+                  class="list-none cursor-pointer inline-flex items-center gap-gutter-sm min-h-10 pl-1 pr-gutter-md rounded-full border border-outline-variant bg-surface-lowest hover:bg-surface-low"
+                  aria-label="Account menu"
+                >
+                  <img
+                    class="rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 w-8 h-8"
+                    src="../05_stay_detail_page/images/elena-vance.jpg"
+                    alt="Elena Vance"
+                  /><span class="text-label-lg text-on-surface">Elena V.</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <div class="absolute right-0 top-full mt-gutter-sm z-50 rounded-md bg-surface-lowest border border-outline-variant shadow-lg p-gutter-sm w-72">
+                  <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm mb-gutter-xs border-b border-outline-variant">
+                    <img
+                      class="rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 w-10 h-10"
+                      src="../05_stay_detail_page/images/elena-vance.jpg"
+                      alt="Elena Vance"
+                    />
+                    <div class="min-w-0">
+                      <p class="text-title-sm text-on-surface truncate">Elena Vance</p>
+                      <p class="text-body-sm text-on-surface-variant truncate">Host · elena@cedarridge.co</p>
+                    </div>
+                  </div>
+                  <ul class="flex flex-col">
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../17_your_listings_page/code.html"
+                        aria-current="page"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                          ></path></svg
+                        ><span class="flex-1">Your listings</span
+                        ><span class="min-w-5 h-5 px-1.5 rounded-full bg-surface-container text-label-sm tabular-nums inline-flex items-center justify-center"
+                          >3</span
+                        ></a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../13_inbox_sales_page/code.html"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                          ></path></svg
+                        ><span class="flex-1">Inbox</span
+                        ><span class="min-w-5 h-5 px-1.5 rounded-full bg-surface-container text-label-sm tabular-nums inline-flex items-center justify-center"
+                          >3</span
+                        ></a
+                      >
+                    </li>
+                    <li class="my-gutter-xs border-t border-outline-variant" role="presentation"></li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../15_host_account_settings_page/code.html"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                          ></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                        ><span class="flex-1">Account settings</span></a
+                      >
+                    </li>
+                    <li class="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../03_home_page/code.html"
+                        data-set-actor="guest"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                          ></path></svg
+                        ><span>Log out</span></a
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+          </header>
+        </div>
+        <div class="hidden md:block lg:hidden">
+          <header class="flex items-center justify-between gap-gutter-lg h-[72px]">
+            <div class="flex items-center gap-gutter-xl min-w-0">
+              <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                ><span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                  ><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                ><span class="flex flex-col"
+                  ><span class="font-logo text-headline-md font-semibold tracking-tight text-on-surface">booki<span class="text-primary">land</span></span
+                  ><span class="text-label-sm uppercase tracking-widest text-on-surface-variant -mt-1">Host</span></span
+                ></a
+              >
+              <nav aria-label="Primary">
+                <a
+                  class="text-label-lg text-on-surface-variant hover:text-primary aria-[current=page]:text-on-surface aria-[current=page]:font-semibold"
+                  href="../04_search_results_page/code.html"
+                  >Explore stays</a
+                >
+              </nav>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <a
+                class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                href="../16_new_listing_page/code.html"
+                ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg
+                ><span>New listing</span></a
+              ><a
+                class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low transition-colors duration-state-change"
+                href="../13_inbox_sales_page/code.html"
+                aria-label="Inbox, 3 unread"
+                ><svg class="w-5 h-5 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  ></path></svg
+                ><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-surface-lowest"></span
+              ></a>
+              <details class="relative">
+                <summary
+                  class="list-none cursor-pointer inline-flex items-center gap-gutter-sm min-h-10 pl-1 pr-gutter-md rounded-full border border-outline-variant bg-surface-lowest hover:bg-surface-low"
+                  aria-label="Account menu"
+                >
+                  <img
+                    class="rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 w-8 h-8"
+                    src="../05_stay_detail_page/images/elena-vance.jpg"
+                    alt="Elena Vance"
+                  /><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <div class="absolute right-0 top-full mt-gutter-sm z-50 rounded-md bg-surface-lowest border border-outline-variant shadow-lg p-gutter-sm w-72">
+                  <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm mb-gutter-xs border-b border-outline-variant">
+                    <img
+                      class="rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 w-10 h-10"
+                      src="../05_stay_detail_page/images/elena-vance.jpg"
+                      alt="Elena Vance"
+                    />
+                    <div class="min-w-0">
+                      <p class="text-title-sm text-on-surface truncate">Elena Vance</p>
+                      <p class="text-body-sm text-on-surface-variant truncate">Host · elena@cedarridge.co</p>
+                    </div>
+                  </div>
+                  <ul class="flex flex-col mb-gutter-xs pb-gutter-xs border-b border-outline-variant">
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../03_home_page/code.html#destinations"
+                        >Destinations</a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../03_home_page/code.html#featured"
+                        >Featured cabins</a
+                      >
+                    </li>
+                  </ul>
+                  <ul class="flex flex-col">
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../17_your_listings_page/code.html"
+                        aria-current="page"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                          ></path></svg
+                        ><span class="flex-1">Your listings</span
+                        ><span class="min-w-5 h-5 px-1.5 rounded-full bg-surface-container text-label-sm tabular-nums inline-flex items-center justify-center"
+                          >3</span
+                        ></a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../13_inbox_sales_page/code.html"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                          ></path></svg
+                        ><span class="flex-1">Inbox</span
+                        ><span class="min-w-5 h-5 px-1.5 rounded-full bg-surface-container text-label-sm tabular-nums inline-flex items-center justify-center"
+                          >3</span
+                        ></a
+                      >
+                    </li>
+                    <li class="my-gutter-xs border-t border-outline-variant" role="presentation"></li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../15_host_account_settings_page/code.html"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                          ></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                        ><span class="flex-1">Account settings</span></a
+                      >
+                    </li>
+                    <li class="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../03_home_page/code.html"
+                        data-set-actor="guest"
+                        ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                          ></path></svg
+                        ><span>Log out</span></a
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+          </header>
+        </div>
+        <div class="md:hidden">
+          <header class="flex items-center justify-between gap-gutter-lg h-16">
+            <div class="flex items-center gap-gutter-xl min-w-0">
+              <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                  ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                ><span class="flex flex-col"
+                  ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                    >booki<span class="text-primary">land</span></span
+                  ></span
+                ></a
+              >
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <a
+                class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low transition-colors duration-state-change"
+                href="../13_inbox_sales_page/code.html"
+                aria-label="Inbox, 3 unread"
+                ><svg class="w-5 h-5 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  ></path></svg
+                ><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-surface-lowest"></span
+              ></a>
+              <details class="relative">
+                <summary
+                  class="list-none cursor-pointer inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low transition-colors duration-state-change"
+                  aria-label="Open menu"
+                >
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                  </svg>
+                </summary>
+                <nav
+                  class="absolute right-0 top-full mt-gutter-sm z-50 rounded-md bg-surface-lowest border border-outline-variant shadow-lg p-gutter-sm w-[calc(100vw-2rem)] max-w-xs"
+                  aria-label="Mobile menu"
+                >
+                  <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm mb-gutter-xs border-b border-outline-variant">
+                    <img
+                      class="rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 w-10 h-10"
+                      src="../05_stay_detail_page/images/elena-vance.jpg"
+                      alt="Elena Vance"
+                    />
+                    <div class="min-w-0">
+                      <p class="text-title-sm text-on-surface truncate">Elena Vance</p>
+                      <p class="text-body-sm text-on-surface-variant truncate">Host · elena@cedarridge.co</p>
+                    </div>
+                  </div>
+                  <a
+                    class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-primary hover:bg-primary-hover text-on-primary text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none w-full mb-gutter-sm"
+                    href="../16_new_listing_page/code.html"
+                    ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg
+                    ><span>Post a new listing</span></a
+                  >
+                  <ul class="flex flex-col">
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../04_search_results_page/code.html"
+                        >Explore stays</a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../03_home_page/code.html#destinations"
+                        >Destinations</a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                        href="../03_home_page/code.html#featured"
+                        >Featured cabins</a
+                      >
+                    </li>
+                  </ul>
+                  <div class="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
+                    <ul class="flex flex-col">
+                      <li>
+                        <a
+                          class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                          href="../17_your_listings_page/code.html"
+                          aria-current="page"
+                          ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                            ></path></svg
+                          ><span class="flex-1">Your listings</span
+                          ><span class="min-w-5 h-5 px-1.5 rounded-full bg-surface-container text-label-sm tabular-nums inline-flex items-center justify-center"
+                            >3</span
+                          ></a
+                        >
+                      </li>
+                      <li>
+                        <a
+                          class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                          href="../13_inbox_sales_page/code.html"
+                          ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                            ></path></svg
+                          ><span class="flex-1">Inbox</span
+                          ><span class="min-w-5 h-5 px-1.5 rounded-full bg-surface-container text-label-sm tabular-nums inline-flex items-center justify-center"
+                            >3</span
+                          ></a
+                        >
+                      </li>
+                      <li class="my-gutter-xs border-t border-outline-variant" role="presentation"></li>
+                      <li>
+                        <a
+                          class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                          href="../15_host_account_settings_page/code.html"
+                          ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                            ></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                          ><span class="flex-1">Account settings</span></a
+                        >
+                      </li>
+                      <li class="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
+                        <a
+                          class="flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                          href="../03_home_page/code.html"
+                          data-set-actor="guest"
+                          ><svg class="w-5 h-5 text-on-surface-variant shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                            ></path></svg
+                          ><span>Log out</span></a
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </nav>
+              </details>
+            </div>
+          </header>
+        </div>
+      </div>
+    </div>
+    <main class="w-full flex-1">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="text-label-md uppercase tracking-wider text-primary">Hosting</span>
+          <h1 class="text-display-lg-mobile md:text-display-lg text-on-surface">Your listings</h1>
+          <p class="text-body-md text-on-surface-variant text-pretty">Your cabins, what needs a reply and quick actions for each listing.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-4 xl:col-span-3 flex flex-col">
+            <nav class="lg:hidden -mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto" aria-label="Account sections">
+              <ul class="flex items-center gap-gutter-sm pb-1">
+                <li>
+                  <a
+                    class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary min-h-10 whitespace-nowrap aria-[current=page]:bg-primary aria-[current=page]:border-primary aria-[current=page]:text-on-primary"
+                    href="../17_your_listings_page/code.html"
+                    aria-current="page"
+                    ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                      ></path></svg
+                    ><span>Your listings</span><span class="tabular-nums opacity-80">3</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary min-h-10 whitespace-nowrap aria-[current=page]:bg-primary aria-[current=page]:border-primary aria-[current=page]:text-on-primary"
+                    href="../13_inbox_sales_page/code.html"
+                    ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                      ></path></svg
+                    ><span>Inbox</span><span class="tabular-nums opacity-80">3</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary min-h-10 whitespace-nowrap aria-[current=page]:bg-primary aria-[current=page]:border-primary aria-[current=page]:text-on-primary"
+                    href="../15_host_account_settings_page/code.html"
+                    ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                      ></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                    ><span>Account settings</span></a
+                  >
+                </li>
+              </ul>
+            </nav>
+            <aside class="hidden lg:flex flex-col gap-gutter-lg lg:sticky lg:top-28" aria-label="Account">
+              <div class="rounded-md bg-surface-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+                <div class="flex items-center gap-gutter-md">
+                  <img
+                    class="rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 w-14 h-14"
+                    src="../05_stay_detail_page/images/elena-vance.jpg"
+                    alt="Elena Vance"
+                  />
+                  <div class="min-w-0 flex flex-col gap-0.5">
+                    <p class="text-title-md text-on-surface truncate">Elena Vance</p>
+                    <p class="text-body-sm text-on-surface-variant">Host · Hosting since March 2020</p>
+                    <span class="self-start"
+                      ><span
+                        class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase bg-secondary-container text-secondary-on-container"
+                        >Superhost</span
+                      ></span
+                    >
+                  </div>
+                </div>
+                <dl class="grid grid-cols-3 gap-gutter-sm">
+                  <div class="rounded bg-surface-low py-gutter-sm flex flex-col items-center">
+                    <dt class="text-label-sm text-on-surface-variant">Listings</dt>
+                    <dd class="text-title-md text-on-surface tabular-nums">2</dd>
+                  </div>
+                  <div class="rounded bg-surface-low py-gutter-sm flex flex-col items-center">
+                    <dt class="text-label-sm text-on-surface-variant">Reviews</dt>
+                    <dd class="text-title-md text-on-surface tabular-nums">128</dd>
+                  </div>
+                  <div class="rounded bg-surface-low py-gutter-sm flex flex-col items-center">
+                    <dt class="text-label-sm text-on-surface-variant">Rating</dt>
+                    <dd class="text-title-md text-on-surface tabular-nums">4.97</dd>
+                  </div>
+                </dl>
+              </div>
+              <nav class="rounded-md bg-surface-lowest border border-outline-variant p-gutter-sm" aria-label="Account sections">
+                <ul class="flex flex-col gap-gutter-xs">
+                  <li>
+                    <a
+                      class="flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                      href="../17_your_listings_page/code.html"
+                      aria-current="page"
+                      ><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                        ></path></svg
+                      ><span class="flex-1">Your listings</span
+                      ><span class="min-w-6 h-6 px-1.5 rounded-full bg-surface-container text-label-md tabular-nums inline-flex items-center justify-center"
+                        >3</span
+                      ></a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                      href="../13_inbox_sales_page/code.html"
+                      ><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                        ></path></svg
+                      ><span class="flex-1">Inbox</span
+                      ><span class="min-w-6 h-6 px-1.5 rounded-full bg-surface-container text-label-md tabular-nums inline-flex items-center justify-center"
+                        >3</span
+                      ></a
+                    >
+                  </li>
+                  <li class="my-gutter-xs border-t border-outline-variant" role="presentation"></li>
+                  <li>
+                    <a
+                      class="flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
+                      href="../15_host_account_settings_page/code.html"
+                      ><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                        ></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                      ><span class="flex-1">Account settings</span></a
+                    >
+                  </li>
+                  <li class="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
+                    <a
+                      class="flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface-variant hover:bg-surface-low"
+                      href="../03_home_page/code.html"
+                      data-set-actor="guest"
+                      ><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                        ></path></svg
+                      ><span>Log out</span></a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <div class="rounded-md bg-surface-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+                <p class="text-title-sm text-on-surface">Host support</p>
+                <p class="text-body-sm text-on-surface-variant">
+                  Questions about payouts, calendars or a guest? Our host team answers within an hour, 7 AM to 10 PM PT.
+                </p>
+                <a class="inline-flex items-center gap-gutter-xs text-label-lg text-primary hover:underline" href="../18_support_page/code.html#contact"
+                  ><span>Contact host support</span
+                  ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7m0 0H8m9 0v9"></path></svg
+                ></a>
+              </div>
+            </aside>
+          </div>
+          <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-gutter-xl min-w-0">
+            <div
+              class="flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-md border border-dashed border-outline text-label-md text-on-surface-variant w-fit"
+            >
+              <label for="listings-preview">Design preview, listings:</label
+              ><select
+                class="px-3 py-1.5 rounded bg-surface-lowest border border-outline-variant font-mono text-mono-sm shadow-sm"
+                id="listings-preview"
+                data-preview-select="data-preview-select"
+              >
+                <option value="filled" selected="selected">2 published + 1 draft</option>
+                <option value="empty">No listings yet</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-gutter-xl" data-preview-for="listings-preview" data-preview-state="filled">
+              <dl class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <div class="rounded-md bg-surface-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                  <dt class="flex items-center gap-gutter-sm text-label-md text-on-surface-variant">
+                    <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                      ></path></svg
+                    >Requests waiting
+                  </dt>
+                  <dd class="text-headline-md font-sans text-on-surface tabular-nums">2</dd>
+                  <dd class="text-body-sm text-on-surface-variant">Answer within 24 hours</dd>
+                  <dd>
+                    <a class="inline-flex items-center gap-gutter-xs text-label-lg text-primary hover:underline" href="../13_inbox_sales_page/code.html"
+                      ><span>Open inbox</span
+                      ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg
+                    ></a>
+                  </dd>
+                </div>
+                <div class="rounded-md bg-surface-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                  <dt class="flex items-center gap-gutter-sm text-label-md text-on-surface-variant">
+                    <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      ></path></svg
+                    >Upcoming stays
+                  </dt>
+                  <dd class="text-headline-md font-sans text-on-surface tabular-nums">1</dd>
+                  <dd class="text-body-sm text-on-surface-variant">Alex M. checks in Nov 14</dd>
+                </div>
+                <div class="rounded-md bg-surface-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                  <dt class="flex items-center gap-gutter-sm text-label-md text-on-surface-variant">
+                    <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      ></path></svg
+                    >Next payout
+                  </dt>
+                  <dd class="text-headline-md font-sans text-on-surface tabular-nums">$683.85</dd>
+                  <dd class="text-body-sm text-on-surface-variant">Nov 15 · Chase •••• 6789</dd>
+                  <dd>
+                    <a
+                      class="inline-flex items-center gap-gutter-xs text-label-lg text-primary hover:underline"
+                      href="../15_host_account_settings_page/code.html"
+                      ><span>Payout details</span
+                      ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg
+                    ></a>
+                  </dd>
+                </div>
+              </dl>
+              <div class="flex flex-col gap-gutter-md" data-listings>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Filter listings">
+                    <button
+                      class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary"
+                      type="button"
+                      data-listing-filter="all"
+                      aria-pressed="true"
+                    >
+                      <span>All</span><span class="tabular-nums opacity-70" data-filter-count="all">3</span></button
+                    ><button
+                      class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary"
+                      type="button"
+                      data-listing-filter="published"
+                      aria-pressed="false"
+                    >
+                      <span>Published</span><span class="tabular-nums opacity-70" data-filter-count="published">2</span></button
+                    ><button
+                      class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary"
+                      type="button"
+                      data-listing-filter="draft"
+                      aria-pressed="false"
+                    >
+                      <span>Drafts</span><span class="tabular-nums opacity-70" data-filter-count="draft">1</span></button
+                    ><button
+                      class="inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change bg-surface-lowest border-outline-variant text-on-surface hover:border-primary aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary"
+                      type="button"
+                      data-listing-filter="closed"
+                      aria-pressed="false"
+                    >
+                      <span>Closed</span><span class="tabular-nums opacity-70" data-filter-count="closed">0</span>
+                    </button>
+                  </div>
+                  <a
+                    class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-primary hover:bg-primary-hover text-on-primary text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                    href="../16_new_listing_page/code.html"
+                    ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg
+                    ><span>Post a new listing</span></a
+                  >
+                </div>
+                <ul class="flex flex-col gap-gutter-md">
+                  <li
+                    class="group/listing rounded-md bg-surface-lowest border border-outline-variant overflow-hidden grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)]"
+                    data-listing="cedar-ridge"
+                    data-status="published"
+                  >
+                    <div class="relative aspect-[16/10] sm:aspect-auto sm:min-h-full bg-surface-container">
+                      <img
+                        class="absolute inset-0 w-full h-full object-cover group-data-[status=closed]/listing:grayscale group-data-[status=draft]/listing:opacity-60"
+                        src="../03_home_page/images/cedar-ridge-cabin.png"
+                        alt=""
+                      /><span class="absolute top-gutter-sm left-gutter-sm"
+                        ><span
+                          class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase bg-success-soft text-success"
+                          data-listing-badge
+                          >Published</span
+                        ></span
+                      >
+                    </div>
+                    <div class="p-gutter-lg flex flex-col gap-gutter-md min-w-0">
+                      <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+                        <div class="flex flex-col gap-gutter-xs min-w-0">
+                          <h3 class="text-title-lg text-on-surface">Cedar Ridge Cabin</h3>
+                          <p class="text-body-sm text-on-surface-variant">Big Sur, California · Instant book</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+                          <span
+                            ><span class="text-title-md text-on-surface tabular-nums">$320</span
+                            ><span class="text-body-sm text-on-surface-variant"> / night</span></span
+                          ><span class="inline-flex items-center gap-gutter-xs shrink-0"
+                            ><svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1"
+                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                              ></path></svg
+                            ><span class="text-label-lg tabular-nums">4.9</span
+                            ><span class="text-body-sm text-on-surface-variant tabular-nums">(128 reviews)</span></span
+                          >
+                        </div>
+                      </div>
+                      <dl class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-sm">
+                        <div class="rounded bg-surface-low p-gutter-sm">
+                          <dt class="text-label-sm text-on-surface-variant">1 upcoming stay</dt>
+                          <dd class="text-label-lg text-on-surface truncate">Next: Alex M. · Nov 14–16</dd>
+                        </div>
+                        <div class="rounded bg-surface-low p-gutter-sm">
+                          <dt class="text-label-sm text-on-surface-variant">Calendar</dt>
+                          <dd class="text-label-lg text-on-surface">64% booked in Nov</dd>
+                        </div>
+                        <div class="rounded-sm bg-secondary-container p-gutter-sm">
+                          <dt class="text-label-sm text-secondary-on-container">Needs your reply</dt>
+                          <dd>
+                            <a class="text-label-lg text-secondary-on-container hover:underline" href="../13_inbox_sales_page/code.html"
+                              >1 request, 1 question</a
+                            >
+                          </dd>
+                        </div>
+                      </dl>
+                      <p class="flex items-start gap-gutter-sm text-body-sm text-on-surface-variant" data-closed-note hidden>
+                        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          ></path></svg
+                        >Closed: hidden from search and not bookable. Confirmed stays still happen.
+                      </p>
+                      <div class="flex flex-wrap items-center gap-gutter-sm mt-auto">
+                        <a
+                          class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                          href="../16_new_listing_page/code.html"
+                          ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                            ></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                          ><span>Edit listing</span></a
+                        ><a
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change"
+                          href="../16_new_listing_page/code.html"
+                          ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            ></path></svg
+                          ><span>Availability</span></a
+                        ><a
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change"
+                          href="../05_stay_detail_page/code.html"
+                          >View</a
+                        ><button
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change sm:ml-auto"
+                          type="button"
+                          data-listing-toggle
+                        >
+                          Close listing
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                  <li
+                    class="group/listing rounded-md bg-surface-lowest border border-outline-variant overflow-hidden grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)]"
+                    data-listing="hudson-barnhouse"
+                    data-status="published"
+                  >
+                    <div class="relative aspect-[16/10] sm:aspect-auto sm:min-h-full bg-surface-container">
+                      <img
+                        class="absolute inset-0 w-full h-full object-cover group-data-[status=closed]/listing:grayscale group-data-[status=draft]/listing:opacity-60"
+                        src="../03_home_page/images/hudson-barnhouse.png"
+                        alt=""
+                      /><span class="absolute top-gutter-sm left-gutter-sm"
+                        ><span
+                          class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase bg-success-soft text-success"
+                          data-listing-badge
+                          >Published</span
+                        ></span
+                      >
+                    </div>
+                    <div class="p-gutter-lg flex flex-col gap-gutter-md min-w-0">
+                      <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+                        <div class="flex flex-col gap-gutter-xs min-w-0">
+                          <h3 class="text-title-lg text-on-surface">Hudson Barnhouse</h3>
+                          <p class="text-body-sm text-on-surface-variant">Hudson Valley, New York · Request to book</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+                          <span
+                            ><span class="text-title-md text-on-surface tabular-nums">$410</span
+                            ><span class="text-body-sm text-on-surface-variant"> / night</span></span
+                          ><span class="inline-flex items-center gap-gutter-xs shrink-0"
+                            ><svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1"
+                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                              ></path></svg
+                            ><span class="text-label-lg tabular-nums">5.0</span
+                            ><span class="text-body-sm text-on-surface-variant tabular-nums">(52 reviews)</span></span
+                          >
+                        </div>
+                      </div>
+                      <dl class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-sm">
+                        <div class="rounded bg-surface-low p-gutter-sm">
+                          <dt class="text-label-sm text-on-surface-variant">No upcoming stays</dt>
+                          <dd class="text-label-lg text-on-surface truncate">Last stay: Sam R. · Oct 9–12</dd>
+                        </div>
+                        <div class="rounded bg-surface-low p-gutter-sm">
+                          <dt class="text-label-sm text-on-surface-variant">Calendar</dt>
+                          <dd class="text-label-lg text-on-surface">18% booked in Nov</dd>
+                        </div>
+                        <div class="rounded-sm bg-secondary-container p-gutter-sm">
+                          <dt class="text-label-sm text-secondary-on-container">Needs your reply</dt>
+                          <dd>
+                            <a class="text-label-lg text-secondary-on-container hover:underline" href="../13_inbox_sales_page/code.html">1 request waiting</a>
+                          </dd>
+                        </div>
+                      </dl>
+                      <p class="flex items-start gap-gutter-sm text-body-sm text-on-surface-variant" data-closed-note hidden>
+                        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          ></path></svg
+                        >Closed: hidden from search and not bookable. Confirmed stays still happen.
+                      </p>
+                      <div class="flex flex-wrap items-center gap-gutter-sm mt-auto">
+                        <a
+                          class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                          href="../16_new_listing_page/code.html"
+                          ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                            ></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+                          ><span>Edit listing</span></a
+                        ><a
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change"
+                          href="../16_new_listing_page/code.html"
+                          ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="1.75"
+                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            ></path></svg
+                          ><span>Availability</span></a
+                        ><a
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change"
+                          href="../05_stay_detail_page/code.html"
+                          >View</a
+                        ><button
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change sm:ml-auto"
+                          type="button"
+                          data-listing-toggle
+                        >
+                          Close listing
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                  <li
+                    class="group/listing rounded-md bg-surface-lowest border border-outline-variant overflow-hidden grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)]"
+                    data-listing="sycamore-creek"
+                    data-status="draft"
+                  >
+                    <div class="relative aspect-[16/10] sm:aspect-auto sm:min-h-full bg-surface-container">
+                      <img
+                        class="absolute inset-0 w-full h-full object-cover group-data-[status=closed]/listing:grayscale group-data-[status=draft]/listing:opacity-60"
+                        src="../03_home_page/images/pinewood-a-frame.png"
+                        alt=""
+                      /><span class="absolute top-gutter-sm left-gutter-sm"
+                        ><span
+                          class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase bg-surface-lowest text-on-surface border border-outline-variant"
+                          data-listing-badge
+                          >Draft</span
+                        ></span
+                      >
+                    </div>
+                    <div class="p-gutter-lg flex flex-col gap-gutter-md">
+                      <div class="flex flex-col gap-gutter-xs">
+                        <h3 class="text-title-lg text-on-surface">Sycamore Creek A-Frame</h3>
+                        <p class="text-body-sm text-on-surface-variant">Big Sur, California · Edited Nov 3</p>
+                      </div>
+                      <div class="flex flex-col gap-gutter-xs">
+                        <div class="flex justify-between text-label-md text-on-surface-variant"><span>4 of 7 steps done</span><span>Next: Pricing</span></div>
+                        <div class="h-1.5 rounded-full bg-surface-container overflow-hidden">
+                          <div class="h-full rounded-full bg-primary" style="width: 57.14285714285714%"></div>
+                        </div>
+                      </div>
+                      <p class="text-body-sm text-on-surface-variant">Only you can see drafts. Finish the steps to publish it.</p>
+                      <div class="flex flex-wrap gap-gutter-sm mt-auto">
+                        <a
+                          class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-primary hover:bg-primary-hover text-on-primary text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                          href="../16_new_listing_page/code.html"
+                          >Continue editing</a
+                        ><button
+                          class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change !text-error"
+                          type="button"
+                          data-listing-delete
+                        >
+                          Delete draft
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <p
+                  class="rounded-md bg-surface-lowest border border-outline-variant p-gutter-xl text-center text-body-md text-on-surface-variant"
+                  data-listings-none
+                  hidden
+                >
+                  No listings with this status.
+                </p>
+              </div>
+            </div>
+            <div data-preview-for="listings-preview" data-preview-state="empty">
+              <div class="rounded-md bg-surface-lowest border border-outline-variant p-section flex flex-col items-center gap-gutter-md text-center">
+                <span class="w-14 h-14 rounded-full bg-primary-subtle text-primary flex items-center justify-center"
+                  ><svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                    ></path></svg
+                ></span>
+                <h2 class="text-title-lg text-on-surface">No listings yet</h2>
+                <p class="text-body-md text-on-surface-variant max-w-md text-pretty">
+                  Share your cabin with travelers looking for quiet places. It takes about 15 minutes.
+                </p>
+                <a
+                  class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-primary hover:bg-primary-hover text-on-primary text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                  href="../16_new_listing_page/code.html"
+                  ><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg
+                  ><span>Post a new listing</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          document.querySelectorAll("[data-preview-select]").forEach(function (select) {
+            function apply() {
+              document.querySelectorAll('[data-preview-for="' + select.id + '"]').forEach(function (el) {
+                el.hidden = el.dataset.previewState.split(" ").indexOf(select.value) === -1;
+              });
+              document.dispatchEvent(new CustomEvent("design-preview", { detail: { id: select.id, state: select.value } }));
+            }
+            select.addEventListener("change", apply);
+            apply();
+          });
+        })();
+      </script>
+      <script>
+        (function () {
+          var root = document.querySelector("[data-listings]");
+          if (!root) return;
+          var BADGES = {
+            published: [
+              "Published",
+              "inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase bg-success-soft text-success",
+            ],
+            closed: [
+              "Closed",
+              "inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase bg-surface-container text-on-surface-variant",
+            ],
+          };
+          var active = "all";
+          function counts() {
+            var items = [].slice.call(root.querySelectorAll("[data-listing]"));
+            ["all", "published", "draft", "closed"].forEach(function (k) {
+              var n = items.filter(function (li) {
+                return k === "all" || li.dataset.status === k;
+              }).length;
+              var el = document.querySelector('[data-filter-count="' + k + '"]');
+              if (el) el.textContent = n;
+            });
+            var shown = items.filter(function (li) {
+              li.hidden = !(active === "all" || li.dataset.status === active);
+              return !li.hidden;
+            }).length;
+            root.querySelector("[data-listings-none]").hidden = shown > 0;
+          }
+          document.addEventListener("click", function (e) {
+            var f = e.target.closest("[data-listing-filter]");
+            if (f) {
+              active = f.dataset.listingFilter;
+              document.querySelectorAll("[data-listing-filter]").forEach(function (b) {
+                b.setAttribute("aria-pressed", b === f ? "true" : "false");
+              });
+              return counts();
+            }
+            var t = e.target.closest("[data-listing-toggle]");
+            if (t) {
+              var li = t.closest("[data-listing]"),
+                next = li.dataset.status === "closed" ? "published" : "closed";
+              li.dataset.status = next;
+              var badge = li.querySelector("[data-listing-badge]");
+              badge.textContent = BADGES[next][0];
+              badge.className = BADGES[next][1];
+              li.querySelector("[data-closed-note]").hidden = next !== "closed";
+              t.textContent = next === "closed" ? "Open listing" : "Close listing";
+              return counts();
+            }
+            var d = e.target.closest("[data-listing-delete]");
+            if (d) {
+              d.closest("[data-listing]").remove();
+              counts();
+            }
+          });
+          counts();
+        })();
+      </script>
+    </main>
+    <div class="mt-section-lg bg-surface-lowest border-t border-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8">
+        <div class="hidden lg:block">
+          <footer class="py-section">
+            <div class="grid grid-cols-[1.5fr_1fr_1fr_1fr] gap-gutter-xl pb-gutter-xl border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-sm max-w-xs">
+                <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                  ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                    ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                  ><span class="flex flex-col"
+                    ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                      >booki<span class="text-primary">land</span></span
+                    ></span
+                  ></a
+                >
+                <p class="text-body-sm text-on-surface-variant text-pretty">
+                  Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+                </p>
+              </div>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Destinations">
+                <h3 class="text-title-sm text-on-surface">Destinations</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Big Sur &amp; Lake Tahoe</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Sedona Red Rocks</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Blue Ridge &amp; Asheville</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Hudson Valley</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Hosting">
+                <h3 class="text-title-sm text-on-surface">Hosting</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../19_list_your_cabin_page/code.html"
+                      >List your cabin</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../22_host_standards_page/code.html"
+                      >Host standards</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../24_sustainability_guide_page/code.html"
+                      >Sustainability guide</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../23_host_protection_page/code.html"
+                      >Host protection</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Support">
+                <h3 class="text-title-sm text-on-surface">Support</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html"
+                      >Help Center</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../20_cancellation_policy_page/code.html"
+                      >Cancellation policy</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../21_trust_safety_page/code.html"
+                      >Trust &amp; safety</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html#contact"
+                      >Contact us</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+              <span class="text-body-sm">© 2026 bookiland Inc.</span
+              ><a class="text-body-sm hover:text-primary" href="../25_privacy_policy_page/code.html">Privacy</a
+              ><a class="text-body-sm hover:text-primary" href="../26_terms_of_service_page/code.html">Terms</a>
+            </div>
+          </footer>
+        </div>
+        <div class="hidden md:block lg:hidden">
+          <footer class="py-section">
+            <div class="grid grid-cols-3 gap-gutter-xl pb-gutter-xl border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-sm max-w-xs col-span-3">
+                <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                  ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                    ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                  ><span class="flex flex-col"
+                    ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                      >booki<span class="text-primary">land</span></span
+                    ></span
+                  ></a
+                >
+                <p class="text-body-sm text-on-surface-variant text-pretty">
+                  Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+                </p>
+              </div>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Destinations">
+                <h3 class="text-title-sm text-on-surface">Destinations</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Big Sur &amp; Lake Tahoe</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Sedona Red Rocks</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Blue Ridge &amp; Asheville</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Hudson Valley</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Hosting">
+                <h3 class="text-title-sm text-on-surface">Hosting</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../19_list_your_cabin_page/code.html"
+                      >List your cabin</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../22_host_standards_page/code.html"
+                      >Host standards</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../24_sustainability_guide_page/code.html"
+                      >Sustainability guide</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../23_host_protection_page/code.html"
+                      >Host protection</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Support">
+                <h3 class="text-title-sm text-on-surface">Support</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html"
+                      >Help Center</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../20_cancellation_policy_page/code.html"
+                      >Cancellation policy</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../21_trust_safety_page/code.html"
+                      >Trust &amp; safety</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html#contact"
+                      >Contact us</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+              <span class="text-body-sm">© 2026 bookiland Inc.</span
+              ><a class="text-body-sm hover:text-primary" href="../25_privacy_policy_page/code.html">Privacy</a
+              ><a class="text-body-sm hover:text-primary" href="../26_terms_of_service_page/code.html">Terms</a>
+            </div>
+          </footer>
+        </div>
+        <div class="md:hidden">
+          <footer class="py-section">
+            <div class="grid grid-cols-1 gap-gutter-xl pb-gutter-xl border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-sm max-w-xs">
+                <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                  ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                    ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                  ><span class="flex flex-col"
+                    ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                      >booki<span class="text-primary">land</span></span
+                    ></span
+                  ></a
+                >
+                <p class="text-body-sm text-on-surface-variant text-pretty">
+                  Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+                </p>
+              </div>
+              <details class="border-t border-outline-variant pt-gutter-md">
+                <summary class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                  <span>Destinations</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Big Sur &amp; Lake Tahoe</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Sedona Red Rocks</a></li>
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Blue Ridge &amp; Asheville</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Hudson Valley</a></li>
+                </ul>
+              </details>
+              <details class="border-t border-outline-variant pt-gutter-md">
+                <summary class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                  <span>Hosting</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../19_list_your_cabin_page/code.html">List your cabin</a></li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../22_host_standards_page/code.html">Host standards</a></li>
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../24_sustainability_guide_page/code.html">Sustainability guide</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../23_host_protection_page/code.html">Host protection</a></li>
+                </ul>
+              </details>
+              <details class="border-t border-outline-variant pt-gutter-md">
+                <summary class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                  <span>Support</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../18_support_page/code.html">Help Center</a></li>
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../20_cancellation_policy_page/code.html">Cancellation policy</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../21_trust_safety_page/code.html">Trust &amp; safety</a></li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../18_support_page/code.html#contact">Contact us</a></li>
+                </ul>
+              </details>
+            </div>
+            <div class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+              <span class="text-body-sm">© 2026 bookiland Inc.</span
+              ><a class="text-body-sm hover:text-primary" href="../25_privacy_policy_page/code.html">Privacy</a
+              ><a class="text-body-sm hover:text-primary" href="../26_terms_of_service_page/code.html">Terms</a>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+    <a
+      class="fixed left-3 bottom-3 z-50 px-3 py-1.5 rounded-full border border-dashed border-outline bg-surface-lowest/90 text-label-sm text-on-surface-variant hover:text-primary shadow-sm"
+      href="../00_start_page/code.html"
+      >All designs</a
+    >
+  </body>
+</html>

@@ -1,0 +1,687 @@
+//- "Post a new listing" wizard (Sharetribe EditListingWizard: one step per tab, publish at the end).
+//- Steps: details · location · amenities · pricing · booking rules · availability · photos. A live preview card (xl) follows the form.
+//- Usage: +listingWizard() · +listingWizardScript() — needs form.pug (FIELD) and preview.pug (designPreview)
+-
+  const LISTING_STEPS = [
+    { key: "details", label: "Details", icon: "home", title: "Describe your place", text: "The title and description are the first things travelers read." },
+    { key: "location", label: "Location", icon: "pin", title: "Where is it?", text: "Guests see the approximate area until they book. The exact address is shared after confirmation." },
+    { key: "amenities", label: "Amenities", icon: "sparkles", title: "What does it offer?", text: "Pick everything guests can use. Amenities power the search filters." },
+    { key: "pricing", label: "Pricing", icon: "cash", title: "Set your price", text: "Prices are per night in US dollars. You can change them any time." },
+    { key: "rules", label: "Booking rules", icon: "clock", title: "How guests book", text: "Check-in times, minimum stay and the cancellation policy shown at checkout." },
+    { key: "availability", label: "Availability", icon: "calendar", title: "When can guests stay?", text: "Pick the nights you host every week, then block the dates you're away. You can change the calendar any time after publishing." },
+    { key: "photos", label: "Photos", icon: "camera", title: "Add photos", text: "Listings with 5 or more bright, horizontal photos get the most requests." },
+  ]
+  const LISTING_TYPES = [
+    { value: "cottage", label: "Countryside cottage", text: "A cabin or cottage in the woods or fields", icon: "home" },
+    { value: "aframe", label: "A-frame cabin", text: "Steep roof, open loft, big windows", icon: "aFrame" },
+    { value: "glamping", label: "Glamping / Geodome", text: "Dome, safari tent or treehouse", icon: "tent" },
+    { value: "barnhouse", label: "Barnhouse", text: "A converted barn or modern farmhouse", icon: "tree" },
+  ]
+  const LISTING_AMENITIES = [
+    ["hotTub", "Hot tub"], ["fire", "Fireplace"], ["wifi", "Wi-Fi"], ["bolt", "EV charger"], ["paw", "Pet-friendly"], ["water", "Lake or river access"],
+    ["coffee", "Full kitchen"], ["fire", "Firepit"], ["home", "Washer & dryer"], ["key", "Self check-in"], ["tree", "Hiking trail"], ["bed", "Workspace"],
+  ]
+  const CANCEL_POLICIES = [
+    { value: "flexible", label: "Flexible", text: "Full refund up to 24 hours before check-in." },
+    { value: "moderate", label: "Moderate", text: "Full refund up to 5 days before check-in." },
+    { value: "strict", label: "Strict", text: "50% refund up to 14 days before check-in." },
+  ]
+  const US_STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"]
+  const HOST_FEE = 0.03
+  const WEEKDAYS = [["Sun", "Sundays"], ["Mon", "Mondays"], ["Tue", "Tuesdays"], ["Wed", "Wednesdays"], ["Thu", "Thursdays"], ["Fri", "Fridays"], ["Sat", "Saturdays"]]
+  // The prototype's "today": the calendar starts here and earlier nights can't be changed
+  const LISTING_TODAY = "2026-11-05"
+  // "Example" design preview fills the form with this listing
+  const LISTING_SAMPLE = {
+    title: "Sycamore Creek A-Frame", type: "aframe",
+    description: "A cedar A-frame above Sycamore Creek, 10 minutes from Highway 1. Sleep in the loft under the skylight, soak in the cedar hot tub after a day on the coast trails, and cook in a full kitchen with a view of the redwoods.",
+    guests: 4, bedrooms: 2, beds: 2, baths: 1,
+    street: "48120 Sycamore Canyon Rd", city: "Big Sur", state: "CA", zip: "93920",
+    amenities: ["Hot tub", "Fireplace", "Wi-Fi", "Full kitchen", "Hiking trail", "Self check-in"],
+    price: 285, cleaning: 60, nights: ["Sun", "Mon", "Thu", "Fri", "Sat"], exceptions: [
+      { start: "2026-11-26", end: "2026-11-27", type: "unavailable", note: "Thanksgiving with family" },
+      { start: "2026-12-24", end: "2026-12-26", type: "unavailable", note: "Holidays" },
+      { start: "2026-12-29", end: "2026-12-31", type: "available", note: "New Year's week: open every night" },
+    ], window: "12 months", notice: "1 day", booking: "request", checkIn: "3:00 PM", checkOut: "11:00 AM", minNights: "2 nights", cancel: "moderate",
+    photos: [IMAGES.pinewoodAFrame, IMAGES.cedarLiving, IMAGES.cedarBedroom, IMAGES.cedarHotTub],
+  }
+
+mixin wizardCounter(id, label, value, min, max)
+  div(class="flex items-center justify-between gap-gutter-md py-gutter-sm")
+    label(for=id class="text-body-md text-on-surface")= label
+    div(data-counter class="flex items-center gap-gutter-sm")
+      button(type="button" data-counter-step="-1" aria-label=`Fewer ${label.toLowerCase()}` class=`${BTN.icon} disabled:opacity-40`)
+        +icon("minus", "w-4 h-4")
+      input(id=id name=id type="number" value=value min=min max=max readonly data-preview-field=id class="w-10 text-center bg-transparent text-label-lg text-on-surface tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none focus:outline-none")
+      button(type="button" data-counter-step="1" aria-label=`More ${label.toLowerCase()}` class=`${BTN.icon} disabled:opacity-40`)
+        +icon("plus", "w-4 h-4")
+
+mixin choiceTile(name, c, checked, required)
+  label(class="flex items-start gap-gutter-md p-gutter-md rounded-md border border-outline-variant bg-surface-lowest cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/30 transition-colors duration-state-change")
+    input(type="radio" name=name value=c.value checked=checked required=required class="sr-only peer")
+    if c.icon
+      span(class="w-10 h-10 rounded-full bg-surface-low text-primary inline-flex items-center justify-center shrink-0")
+        +icon(c.icon, "w-5 h-5", 1.75)
+    span(class="flex-1 flex flex-col gap-0.5")
+      span(class="text-title-sm text-on-surface")= c.label
+      span(class="text-body-sm text-on-surface-variant")= c.text
+    +icon("checkCircle", "w-5 h-5 text-primary shrink-0 invisible peer-checked:visible", 1.75)
+
+mixin moneyField(id, label, opts)
+  - const o = Object.assign({ required: false, hint: null, min: 0, max: 5000 }, opts)
+  div(class="flex flex-col gap-gutter-xs")
+    label(for=id class="text-label-md text-on-surface-variant")
+      = label
+      if o.required
+        span(class="text-error" aria-hidden="true")  *
+      else
+        span(class="text-outline")  (optional)
+    div(class="relative")
+      span(class="absolute left-gutter-lg top-1/2 -translate-y-1/2 text-body-md text-on-surface-variant pointer-events-none" aria-hidden="true") $
+      input(id=id name=id type="number" inputmode="numeric" min=o.min max=o.max step="1" required=o.required placeholder="0" aria-describedby=(o.hint ? `${id}-hint` : undefined) data-preview-field=id class=`${FIELD} pl-9 tabular-nums`)
+    if o.hint
+      p(id=`${id}-hint` class="text-body-sm text-on-surface-variant")= o.hint
+
+mixin stepHeading(step, i)
+  div(class="flex flex-col gap-gutter-xs")
+    span(class="text-label-md text-on-surface-variant") Step #{i + 1} of #{LISTING_STEPS.length}
+    h2(class="text-headline-md text-on-surface")= step.title
+    p(class="text-body-md text-on-surface-variant text-pretty")= step.text
+
+mixin wizardStepNav()
+  //- Desktop: vertical step list
+  nav(aria-label="Listing steps" class=`hidden lg:block ${CARD} p-gutter-sm lg:sticky lg:top-28`)
+    ol(class="flex flex-col gap-gutter-xs")
+      each step, i in LISTING_STEPS
+        li
+          button(type="button" data-step-go=i data-state=(i === 0 ? "current" : "todo") aria-current=(i === 0 ? "step" : undefined) disabled=(i !== 0) class="group/step w-full flex items-center gap-gutter-md min-h-11 px-gutter-md rounded text-left text-label-lg text-on-surface-variant enabled:hover:bg-surface-low disabled:cursor-default data-[state=current]:bg-primary-subtle data-[state=current]:text-primary data-[state=done]:text-on-surface")
+            span(class="w-7 h-7 rounded-full border border-outline-variant inline-flex items-center justify-center text-label-sm tabular-nums shrink-0 group-data-[state=current]/step:border-primary group-data-[state=current]/step:bg-primary group-data-[state=current]/step:text-on-primary group-data-[state=done]/step:bg-success group-data-[state=done]/step:border-success group-data-[state=done]/step:text-white")
+              span(class="group-data-[state=done]/step:hidden")= i + 1
+              +icon("check", "w-4 h-4 hidden group-data-[state=done]/step:block", 2.5)
+            span(class="flex-1")= step.label
+  //- Below lg: progress line
+  div(class="lg:hidden flex flex-col gap-gutter-sm")
+    div(class="flex items-baseline justify-between gap-gutter-md")
+      span(data-step-progress-label class="text-label-lg text-on-surface") Step 1 of #{LISTING_STEPS.length} · #{LISTING_STEPS[0].label}
+    div(class="h-1.5 rounded-full bg-surface-container overflow-hidden")
+      div(data-step-progress class="h-full rounded-full bg-primary transition-all duration-surface-enter" style=`width: ${100 / LISTING_STEPS.length}%`)
+
+mixin listingPreview()
+  aside(aria-label="Listing preview" class="hidden xl:flex flex-col gap-gutter-md sticky top-28")
+    p(class="text-label-md uppercase tracking-wider text-on-surface-variant") Preview
+    article(class=`${CARD} overflow-hidden`)
+      div(class="relative aspect-[4/3] bg-surface-container flex items-center justify-center text-on-surface-variant")
+        img(data-preview-image alt="" hidden class="absolute inset-0 w-full h-full object-cover")
+        span(data-preview-noimage class="flex flex-col items-center gap-gutter-xs text-label-md")
+          +icon("camera", "w-8 h-8", 1.5)
+          span Cover photo
+        span(class=`absolute top-gutter-sm left-gutter-sm ${BADGE.base} ${BADGE.neutral}`) Draft
+      div(class="p-gutter-md flex flex-col gap-gutter-xs")
+        span(data-preview-type class="text-label-sm uppercase tracking-wider text-on-surface-variant") Property type
+        h3(data-preview-title class="text-title-md text-on-surface") Your listing title
+        p(data-preview-location class="text-body-sm text-on-surface-variant") City, State
+        p(data-preview-capacity class="text-body-sm text-on-surface-variant") 2 guests · 1 bedroom · 1 bed
+        p(class="pt-gutter-xs")
+          span(data-preview-price class="text-title-md text-on-surface tabular-nums") $—
+          span(class="text-body-sm text-on-surface-variant")  / night
+    div(class="rounded-md bg-surface-low border border-outline-variant p-gutter-md flex items-start gap-gutter-sm text-body-sm text-on-surface-variant")
+      +icon("info", "w-4 h-4 shrink-0 mt-0.5", 1.75)
+      span Your draft is saved as you go. Nothing is public until you publish.
+
+mixin listingWizard()
+  div(class=`${CONTAINER} py-gutter-xl md:py-section flex flex-col gap-gutter-xl`)
+    div(class="flex flex-wrap items-end justify-between gap-gutter-md")
+      div(class="flex flex-col gap-gutter-xs")
+        span(class=EYEBROW) Hosting
+        h1(class="text-display-lg-mobile md:text-display-lg text-on-surface") Post a new listing
+        p(class="text-body-md text-on-surface-variant text-pretty") Seven short steps. Travelers can book once you publish.
+      div(class="flex flex-wrap items-center gap-gutter-md")
+        +designPreview("listing-preview", "form", { empty: "Empty", sample: "Example filled" }, "empty")
+        a(href=PAGES.listings class=BTN.ghost) Save & exit
+
+    div(data-wizard-body class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px] gap-gutter-xl items-start")
+      +wizardStepNav()
+
+      form(data-wizard novalidate class=`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl min-w-0`)
+        //- 1 Details
+        fieldset(data-step=0 class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Details
+          +stepHeading(LISTING_STEPS[0], 0)
+          div(class="flex flex-col gap-gutter-xs")
+            +formField({ id: "listing-title", label: "Listing title", required: true, placeholder: "e.g. Sycamore Creek A-Frame", hint: "Up to 60 characters. Lead with what makes it special." })
+          fieldset(class="flex flex-col gap-gutter-sm")
+            legend(class="text-label-md text-on-surface-variant mb-gutter-sm")
+              | Property type
+              span(class="text-error" aria-hidden="true")  *
+            div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm")
+              each t, i in LISTING_TYPES
+                +choiceTile("listing-type", t, false, i === 0)
+          +textArea("listing-description", "Description", { required: true, minlength: 60, placeholder: "The setting, the space, what guests will love about staying here…", hint: "At least 60 characters." })
+          fieldset(class="flex flex-col")
+            legend(class="text-label-md text-on-surface-variant mb-gutter-xs") Capacity
+            div(class="divide-y divide-outline-variant border-y border-outline-variant")
+              +wizardCounter("listing-guests", "Guests", 2, 1, 16)
+              +wizardCounter("listing-bedrooms", "Bedrooms", 1, 0, 10)
+              +wizardCounter("listing-beds", "Beds", 1, 1, 16)
+              +wizardCounter("listing-baths", "Bathrooms", 1, 1, 8)
+
+        //- 2 Location
+        fieldset(data-step=1 hidden class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Location
+          +stepHeading(LISTING_STEPS[1], 1)
+          div(class="grid grid-cols-1 sm:grid-cols-[1fr_160px] gap-gutter-md")
+            +formField({ id: "listing-street", label: "Street address", required: true, icon: "pin", autocomplete: "street-address", placeholder: "48120 Sycamore Canyon Rd" })
+            +formField({ id: "listing-unit", label: "Unit", optional: true, placeholder: "Cabin 2" })
+          div(class="grid grid-cols-1 sm:grid-cols-[1fr_120px_140px] gap-gutter-md")
+            +formField({ id: "listing-city", label: "City", required: true, autocomplete: "address-level2", placeholder: "Big Sur" })
+            div(class="flex flex-col gap-gutter-xs")
+              label(for="listing-state" class="text-label-md text-on-surface-variant")
+                | State
+                span(class="text-error" aria-hidden="true")  *
+              div(class="relative")
+                select(id="listing-state" name="listing-state" required autocomplete="address-level1" class=`${FIELD} appearance-none pr-10`)
+                  option(value="") —
+                  each st in US_STATES
+                    option(value=st)= st
+                +icon("chevronDown", "w-4 h-4 text-on-surface-variant absolute right-gutter-md top-1/2 -translate-y-1/2 pointer-events-none")
+            +formField({ id: "listing-zip", label: "ZIP code", required: true, autocomplete: "postal-code", placeholder: "93920", pattern: "\\d{5}", title: "5 digits", mono: true })
+          div(class="relative h-56 rounded-md overflow-hidden border border-outline-variant bg-map-land")
+            svg(class="absolute inset-0 w-full h-full" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true")
+              path(d="M0 160 C60 140 90 180 150 165 S260 120 300 140 S380 170 400 150 L400 220 L0 220Z" class="fill-map-water")
+              path(d="M0 60 C80 40 120 90 200 70 S320 30 400 55" class="stroke-map-ridge fill-none" stroke-width="18")
+              path(d="M60 0 C90 60 70 120 120 220" class="stroke-surface-lowest fill-none" stroke-width="3")
+            span(class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-primary/15 border-2 border-primary/40")
+            span(class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-primary text-on-primary shadow-md inline-flex items-center justify-center")
+              +icon("home", "w-5 h-5", 1.75)
+            p(class="absolute bottom-gutter-sm left-gutter-sm right-gutter-sm sm:right-auto rounded bg-surface-lowest/95 px-gutter-md py-gutter-xs text-label-md text-on-surface-variant shadow-sm") Guests see this approximate area before booking
+
+        //- 3 Amenities
+        fieldset(data-step=2 hidden class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Amenities
+          +stepHeading(LISTING_STEPS[2], 2)
+          div(class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter-sm")
+            each a in LISTING_AMENITIES
+              label(class="flex items-center gap-gutter-md min-h-12 px-gutter-md rounded-md border border-outline-variant bg-surface-lowest cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/30 transition-colors duration-state-change")
+                input(type="checkbox" name="listing-amenities" value=a[1] class="w-4 h-4 rounded-sm accent-primary shrink-0")
+                +icon(a[0], "w-5 h-5 text-on-surface-variant shrink-0", 1.75)
+                span(class="text-label-lg text-on-surface")= a[1]
+          p(data-amenity-count class="text-body-sm text-on-surface-variant") 0 selected
+
+        //- 4 Pricing
+        fieldset(data-step=3 hidden class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Pricing
+          +stepHeading(LISTING_STEPS[3], 3)
+          div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+            +moneyField("listing-price", "Price per night", { required: true, min: 50, hint: "Similar cabins in your area: $240–$360." })
+            +moneyField("listing-cleaning", "Cleaning fee", { hint: "Charged once per stay." })
+          dl(class=`${TILE} p-gutter-md flex flex-col gap-gutter-sm text-body-md`)
+            div(class="flex justify-between gap-gutter-md")
+              dt(class="text-on-surface-variant") Guest pays per night
+              dd(data-earn-price class="tabular-nums text-on-surface") $0
+            div(class="flex justify-between gap-gutter-md")
+              dt(class="text-on-surface-variant") Host service fee (3%)
+              dd(data-earn-fee class="tabular-nums text-on-surface") −$0.00
+            div(class="flex justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant text-title-sm text-on-surface")
+              dt You earn per night
+              dd(data-earn-total class="tabular-nums") $0.00
+          fieldset(class="flex flex-col gap-gutter-sm")
+            legend(class="text-label-md text-on-surface-variant mb-gutter-sm") How guests book
+            div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm")
+              +choiceTile("listing-booking", { value: "request", label: "Request to book", text: "You accept or decline each request within 24 hours.", icon: "chat" }, true)
+              +choiceTile("listing-booking", { value: "instant", label: "Instant book", text: "Guests book available dates right away.", icon: "bolt" }, false)
+
+        //- 5 Booking rules
+        fieldset(data-step=4 hidden class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Booking rules
+          +stepHeading(LISTING_STEPS[4], 4)
+          div(class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md")
+            +formField({ id: "listing-checkin", label: "Check-in after", value: "3:00 PM", options: ["2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"] })
+            +formField({ id: "listing-checkout", label: "Checkout by", value: "11:00 AM", options: ["10:00 AM", "11:00 AM", "12:00 PM"] })
+            +formField({ id: "listing-min-nights", label: "Minimum stay", value: "2 nights", options: ["1 night", "2 nights", "3 nights", "5 nights", "7 nights"] })
+          fieldset(class="flex flex-col gap-gutter-sm")
+            legend(class="text-label-md text-on-surface-variant mb-gutter-sm")
+              | Cancellation policy
+              span(class="text-error" aria-hidden="true")  *
+            div(class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm")
+              each c, i in CANCEL_POLICIES
+                +choiceTile("listing-cancel", c, false, i === 0)
+          +textArea("listing-rules", "House rules", { rows: 4, placeholder: "Quiet hours after 10 PM. No smoking. Pets welcome with a $50 fee…" })
+
+        //- 6 Availability
+        fieldset(data-step=5 hidden class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Availability
+          +stepHeading(LISTING_STEPS[5], 5)
+          fieldset(data-weekdays class="flex flex-col gap-gutter-sm min-w-0")
+            legend(class="text-label-md text-on-surface-variant mb-gutter-sm")
+              | Nights you host every week
+              span(class="text-error" aria-hidden="true")  *
+            div(class="grid grid-cols-7 gap-gutter-xs")
+              each d in WEEKDAYS
+                label(class="flex flex-col items-center justify-center min-h-12 rounded-md border border-outline-variant bg-surface-lowest cursor-pointer text-label-lg text-on-surface-variant hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/30 transition-colors duration-state-change")
+                  input(type="checkbox" name="listing-nights" value=d[0] checked aria-label=d[1] class="sr-only")
+                  span= d[0]
+            p(data-weekday-error hidden role="alert" class="flex items-center gap-gutter-sm text-body-sm text-error")
+              +icon("alert", "w-4 h-4 shrink-0", 1.75)
+              | Pick at least one night of the week.
+          div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+            +formField({ id: "listing-window", label: "Guests can book up to", value: "6 months", options: ["3 months", "6 months", "12 months"], hint: "How far ahead the calendar is open." })
+            +formField({ id: "listing-notice", label: "Advance notice", value: "1 day", options: ["Same day", "1 day", "2 days", "7 days"], hint: "Time you need before a guest arrives." })
+          //- Calendar: weekly nights + exceptions, tap a night for a one-night exception
+          div(class="flex flex-col gap-gutter-sm")
+            div(class="flex flex-wrap items-baseline justify-between gap-gutter-sm")
+              h3(class="text-title-sm text-on-surface") Calendar
+              p(data-cal-summary class="text-body-sm text-on-surface-variant") Weekly nights only
+            p(class="text-body-sm text-on-surface-variant text-pretty") Tap an open night to close it, or a night you don't usually host to open it. Each tap adds a one-night exception.
+            div(data-cal class=`${CARD} p-gutter-md flex flex-col gap-gutter-sm`)
+              div(class="flex items-center justify-between gap-gutter-md")
+                button(type="button" data-cal-prev aria-label="Previous month" class=`${BTN.icon} disabled:opacity-40`)
+                  +icon("chevronLeft", "w-5 h-5")
+                h4(data-cal-month aria-live="polite" class="text-title-sm text-on-surface") November 2026
+                button(type="button" data-cal-next aria-label="Next month" class=`${BTN.icon} disabled:opacity-40`)
+                  +icon("chevronRight", "w-5 h-5")
+              div(class="grid grid-cols-7 gap-1 text-center text-label-sm text-on-surface-variant" aria-hidden="true")
+                each d in WEEKDAYS
+                  span(class="py-1")= d[0].slice(0, 2)
+              div(data-cal-days class="grid grid-cols-7 gap-1")
+              div(class="flex flex-wrap gap-x-gutter-lg gap-y-gutter-xs pt-gutter-sm border-t border-outline-variant text-label-sm text-on-surface-variant")
+                each l in [["border border-outline-variant bg-surface-lowest", "Available"], ["bg-success-soft border border-success/30", "Open by exception"], ["bg-error-container border border-error/30", "Closed by exception"], ["bg-surface-container", "Not hosted that weekday"], ["bg-surface-container opacity-50", "Past or beyond window"]]
+                  span(class="inline-flex items-center gap-gutter-xs")
+                    span(class=`w-4 h-4 rounded-sm ${l[0]}`)
+                    = l[1]
+
+          //- Exceptions: date ranges that override the weekly nights (Sharetribe availability exceptions)
+          div(data-exc class="flex flex-col gap-gutter-md")
+            div(class="flex flex-col gap-gutter-xs")
+              div(class="flex flex-wrap items-baseline justify-between gap-gutter-sm")
+                h3(class="text-title-sm text-on-surface") Availability exceptions
+                p(data-exc-count class="text-body-sm text-on-surface-variant") None yet
+              p(class="text-body-sm text-on-surface-variant text-pretty") Date ranges that override your weekly nights: close the cabin while you're away, or open extra nights for a holiday week.
+            ul(data-exc-list class="flex flex-col divide-y divide-outline-variant border-y border-outline-variant empty:hidden")
+            details(data-exc-add class="group/exc")
+              summary(class=`list-none cursor-pointer w-fit ${BTN.secondary}`)
+                +icon("plus", "w-4 h-4 group-open/exc:rotate-45 transition-transform")
+                span Add an exception
+              div(class=`mt-gutter-md ${TILE} p-gutter-md flex flex-col gap-gutter-md`)
+                fieldset(class="flex flex-col gap-gutter-sm")
+                  legend(class="text-label-md text-on-surface-variant mb-gutter-sm") Type
+                  div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm")
+                    +choiceTile("exc-type", { value: "unavailable", label: "Not available", text: "Close these nights, even if you usually host them.", icon: "x" }, true)
+                    +choiceTile("exc-type", { value: "available", label: "Available", text: "Open these nights, even if you usually don't.", icon: "check" }, false)
+                div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+                  +formField({ id: "exc-start", label: "First night", type: "date" })
+                  +formField({ id: "exc-end", label: "Last night", type: "date", hint: "Leave empty for a single night." })
+                +formField({ id: "exc-note", label: "Note", optional: true, placeholder: "e.g. Family visit", hint: "Only you see it." })
+                p(data-exc-error hidden role="alert" class="flex items-center gap-gutter-sm text-body-sm text-error")
+                  +icon("alert", "w-4 h-4 shrink-0", 1.75)
+                  span(data-exc-error-text)
+                div(class="flex flex-wrap justify-end gap-gutter-sm")
+                  button(type="button" data-exc-cancel class=BTN.ghost) Cancel
+                  button(type="button" data-exc-save class=BTN.primary) Add exception
+
+        //- 7 Photos
+        fieldset(data-step=6 hidden class="flex flex-col gap-gutter-lg min-w-0")
+          legend(class="sr-only") Photos
+          +stepHeading(LISTING_STEPS[6], 6)
+          label(for="listing-photos" data-dropzone class="flex flex-col items-center justify-center gap-gutter-sm min-h-48 p-gutter-xl rounded-md border-2 border-dashed border-outline-variant bg-surface-low text-center cursor-pointer hover:border-primary data-[drag=true]:border-primary data-[drag=true]:bg-primary-subtle transition-colors duration-state-change")
+            span(class="w-12 h-12 rounded-full bg-surface-lowest text-primary inline-flex items-center justify-center shadow-sm")
+              +icon("upload", "w-6 h-6", 1.75)
+            span(class="text-title-sm text-on-surface") Drag photos here or browse
+            span(class="text-body-sm text-on-surface-variant") JPG or PNG, up to 20 MB each. The first photo is the cover.
+            input(id="listing-photos" type="file" accept="image/*" multiple class="sr-only")
+          ul(data-photo-grid class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm")
+          p(data-photo-error hidden role="alert" class="flex items-center gap-gutter-sm text-body-sm text-error")
+            +icon("alert", "w-4 h-4 shrink-0", 1.75)
+            | Add at least one photo to publish.
+
+        //- Navigation
+        div(class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-lg border-t border-outline-variant")
+          button(type="button" data-wizard-back class=`${BTN.secondary} invisible`)
+            +icon("arrowLeft", "w-4 h-4")
+            span Back
+          button(type="button" data-wizard-next class=BTN.primary)
+            span(data-next-label) Next: #{LISTING_STEPS[1].label}
+            +icon("arrowRight", "w-4 h-4")
+
+        //- Published
+        div(data-wizard-done hidden class="flex flex-col items-center gap-gutter-md text-center py-section")
+          span(class="w-16 h-16 rounded-full bg-success-soft text-success inline-flex items-center justify-center")
+            +icon("checkCircle", "w-8 h-8", 1.75)
+          h2(class="text-headline-md text-on-surface")
+            span(data-done-title) Your listing
+            |  is live
+          p(class="text-body-md text-on-surface-variant max-w-md text-pretty") Travelers can find it in search now. Booking requests will arrive in your inbox.
+          div(class="flex flex-wrap justify-center gap-gutter-sm")
+            a(href=PAGES.stay class=BTN.primary) View listing
+            a(href=PAGES.listings class=BTN.secondary) Your listings
+
+      +listingPreview()
+
+mixin listingWizardScript()
+  script(type="application/json" id="listing-sample")!= JSON.stringify(LISTING_SAMPLE)
+  script.
+    (function () {
+      var form = document.querySelector("[data-wizard]")
+      if (!form) return
+      var steps = [].slice.call(form.querySelectorAll("[data-step]"))
+      var nav = [].slice.call(document.querySelectorAll("[data-step-go]"))
+      var labels = !{JSON.stringify(LISTING_STEPS.map((s) => s.label))}
+      var FEE = !{HOST_FEE}
+      var back = form.querySelector("[data-wizard-back]")
+      var next = form.querySelector("[data-wizard-next]")
+      var grid = form.querySelector("[data-photo-grid]")
+      var current = 0, reached = 0
+      var $ = function (id) { return document.getElementById(id) }
+      var money = function (n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }
+
+      function show(i) {
+        current = i
+        reached = Math.max(reached, i)
+        steps.forEach(function (s, k) { s.hidden = k !== i })
+        nav.forEach(function (b, k) {
+          b.dataset.state = k === i ? "current" : (k <= reached ? "done" : "todo")
+          if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current")
+          b.disabled = k > reached
+        })
+        back.classList.toggle("invisible", i === 0)
+        form.querySelector("[data-next-label]").textContent = i === steps.length - 1 ? "Publish listing" : "Next: " + labels[i + 1]
+        var bar = document.querySelector("[data-step-progress]")
+        if (bar) bar.style.width = ((i + 1) / steps.length) * 100 + "%"
+        var lbl = document.querySelector("[data-step-progress-label]")
+        if (lbl) lbl.textContent = "Step " + (i + 1) + " of " + steps.length + " · " + labels[i]
+        var top = document.querySelector("[data-wizard-body]")
+        if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" })
+      }
+      function valid(i) {
+        var fields = [].slice.call(steps[i].querySelectorAll("input, select, textarea")).filter(function (f) { return f.type !== "file" })
+        for (var k = 0; k < fields.length; k++) {
+          if (!fields[k].checkValidity()) { fields[k].reportValidity(); return false }
+        }
+        var week = steps[i].querySelector("[data-weekdays]")
+        if (week && !week.querySelector(":checked")) {
+          week.querySelector("[data-weekday-error]").hidden = false
+          return false
+        }
+        if (i === steps.length - 1 && !grid.children.length) {
+          form.querySelector("[data-photo-error]").hidden = false
+          return false
+        }
+        return true
+      }
+
+      next.addEventListener("click", function () {
+        if (!valid(current)) return
+        if (current < steps.length - 1) return show(current + 1)
+        steps.forEach(function (s) { s.hidden = true })
+        next.parentElement.hidden = true
+        form.querySelector("[data-done-title]").textContent = $("listing-title").value
+        form.querySelector("[data-wizard-done]").hidden = false
+        nav.forEach(function (b) { b.dataset.state = "done"; b.disabled = true; b.removeAttribute("aria-current") })
+      })
+      back.addEventListener("click", function () { if (current > 0) show(current - 1) })
+      nav.forEach(function (b) { b.addEventListener("click", function () { show(+b.dataset.stepGo) }) })
+
+      // Counters
+      form.querySelectorAll("[data-counter]").forEach(function (box) {
+        var input = box.querySelector("input")
+        function sync() {
+          box.querySelector('[data-counter-step="-1"]').disabled = +input.value <= +input.min
+          box.querySelector('[data-counter-step="1"]').disabled = +input.value >= +input.max
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-counter-step]")
+          if (!b) return
+          input.value = Math.min(+input.max, Math.max(+input.min, +input.value + +b.dataset.counterStep))
+          sync(); update()
+        })
+        input.syncCounter = sync
+        sync()
+      })
+
+      // Photos
+      function addPhoto(src) {
+        var li = document.createElement("li")
+        li.className = "relative aspect-[4/3] rounded overflow-hidden bg-surface-container group/photo"
+        li.innerHTML = '<img alt="" class="w-full h-full object-cover"><span data-cover class="absolute top-2 left-2 hidden px-2 py-0.5 rounded-sm bg-surface-lowest text-label-sm text-on-surface shadow-sm">Cover</span>' +
+          '<button type="button" data-photo-remove aria-label="Remove photo" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-lowest/95 text-on-surface inline-flex items-center justify-center shadow-sm hover:bg-surface-lowest"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>'
+        li.querySelector("img").src = src
+        grid.append(li)
+        form.querySelector("[data-photo-error]").hidden = true
+        update()
+      }
+      $("listing-photos").addEventListener("change", function (e) {
+        [].forEach.call(e.target.files, function (file) { addPhoto(URL.createObjectURL(file)) })
+        e.target.value = ""
+      })
+      var zone = form.querySelector("[data-dropzone]")
+      ;["dragenter", "dragover"].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.dataset.drag = "true" }) })
+      ;["dragleave", "drop"].forEach(function (t) { zone.addEventListener(t, function () { zone.dataset.drag = "false" }) })
+      zone.addEventListener("drop", function (e) {
+        e.preventDefault()
+        ;[].forEach.call(e.dataTransfer.files, function (file) { if (/^image\//.test(file.type)) addPhoto(URL.createObjectURL(file)) })
+      })
+      grid.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-photo-remove]")
+        if (b) { b.parentElement.remove(); update() }
+      })
+
+      // Availability: weekly nights + exceptions (date ranges that override them) inside the booking window
+      var cal = form.querySelector("[data-cal]"), excBox = form.querySelector("[data-exc]")
+      var TODAY = new Date("#{LISTING_TODAY}T00:00:00")
+      var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+      var SHORT = MONTHS.map(function (m) { return m.slice(0, 3) })
+      var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+      var exceptions = [], seq = 0, shown = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)
+      var iso = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") }
+      var parse = function (k) { return new Date(k + "T00:00:00") }
+      var nights = function (e) { return Math.round((parse(e.end) - parse(e.start)) / 864e5) + 1 }
+      function windowEnd() {
+        var m = parseInt($("listing-window").value, 10) || 6
+        return new Date(TODAY.getFullYear(), TODAY.getMonth() + m, TODAY.getDate())
+      }
+      function hostedDays() {
+        return [].map.call(form.querySelectorAll('[name="listing-nights"]:checked'), function (c) { return c.value })
+      }
+      function covering(key) {
+        for (var k = exceptions.length - 1; k >= 0; k--) if (exceptions[k].start <= key && key <= exceptions[k].end) return exceptions[k]
+        return null
+      }
+      function addException(e) { e.id = ++seq; exceptions.push(e) }
+      function rangeLabel(e) {
+        var a = parse(e.start), b = parse(e.end)
+        if (e.start === e.end) return SHORT[a.getMonth()] + " " + a.getDate() + ", " + a.getFullYear()
+        if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return SHORT[a.getMonth()] + " " + a.getDate() + "–" + b.getDate() + ", " + a.getFullYear()
+        return SHORT[a.getMonth()] + " " + a.getDate() + " – " + SHORT[b.getMonth()] + " " + b.getDate() + ", " + b.getFullYear()
+      }
+      var DAY_CLS = {
+        open: "bg-surface-lowest border border-outline-variant text-on-surface hover:border-primary",
+        extra: "bg-success-soft border border-success/30 text-success hover:border-success",
+        blocked: "bg-error-container border border-error/30 text-error line-through hover:border-error",
+        closed: "bg-surface-container border border-transparent text-on-surface-variant hover:border-primary",
+        off: "bg-surface-container border border-transparent text-outline opacity-50 cursor-default",
+      }
+      var STATE_LABEL = { open: "available", extra: "open by exception", blocked: "closed by exception", closed: "not hosted that weekday", off: "past or beyond the booking window" }
+      function renderCal() {
+        var box = cal.querySelector("[data-cal-days]"), end = windowEnd(), hosted = hostedDays()
+        cal.querySelector("[data-cal-month]").textContent = MONTHS[shown.getMonth()] + " " + shown.getFullYear()
+        box.innerHTML = ""
+        for (var k = 0; k < shown.getDay(); k++) box.append(document.createElement("span"))
+        var days = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate()
+        for (var n = 1; n <= days; n++) {
+          var d = new Date(shown.getFullYear(), shown.getMonth(), n), key = iso(d), e = covering(key)
+          var state = d < TODAY || d >= end ? "off" : e ? (e.type === "available" ? "extra" : "blocked") : (hosted.indexOf(DAYS[d.getDay()]) !== -1 ? "open" : "closed")
+          var b = document.createElement("button")
+          b.type = "button"
+          b.dataset.date = key
+          b.disabled = state === "off"
+          b.className = "h-10 sm:h-11 rounded text-label-lg tabular-nums inline-flex items-center justify-center transition-colors duration-state-change " + DAY_CLS[state] + (key === iso(TODAY) ? " ring-2 ring-primary/40" : "")
+          b.textContent = n
+          b.title = e && e.note ? e.note : ""
+          b.setAttribute("aria-label", MONTHS[d.getMonth()] + " " + n + ", " + STATE_LABEL[state] + (e && e.note ? " (" + e.note + ")" : ""))
+          box.append(b)
+        }
+        var first = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)
+        cal.querySelector("[data-cal-prev]").disabled = shown <= first
+        cal.querySelector("[data-cal-next]").disabled = new Date(shown.getFullYear(), shown.getMonth() + 1, 1) >= end
+        var closedN = 0, openN = 0
+        exceptions.forEach(function (e) { if (e.type === "available") openN += nights(e); else closedN += nights(e) })
+        form.querySelector("[data-cal-summary]").textContent = closedN || openN
+          ? [closedN ? closedN + (closedN === 1 ? " night closed" : " nights closed") : "", openN ? openN + (openN === 1 ? " extra night" : " extra nights") : ""].filter(Boolean).join(" · ")
+          : "Weekly nights only"
+        renderExceptions()
+      }
+      function renderExceptions() {
+        var list = excBox.querySelector("[data-exc-list]")
+        list.innerHTML = ""
+        exceptions.slice().sort(function (a, b) { return a.start < b.start ? -1 : 1 }).forEach(function (e) {
+          var open = e.type === "available", n = nights(e)
+          var li = document.createElement("li")
+          li.dataset.excId = e.id
+          li.className = "flex items-center gap-gutter-md py-gutter-md rounded transition-colors duration-surface-enter"
+          li.innerHTML =
+            '<span class="w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 ' + (open ? "bg-success-soft text-success" : "bg-error-container text-error") + '">' +
+              '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + (open ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12") + '"/></svg></span>' +
+            '<div class="flex-1 min-w-0"><p class="text-title-sm text-on-surface flex flex-wrap items-center gap-x-gutter-sm"><span data-range></span><span class="text-body-sm text-on-surface-variant tabular-nums" data-nights></span></p>' +
+              '<p class="text-body-sm text-on-surface-variant truncate"><span data-type></span><span data-note></span></p></div>' +
+            '<button type="button" data-exc-remove class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-low hover:text-error shrink-0"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>'
+          li.querySelector("[data-range]").textContent = rangeLabel(e)
+          li.querySelector("[data-nights]").textContent = n + (n === 1 ? " night" : " nights")
+          li.querySelector("[data-type]").textContent = open ? "Available" : "Not available"
+          li.querySelector("[data-note]").textContent = e.note ? " · " + e.note : ""
+          li.querySelector("[data-exc-remove]").setAttribute("aria-label", "Remove exception " + rangeLabel(e))
+          list.append(li)
+        })
+        excBox.querySelector("[data-exc-count]").textContent = exceptions.length ? exceptions.length + (exceptions.length === 1 ? " exception" : " exceptions") : "None yet"
+      }
+      function flash(id) {
+        var li = excBox.querySelector('[data-exc-id="' + id + '"]')
+        if (!li) return
+        li.classList.add("bg-primary-subtle")
+        li.scrollIntoView({ block: "nearest" })
+        setTimeout(function () { li.classList.remove("bg-primary-subtle") }, 900)
+      }
+      cal.addEventListener("click", function (ev) {
+        var day = ev.target.closest("[data-date]")
+        if (day && !day.disabled) {
+          var key = day.dataset.date, e = covering(key)
+          if (e && e.start === e.end) exceptions.splice(exceptions.indexOf(e), 1)
+          else if (e) return flash(e.id)
+          else addException({ start: key, end: key, type: hostedDays().indexOf(DAYS[parse(key).getDay()]) !== -1 ? "unavailable" : "available", note: "" })
+          return renderCal()
+        }
+        if (ev.target.closest("[data-cal-prev]")) { shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1); return renderCal() }
+        if (ev.target.closest("[data-cal-next]")) { shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1); return renderCal() }
+      })
+
+      // Add / remove exceptions
+      var startF = $("exc-start"), endF = $("exc-end"), addBox = excBox.querySelector("[data-exc-add]")
+      function excError(text) {
+        excBox.querySelector("[data-exc-error]").hidden = !text
+        excBox.querySelector("[data-exc-error-text]").textContent = text || ""
+      }
+      function excLimits() {
+        var last = new Date(windowEnd() - 864e5)
+        ;[startF, endF].forEach(function (f) { f.min = iso(TODAY); f.max = iso(last) })
+      }
+      function clearExcForm() {
+        startF.value = ""; endF.value = ""; $("exc-note").value = ""
+        excBox.querySelector('[name="exc-type"][value="unavailable"]').checked = true
+        excError("")
+      }
+      excBox.querySelector("[data-exc-save]").addEventListener("click", function () {
+        var start = startF.value, end = endF.value || start
+        if (!start) return excError("Pick the first night.")
+        if (end < start) return excError("The last night can't be before the first night.")
+        if (start < startF.min || end > startF.max) return excError("Pick nights between " + rangeLabel({ start: startF.min, end: startF.min }) + " and " + rangeLabel({ start: startF.max, end: startF.max }) + ".")
+        var e = { start: start, end: end, type: excBox.querySelector('[name="exc-type"]:checked').value, note: $("exc-note").value.trim() }
+        addException(e)
+        shown = new Date(parse(start).getFullYear(), parse(start).getMonth(), 1)
+        clearExcForm()
+        addBox.open = false
+        renderCal()
+        flash(e.id)
+      })
+      excBox.querySelector("[data-exc-cancel]").addEventListener("click", function () { clearExcForm(); addBox.open = false })
+      excBox.addEventListener("click", function (ev) {
+        var rm = ev.target.closest("[data-exc-remove]")
+        if (!rm) return
+        var id = +rm.closest("[data-exc-id]").dataset.excId
+        exceptions = exceptions.filter(function (e) { return e.id !== id })
+        renderCal()
+      })
+      startF.addEventListener("change", function () { if (!endF.value || endF.value < startF.value) endF.value = startF.value; excError("") })
+
+      form.addEventListener("change", function (e) {
+        if (e.target.name === "listing-nights") form.querySelector("[data-weekday-error]").hidden = true
+        if (e.target.name === "listing-nights" || e.target.id === "listing-window") { excLimits(); renderCal() }
+      })
+      excLimits()
+      renderCal()
+
+      // Live preview, earnings, amenity count
+      function update() {
+        var title = $("listing-title").value.trim()
+        var type = form.querySelector('[name="listing-type"]:checked')
+        var city = $("listing-city").value.trim(), state = $("listing-state").value
+        var price = +$("listing-price").value || 0
+        var g = +$("listing-guests").value, br = +$("listing-bedrooms").value, bd = +$("listing-beds").value
+        var set = function (sel, text) { var el = document.querySelector(sel); if (el) el.textContent = text }
+        set("[data-preview-title]", title || "Your listing title")
+        set("[data-preview-type]", type ? type.closest("label").querySelector(".text-title-sm").textContent : "Property type")
+        set("[data-preview-location]", city || state ? [city, state].filter(Boolean).join(", ") : "City, State")
+        set("[data-preview-capacity]", g + (g === 1 ? " guest" : " guests") + " · " + br + (br === 1 ? " bedroom" : " bedrooms") + " · " + bd + (bd === 1 ? " bed" : " beds"))
+        set("[data-preview-price]", price ? "$" + price.toLocaleString("en-US") : "$—")
+        set("[data-earn-price]", "$" + price.toLocaleString("en-US"))
+        set("[data-earn-fee]", "−" + money(price * FEE))
+        set("[data-earn-total]", money(price * (1 - FEE)))
+        set("[data-amenity-count]", form.querySelectorAll('[name="listing-amenities"]:checked').length + " selected")
+        var first = grid.querySelector("img"), img = document.querySelector("[data-preview-image]")
+        if (img) {
+          img.hidden = !first
+          if (first) img.src = first.src
+          document.querySelector("[data-preview-noimage]").hidden = !!first
+        }
+        grid.querySelectorAll("[data-cover]").forEach(function (c, k) { c.classList.toggle("hidden", k !== 0) })
+      }
+      form.addEventListener("input", update)
+      form.addEventListener("change", update)
+
+      // Design preview: fill with the example listing, or clear
+      var sample = JSON.parse(document.getElementById("listing-sample").textContent)
+      document.addEventListener("design-preview", function (e) {
+        if (e.detail.id !== "listing-preview") return
+        form.reset()
+        grid.innerHTML = ""
+        exceptions = []
+        clearExcForm()
+        addBox.open = false
+        shown = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)
+        if (e.detail.state === "sample") {
+          $("listing-title").value = sample.title
+          form.querySelector('[name="listing-type"][value="' + sample.type + '"]').checked = true
+          $("listing-description").value = sample.description
+          $("listing-guests").value = sample.guests; $("listing-bedrooms").value = sample.bedrooms
+          $("listing-beds").value = sample.beds; $("listing-baths").value = sample.baths
+          $("listing-street").value = sample.street; $("listing-city").value = sample.city
+          $("listing-state").value = sample.state; $("listing-zip").value = sample.zip
+          form.querySelectorAll('[name="listing-amenities"]').forEach(function (c) { c.checked = sample.amenities.indexOf(c.value) !== -1 })
+          $("listing-price").value = sample.price; $("listing-cleaning").value = sample.cleaning
+          form.querySelector('[name="listing-booking"][value="' + sample.booking + '"]').checked = true
+          $("listing-checkin").value = sample.checkIn; $("listing-checkout").value = sample.checkOut
+          $("listing-min-nights").value = sample.minNights
+          form.querySelector('[name="listing-cancel"][value="' + sample.cancel + '"]').checked = true
+          form.querySelectorAll('[name="listing-nights"]').forEach(function (c) { c.checked = sample.nights.indexOf(c.value) !== -1 })
+          $("listing-window").value = sample.window; $("listing-notice").value = sample.notice
+          sample.exceptions.forEach(function (e) { addException(Object.assign({}, e)) })
+          sample.photos.forEach(addPhoto)
+          reached = steps.length - 1
+        } else {
+          reached = 0
+        }
+        form.querySelectorAll("[data-counter] input").forEach(function (i) { i.syncCounter && i.syncCounter() })
+        excLimits()
+        renderCal()
+        show(0)
+        update()
+      })
+      update()
+    })()

@@ -1,0 +1,80 @@
+//- Home page sections.
+//- Usage: +homeHero() · +homeTrip() (traveler only) · +homeRegions() · +homeFeatured() · +homeHostBanner()
+-
+  const REGIONS = [
+    { name: "Big Sur, CA", count: "18 redwood cabins", image: IMAGES.cedarHotTub },
+    { name: "Sedona, AZ", count: "12 canyon glampings", image: IMAGES.skylineGeodomeAlt },
+    { name: "Lake Tahoe, CA", count: "24 lakefront lodges", image: IMAGES.tahoeShore },
+    { name: "Asheville, NC", count: "15 forest A-frames", image: IMAGES.pinewoodAFrame },
+  ]
+  const FEATURED = [STAYS.cedarRidge, STAYS.skylineGeodome, STAYS.hudsonBarnhouse]
+
+mixin homeHero()
+  +pageSection({ label: "Find a stay", cls: "pt-section md:pt-section-lg grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-section items-center" })
+    div(class="flex flex-col gap-gutter-lg min-w-0")
+      span(class=EYEBROW) United States · Curated escapes
+      h1(class="text-display-lg-mobile md:text-display-lg text-on-surface text-balance")
+        span(data-actor-view="traveler") Welcome back, #{ACCOUNT.firstName}. Where to next?
+        span(data-actor-view="guest host") Quiet timber cabins and architectural glampings in nature.
+      p(class="text-body-lg text-on-surface-variant max-w-prose text-pretty")
+        | Handpicked forest cottages, A-frames, and desert geodomes across Big Sur, Sedona, Lake Tahoe, and the Blue Ridge Mountains.
+      div(class="mt-gutter-sm")
+        +searchBar({ size: "lg", id: "hero" })
+      div(class="flex flex-wrap items-center gap-gutter-sm" aria-label="Popular categories")
+        +categoryChips({ mode: "link", skipAll: true })
+    a(href=PAGES.stay class="group relative block rounded-lg overflow-hidden border border-outline-variant bg-surface-container aspect-[4/3] shadow-sm")
+      img(src=IMAGES.cedarRidgeHero alt="Cedar Ridge Cabin nestled in Big Sur redwoods" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-card-hover")
+      span(class="absolute bottom-gutter-md left-gutter-md right-gutter-md rounded-md bg-surface-lowest/95 border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md shadow-sm")
+        span(class="flex flex-col min-w-0")
+          span(class="text-title-sm text-on-surface")= STAYS.cedarRidge.name
+          span(class="text-body-sm text-on-surface-variant truncate") #{STAYS.cedarRidge.location} · Hot tub & hearth
+        span(class="flex items-center gap-gutter-sm shrink-0 text-primary")
+          span(class="text-title-sm tabular-nums") #{money(STAYS.cedarRidge.price)} / night
+          +icon("arrowRight", "w-5 h-5")
+
+//- Upcoming trip strip for the signed-in traveler
+mixin homeTrip()
+  - const b = BOOKINGS.upcoming
+  div(data-actor-view="traveler")
+    +pageSection({ label: "Your next trip", cls: "pt-section" })
+      a(href=PAGES.trips class=`${CARD} flex flex-col sm:flex-row sm:items-center gap-gutter-lg p-gutter-md hover:shadow-md transition-shadow duration-card-hover`)
+        img(src=b.stay.image alt="" class="w-full sm:w-28 h-32 sm:h-20 rounded object-cover bg-surface-container")
+        span(class="flex flex-col gap-gutter-xs flex-1 min-w-0")
+          span(class="flex flex-wrap items-center gap-gutter-sm")
+            +badge(b.status.label, b.status.tone)
+            span(class="text-label-md text-on-surface-variant") Your next trip · #{b.dates}
+          span(class="text-title-md text-on-surface") #{b.stay.name} — #{b.stay.shortLocation}
+          span(class="text-body-sm text-on-surface-variant") Check-in #{b.checkIn} · #{b.guests} guests
+        span(class=`${BTN.secondary} shrink-0`)
+          span View trip
+          +icon("arrowRight", "w-4 h-4")
+
+mixin homeRegions()
+  +pageSection({ id: "destinations", label: "Popular destinations", cls: "pt-section-lg flex flex-col gap-gutter-lg scroll-mt-24" })
+    +sectionTitle({ title: "Explore by region", text: "Iconic landscapes with verified architectural stays.", link: { label: "View all regions", href: PAGES.search } })
+    ul(class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md md:gap-gutter-lg")
+      each r in REGIONS
+        li
+          a(href=PAGES.search class=`group flex flex-col h-full ${CARD} overflow-hidden hover:shadow-md transition-shadow duration-card-hover`)
+            span(class="block aspect-[4/3] bg-surface-container overflow-hidden")
+              img(src=r.image alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-card-hover")
+            span(class="p-gutter-md flex flex-col gap-gutter-xs")
+              span(class="text-title-md text-on-surface")= r.name
+              span(class="text-body-sm text-on-surface-variant tabular-nums")= r.count
+
+mixin homeFeatured()
+  +pageSection({ id: "featured", label: "Featured stays", cls: "pt-section-lg flex flex-col gap-gutter-lg scroll-mt-24" })
+    +sectionTitle({ title: "Guest favorites this season", text: "Top-rated cottages and glampings ready for instant booking.", link: { label: "Browse all stays", href: PAGES.search } })
+    div(class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch")
+      each stay in FEATURED
+        +stayCard(stay, { image: "16/10", saved: SAVED_STAYS.includes(stay) })
+
+mixin homeHostBanner()
+  +pageSection({ id: "hosting", label: "Host on bookiland", cls: "pt-section-lg" })
+    div(class="rounded-lg bg-surface-low border border-outline-variant p-gutter-xl md:p-section flex flex-col md:flex-row md:items-center justify-between gap-gutter-xl")
+      div(class="flex flex-col gap-gutter-sm max-w-xl")
+        span(class=EYEBROW) For hosts
+        h2(class="text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance") Share your cabin with thoughtful travelers
+        p(class="text-body-md text-on-surface-variant text-pretty")
+          | Join independent architects and cabin owners across the United States. Dedicated host protection and calendar sync included.
+      a(href=PAGES.hosting class=`${BTN.primary} shrink-0`) List your cabin

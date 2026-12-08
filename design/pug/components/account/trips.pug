@@ -1,0 +1,71 @@
+//- Your bookings (trips) page sections.
+//- Usage: +tripUpcoming(BOOKINGS.upcoming) · +tripPast(BOOKINGS.past) · +tripsEmpty()
+
+mixin tripUpcoming(b)
+  article(aria-labelledby="trip-upcoming-title" class=`${CARD} overflow-hidden grid grid-cols-1 md:grid-cols-[280px_1fr]`)
+    div(class="relative aspect-[16/10] md:aspect-auto bg-surface-container")
+      img(src=b.stay.image alt="" class="absolute inset-0 w-full h-full object-cover")
+    div(class="p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg")
+      div(class="flex flex-wrap items-start justify-between gap-gutter-md")
+        div(class="flex flex-col gap-gutter-xs")
+          div(class="flex flex-wrap items-center gap-gutter-sm")
+            +badge(b.status.label, b.status.tone)
+            span(class="font-mono text-mono-sm text-on-surface-variant") #{b.code}
+          h3(id="trip-upcoming-title" class="text-headline-md text-on-surface") #{b.stay.name} — #{b.stay.shortLocation}
+          p(class="text-body-sm text-on-surface-variant") #{b.dates} · #{b.nights} nights · #{b.guests} guests · hosted by #{HOST.name}
+        p(class="text-title-lg text-on-surface tabular-nums") #{b.total}
+      dl(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+        div(class=`${TILE} p-gutter-md flex items-start gap-gutter-md`)
+          +icon("login", "w-5 h-5 text-primary shrink-0 mt-0.5", 1.75)
+          div
+            dt(class="text-label-md text-on-surface-variant") Check-in
+            dd(class="text-title-sm text-on-surface")= b.checkIn
+        div(class=`${TILE} p-gutter-md flex items-start gap-gutter-md`)
+          +icon("logout", "w-5 h-5 text-primary shrink-0 mt-0.5", 1.75)
+          div
+            dt(class="text-label-md text-on-surface-variant") Checkout
+            dd(class="text-title-sm text-on-surface")= b.checkOut
+      details(class="group/price border-t border-outline-variant pt-gutter-md")
+        summary(class="list-none cursor-pointer flex items-center justify-between min-h-10 text-label-lg text-on-surface")
+          span Price details
+          +icon("chevronDown", "w-4 h-4 text-on-surface-variant group-open/price:rotate-180 transition-transform")
+        dl(class="flex flex-col gap-gutter-sm pt-gutter-sm text-body-md")
+          each line in b.lines
+            div(class="flex justify-between gap-gutter-md")
+              dt(class="text-on-surface-variant")= line[0]
+              dd(class="tabular-nums")= line[1]
+          div(class="flex justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant text-title-sm")
+            dt Total paid (USD)
+            dd(class="tabular-nums")= b.total
+      p(class="inline-flex items-center gap-gutter-sm text-body-sm text-success")
+        +icon("shield", "w-4 h-4", 1.75)
+        | Free cancellation until #{b.cancelUntil}
+      div(class="flex flex-wrap gap-gutter-sm")
+        a(href=PAGES.stay class=BTN.primary) View stay
+        a(href=PAGES.inboxOrders class=BTN.secondary)
+          +icon("chat", "w-5 h-5", 1.75)
+          span Message #{HOST.firstName}
+        a(href=notDesigned("Cancel booking") class=BTN.ghost) Cancel booking
+
+mixin tripPast(b)
+  article(class=`${CARD} p-gutter-md flex flex-col sm:flex-row sm:items-center gap-gutter-lg`)
+    img(src=b.stay.image alt="" class="w-full sm:w-28 h-32 sm:h-20 rounded object-cover bg-surface-container")
+    div(class="flex flex-col gap-gutter-xs flex-1 min-w-0")
+      div(class="flex flex-wrap items-center gap-gutter-sm")
+        +badge(b.status.label, b.status.tone)
+        span(class="font-mono text-mono-sm text-on-surface-variant")= b.code
+      h3(class="text-title-md text-on-surface") #{b.stay.name} — #{b.stay.shortLocation}
+      p(class="text-body-sm text-on-surface-variant") #{b.dates} · #{b.nights} nights · #{b.guests} guests · #{b.total}
+    div(class="flex flex-wrap gap-gutter-sm shrink-0")
+      a(href=notDesigned("Write a review") class=BTN.secondary)
+        +icon("star", "w-4 h-4", 1.75)
+        span Write a review
+      a(href=PAGES.stay class=BTN.ghost) Book again
+
+mixin tripsEmpty()
+  div(class=`${CARD} p-section flex flex-col items-center gap-gutter-md text-center`)
+    span(class="w-14 h-14 rounded-full bg-primary-subtle text-primary flex items-center justify-center")
+      +icon("luggage", "w-7 h-7", 1.75)
+    h2(class="text-title-lg text-on-surface") No trips booked… yet
+    p(class="text-body-md text-on-surface-variant max-w-md text-pretty") Time to dust off your bags. Your confirmed stays and their check-in details will appear here.
+    a(href=PAGES.search class=BTN.primary) Start searching

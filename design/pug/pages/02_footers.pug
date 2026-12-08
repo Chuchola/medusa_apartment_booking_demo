@@ -1,0 +1,11 @@
+extends ../layouts/showcase.pug
+
+block title
+  | bookiland - Footers
+
+block content
+  h1(class="text-headline-lg text-on-surface") Footers
+  +stateHeading("Variant 1", "FULL FOOTER (EVERY PAGE)", "bg-slate-800")
+  each size in ["desktop", "tablet", "mobile"]
+    +breakpoint(size, size === "mobile" ? "Link columns collapse into accordions" : null)
+      +footer(size)

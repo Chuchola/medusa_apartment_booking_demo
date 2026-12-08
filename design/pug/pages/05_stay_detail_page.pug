@@ -1,0 +1,27 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Cedar Ridge Cabin, Big Sur
+
+block header
+  +siteHeader("shop", "search")
+
+block content
+  include ../components/form.pug
+  include ../components/stay/sections.pug
+
+  div(class=`${CONTAINER} pt-gutter-xl pb-24 lg:pb-0 flex flex-col gap-gutter-xl`)
+    +stayHeader(STAY)
+    +stayGallery()
+    div(class="grid grid-cols-1 lg:grid-cols-12 gap-section items-start pt-gutter-lg")
+      div(class="lg:col-span-7 xl:col-span-8 min-w-0")
+        +stayHighlights()
+        +stayAbout()
+        +stayAmenities()
+        +stayReviews(STAY)
+        +stayHost()
+      div(class="lg:col-span-5 xl:col-span-4")
+        +reserveCard(STAY)
+  +reserveBar(STAY)
+  +reserveScript()
+  +saveToggleScript()

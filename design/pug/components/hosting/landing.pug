@@ -1,0 +1,181 @@
+//- "List your cabin" landing for future hosts: an earnings estimate, how hosting works, what bookiland covers,
+//- a host's story, resources and questions. The call to action follows the actor: guests and travelers sign up,
+//- a host goes straight to Post a new listing.
+//- Usage: +hostingHero() · +hostingSteps() · +hostingBenefits() · +hostingStory() · +hostingResources() · +hostingFaq()
+//-        · +hostingCta() · +hostingScript()
+-
+  // Average nightly price per region, from the stays on the site
+  const HOSTING_REGIONS = [
+    { value: "bigsur", label: "Big Sur & Lake Tahoe", price: 320 },
+    { value: "sedona", label: "Sedona Red Rocks", price: 290 },
+    { value: "blueridge", label: "Blue Ridge & Asheville", price: 245 },
+    { value: "hudson", label: "Hudson Valley", price: 410 },
+  ]
+  const HOSTING_NIGHTS = 8
+  const HOSTING_STEPS = [
+    { icon: "camera", title: "Create your listing", text: "Add photos, amenities and your price. It takes about 15 minutes, and you can save a draft any time." },
+    { icon: "calendar", title: "Set your calendar and rules", text: "Pick the nights you host, Instant book or requests, check-in times and a cancellation policy." },
+    { icon: "cash", title: "Welcome guests, get paid", text: "Chat with guests in the Inbox. We send each payout 1 day after check-in." },
+  ]
+  const HOSTING_BENEFITS = [
+    { icon: "cash", title: "3% host fee", text: "No fee to list. We keep 3% of each payout, and guests see the full price before they book." },
+    { icon: "shield", title: "$1,000,000 protection", text: "Damage cover for every stay booked on bookiland, included at no cost.", href: PAGES.hostProtection },
+    { icon: "badgeCheck", title: "Verified guests", text: "Every guest confirms an ID before their first stay. You choose who books with requests." },
+    { icon: "chat", title: "Real people, every day", text: "Host support from 7 AM to 10 PM PT and a 24/7 line during stays." },
+  ]
+  const HOSTING_RESOURCES = [["hostStandards", PAGES.hostStandards], ["hostProtection", PAGES.hostProtection], ["sustainability", PAGES.sustainability]]
+  const HOSTING_FAQ = [
+    ["Do I need a permit to host?", "Many counties ask for a short-term rental permit or a tax registration. Check your city or county website before your first stay; we show a reminder when you publish."],
+    ["Can I host only some weekends?", "Yes. Choose the nights you host every week, close dates when you're away and set how far ahead guests can book."],
+    ["What if a guest damages something?", "Ask the guest for payment from the Inbox first. If they don't pay within 72 hours, host protection covers up to $1,000,000."],
+    ["Do I have to accept every request?", "No. You can turn off Instant book and answer each request within 24 hours. Declines must follow the host standards."],
+  ]
+
+mixin hostingCtaButtons(variant)
+  - const btn = variant === "light" ? "inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-surface-lowest text-primary hover:bg-primary-subtle text-label-lg transition-colors duration-state-change" : BTN.primary
+  div(class="flex flex-wrap items-center gap-gutter-md")
+    a(href=withRole(PAGES.signUp, "host") data-actor-view="guest traveler" class=btn)
+      span Start hosting
+      +icon("arrowRight", "w-4 h-4")
+    a(href=PAGES.newListing data-actor-view="host" class=btn)
+      +icon("plus", "w-4 h-4")
+      span Post a new listing
+
+mixin hostingHero()
+  section(class="bg-surface-low border-b border-outline-variant")
+    div(class=`${CONTAINER} py-section md:py-section-lg grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl lg:gap-section items-center`)
+      div(class="flex flex-col gap-gutter-lg")
+        span(class=EYEBROW) Host on bookiland
+        h1(class="text-display-lg-mobile md:text-display-lg text-on-surface text-balance") Share your cabin with travelers who look after it
+        p(class="text-body-lg text-on-surface-variant text-pretty max-w-xl")
+          | bookiland lists hand-picked cabins, A-frames and glampings across the US. You keep your calendar,
+          | your rules and 97% of what guests pay for the nights.
+        +hostingCtaButtons()
+        p(data-actor-view="host" class="text-body-sm text-on-surface-variant")
+          | You already host 2 cabins.
+          a(href=PAGES.listings class="text-primary hover:underline") Go to your listings
+      form(data-estimator class=`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg shadow-sm` onsubmit="return false")
+        div(class="flex flex-col gap-gutter-xs")
+          h2(class="text-title-lg text-on-surface") What could you earn?
+          p(class="text-body-sm text-on-surface-variant") Based on similar stays in the region, after the 3% host fee.
+        div(class="flex flex-col gap-gutter-xs")
+          label(for="estimate-region" class="text-label-lg text-on-surface") Where is your cabin?
+          div(class="relative")
+            select(id="estimate-region" data-estimate-region class=`${FIELD} appearance-none pr-10`)
+              each r in HOSTING_REGIONS
+                option(value=r.value data-price=r.price)= r.label
+            +icon("chevronDown", "w-5 h-5 text-on-surface-variant absolute right-gutter-md top-1/2 -translate-y-1/2 pointer-events-none")
+        div(class="flex flex-col gap-gutter-sm")
+          div(class="flex items-baseline justify-between gap-gutter-md")
+            label(for="estimate-nights" class="text-label-lg text-on-surface") Nights booked a month
+            output(for="estimate-nights" data-estimate-nights-label class="text-title-sm text-on-surface tabular-nums") #{HOSTING_NIGHTS} nights
+          input(id="estimate-nights" type="range" min="1" max="30" value=HOSTING_NIGHTS data-estimate-nights class="w-full accent-primary")
+          div(class="flex justify-between text-label-sm text-on-surface-variant tabular-nums")
+            span 1
+            span 30
+        div(class=`${TILE} p-gutter-lg flex flex-col gap-gutter-xs`)
+          p(class="text-label-md text-on-surface-variant") You could earn
+          p(class="flex items-baseline gap-gutter-xs")
+            span(data-estimate-total class="text-display-lg-mobile text-on-surface tabular-nums") $0
+            span(class="text-body-md text-on-surface-variant") a month
+          p(data-estimate-detail class="text-body-sm text-on-surface-variant tabular-nums")
+        p(class="text-body-sm text-on-surface-variant") An estimate, not a promise: your price, season and reviews change it.
+
+mixin hostingSteps()
+  section(aria-labelledby="steps-title" class="flex flex-col gap-gutter-lg")
+    +sectionTitle({ eyebrow: "How it works", title: "Three steps to your first guest" })
+    ol(class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md")
+      each s, i in HOSTING_STEPS
+        li(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-md`)
+          div(class="flex items-center justify-between")
+            span(class="w-11 h-11 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center")
+              +icon(s.icon, "w-6 h-6", 1.75)
+            span(class="text-label-md text-on-surface-variant tabular-nums") Step #{i + 1}
+          h3(class="text-title-md text-on-surface")= s.title
+          p(class="text-body-sm text-on-surface-variant text-pretty")= s.text
+
+mixin hostingBenefits()
+  section(aria-labelledby="benefits-title" class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-gutter-xl items-center")
+    div(class="relative aspect-[4/3] lg:aspect-[4/5] rounded-md overflow-hidden bg-surface-container")
+      img(src=IMAGES.cedarHotTub alt="Hot tub on the deck of Cedar Ridge Cabin at dusk" class="absolute inset-0 w-full h-full object-cover")
+    div(class="flex flex-col gap-gutter-lg")
+      div(class="flex flex-col gap-gutter-xs")
+        span(class=EYEBROW) Why bookiland
+        h2(id="benefits-title" class="text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance") Hosting that stays simple
+      div(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+        each b in HOSTING_BENEFITS
+          div(class="flex flex-col gap-gutter-sm")
+            span(class="w-10 h-10 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center")
+              +icon(b.icon, "w-5 h-5", 1.75)
+            h3(class="text-title-md text-on-surface")= b.title
+            p(class="text-body-sm text-on-surface-variant text-pretty")= b.text
+            if b.href
+              a(href=b.href class=BTN.link)
+                span Learn more
+                +icon("arrowRight", "w-4 h-4")
+
+mixin hostingStory()
+  section(aria-label="A host's story" class=`${CARD} p-gutter-lg md:p-section flex flex-col md:flex-row gap-gutter-xl md:items-center`)
+    img(src=IMAGES.elenaVance alt="" class="w-20 h-20 md:w-28 md:h-28 rounded-full object-cover shrink-0")
+    figure(class="flex flex-col gap-gutter-md")
+      blockquote(class="text-title-lg md:text-headline-md text-on-surface text-pretty")
+        p “I started with one weekend a month. Two years later Cedar Ridge pays for itself, and the guests leave the cabin the way they found it.”
+      figcaption(class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs text-body-sm text-on-surface-variant")
+        span(class="text-title-sm text-on-surface")= HOST.name
+        span Host since #{HOST.memberSince} · #{HOST.city}
+        +rating("4.97", 128)
+
+mixin hostingResources()
+  section(aria-labelledby="resources-title" class="flex flex-col gap-gutter-lg")
+    +sectionTitle({ eyebrow: "Before you start", title: "Read up on hosting" })
+    div(class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md")
+      each r in HOSTING_RESOURCES
+        - const d = POLICY_DOCS[r[0]]
+        a(href=r[1] class=`${CARD} p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:shadow-sm transition-colors duration-state-change`)
+          span(class="w-10 h-10 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center")
+            +icon(d.icon, "w-5 h-5", 1.75)
+          span(class="text-title-md text-on-surface")= d.title
+          span(class="text-body-sm text-on-surface-variant text-pretty")= d.intro
+          span(class="text-label-md text-primary mt-auto inline-flex items-center gap-gutter-xs")
+            | Read
+            +icon("arrowRight", "w-4 h-4")
+
+mixin hostingFaq()
+  section(aria-labelledby="hosting-faq-title" class="grid grid-cols-1 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-gutter-xl items-start")
+    div(class="flex flex-col gap-gutter-sm")
+      h2(id="hosting-faq-title" class="text-headline-lg-mobile md:text-headline-lg text-on-surface") Questions from new hosts
+      p(class="text-body-md text-on-surface-variant") More answers in the
+        a(href=PAGES.support + "#faq-listings" class="text-primary hover:underline") Help Center
+        | .
+    div(class=`${CARD} divide-y divide-outline-variant`)
+      each qa in HOSTING_FAQ
+        details(class="group/faq")
+          summary(class="list-none cursor-pointer flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md text-title-sm text-on-surface hover:text-primary")
+            span= qa[0]
+            +icon("chevronDown", "w-5 h-5 text-on-surface-variant shrink-0 group-open/faq:rotate-180 transition-transform")
+          p(class="px-gutter-lg pb-gutter-lg -mt-gutter-xs text-body-md text-on-surface-variant text-pretty")= qa[1]
+
+mixin hostingCta()
+  section(class="rounded-md bg-primary text-on-primary p-gutter-xl md:p-section flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg")
+    div(class="flex flex-col gap-gutter-xs max-w-xl")
+      h2(class="text-headline-lg-mobile md:text-headline-lg text-balance") Ready when your cabin is
+      p(class="text-body-md opacity-90") Save a draft now and publish when the photos are ready. Listing is free.
+    +hostingCtaButtons("light")
+
+mixin hostingScript()
+  script.
+    (function () {
+      var form = document.querySelector("[data-estimator]")
+      if (!form) return
+      var region = form.querySelector("[data-estimate-region]"), nights = form.querySelector("[data-estimate-nights]")
+      var money = function (n) { return "$" + Math.round(n).toLocaleString("en-US") }
+      function update() {
+        var price = +region.selectedOptions[0].dataset.price, n = +nights.value
+        form.querySelector("[data-estimate-nights-label]").textContent = n + (n === 1 ? " night" : " nights")
+        form.querySelector("[data-estimate-total]").textContent = money(price * n * 0.97)
+        form.querySelector("[data-estimate-detail]").textContent = money(price) + " a night × " + n + " − 3% host fee"
+      }
+      region.addEventListener("change", update)
+      nights.addEventListener("input", update)
+      update()
+    })()

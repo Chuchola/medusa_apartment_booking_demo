@@ -1,0 +1,32 @@
+extends ../layouts/showcase.pug
+
+block title
+  | bookiland - Account sidebars
+
+block content
+  include ../components/account/account.pug
+
+  -
+    const SIDEBAR_SHOWCASE = [
+      { badge: "State 1", title: "TRAVELER (CUSTOMER)", cls: "bg-primary", role: "customer", active: ["trips", "account"], strip: "saved" },
+      { badge: "State 2", title: "HOST (PROVIDER)", cls: "bg-secondary-on-container", role: "provider", active: ["listings", "account"], strip: "inbox" },
+    ]
+
+  h1(class="text-headline-lg text-on-surface") Account sidebars
+  p(class="text-body-md text-slate-600 max-w-2xl")
+    | Each role lists the same items, order, labels and icons as its header avatar menu
+    | (USER_MENUS.customer / USER_MENUS.provider in header/menus.pug).
+    | From lg a sticky column; below lg only the horizontal strip.
+  each s in SIDEBAR_SHOWCASE
+    +stateHeading(s.badge, s.title, s.cls)
+    +breakpoint("desktop", "Sticky column, lg+")
+      div(class="flex flex-wrap gap-section items-start py-4")
+        each active in s.active
+          div(class="flex flex-col gap-3")
+            span(class="font-mono text-mono-sm text-slate-500") active: #{active}
+            +accountSidebar(active, { role: s.role, size: "desktop" })
+    each size in ["tablet", "mobile"]
+      +breakpoint(size, "Horizontal strip, scrolls sideways")
+        div(class="py-4")
+          span(class="block mb-2 font-mono text-mono-sm text-slate-500") active: #{s.strip}
+          +accountSidebar(s.strip, { role: s.role, size: "strip" })

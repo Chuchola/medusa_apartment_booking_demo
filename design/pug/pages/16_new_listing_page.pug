@@ -1,0 +1,15 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Post a new listing
+
+block header
+  +siteHeader("host")
+
+block content
+  include ../components/form.pug
+  include ../components/listing/wizard.pug
+
+  +listingWizard()
+  +designPreviewScript()
+  +listingWizardScript()

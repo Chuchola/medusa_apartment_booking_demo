@@ -1,0 +1,266 @@
+//- Inbox for both signed-in roles, Sharetribe-style: each conversation is a transaction (inquiry, request,
+//- booking) with its messages, inside the account frame (sidebar on the left). From xl: list · thread, from 1400px
+//- also the booking details column. Below xl: list, then the thread (back button returns to the list).
+//- Usage: +inbox("customer") (Inbox: orders) · +inbox("provider") (Inbox: sales) · +inboxScript()
+include data.pug
+
+mixin inboxBadge(t)
+  - const s = TX_STATUS[t.status]
+  span(data-status-for=t.id class="shrink-0")
+    +badge(s.label, s.tone)
+
+mixin inboxListItem(t, r, selected)
+  - const last = t.messages[t.messages.length - 1]
+  - const preview = last.from === "event" ? last.text : (last.from === r.viewer ? `You: ${last.text}` : last.text)
+  - const tags = ["all", t.unread ? "unread" : "", t.status].filter(Boolean).join(" ")
+  li(data-inbox-item data-tags=tags)
+    button(type="button" data-inbox-open=t.id data-unread=(t.unread ? "true" : "false") aria-current=(selected ? "true" : "false") aria-controls=`thread-${t.id}` class="group/item w-full text-left flex gap-gutter-md p-gutter-md rounded hover:bg-surface-low aria-[current=true]:bg-primary-subtle transition-colors duration-state-change")
+      +avatar(t.person, "w-11 h-11")
+      span(class="flex-1 min-w-0 flex flex-col gap-0.5")
+        span(class="flex items-baseline justify-between gap-gutter-sm")
+          span(class="truncate text-label-lg text-on-surface group-data-[unread=true]/item:font-semibold")= t.person.name
+          span(class="shrink-0 text-label-sm text-on-surface-variant tabular-nums")= t.time
+        span(class="flex items-center justify-between gap-gutter-sm")
+          span(class="truncate text-body-sm text-on-surface-variant") #{t.stay.name} · #{t.dates.replace(/, \d{4}$/, "")}
+          +inboxBadge(t)
+        span(class="flex items-center gap-gutter-sm")
+          span(class="flex-1 truncate text-body-sm text-on-surface-variant group-data-[unread=true]/item:text-on-surface")= preview
+          span(class="hidden group-data-[unread=true]/item:block w-2.5 h-2.5 rounded-full bg-accent shrink-0")
+          if t.unread
+            span(class="sr-only" data-unread-label) Unread
+
+mixin inboxMessage(m, t, r)
+  if m.from === "event"
+    div(class="flex items-center gap-gutter-sm text-label-sm text-on-surface-variant")
+      span(class="flex-1 border-t border-outline-variant")
+      +icon("checkCircle", "w-4 h-4 shrink-0", 1.75)
+      span(class="text-center") #{m.text} · #{m.time}
+      span(class="flex-1 border-t border-outline-variant")
+  else
+    - const mine = m.from === r.viewer
+    div(class=`flex items-end gap-gutter-sm ${mine ? "justify-end" : ""}`)
+      if !mine
+        +avatar(t.person, "w-8 h-8")
+      div(class=`max-w-[85%] md:max-w-[70%] flex flex-col gap-1 ${mine ? "items-end" : "items-start"}`)
+        p(class=`px-gutter-md py-gutter-sm rounded-lg text-body-md text-pretty ${mine ? "bg-primary text-on-primary rounded-br-sm" : "bg-surface-low border border-outline-variant text-on-surface rounded-bl-sm"}`)= m.text
+        span(class="text-label-sm text-on-surface-variant tabular-nums")= m.time
+
+//- Stay, dates, price breakdown, status note and actions: the xl column and the collapsible block below xl
+mixin inboxDetailsBody(t, r)
+  div(class="flex flex-col gap-gutter-lg")
+    a(href=PAGES.stay class="flex items-center gap-gutter-md group/stay")
+      img(src=t.stay.image alt="" class="w-20 h-16 rounded object-cover bg-surface-container shrink-0")
+      span(class="min-w-0 flex flex-col")
+        span(class="text-title-sm text-on-surface group-hover/stay:text-primary truncate")= t.stay.name
+        span(class="text-body-sm text-on-surface-variant")= t.stay.location
+        if t.code
+          span(class="font-mono text-mono-sm text-on-surface-variant")= t.code
+    dl(class="grid grid-cols-2 gap-gutter-sm")
+      div(class=`${TILE} p-gutter-sm`)
+        dt(class="text-label-sm text-on-surface-variant") Dates
+        dd(class="text-label-lg text-on-surface")= t.dates
+      div(class=`${TILE} p-gutter-sm`)
+        dt(class="text-label-sm text-on-surface-variant") Guests
+        dd(class="text-label-lg text-on-surface") #{t.guests} guests · #{t.nights} nights
+    dl(class="flex flex-col gap-gutter-sm text-body-sm")
+      each line in t.lines
+        div(class="flex justify-between gap-gutter-md")
+          dt(class="text-on-surface-variant")= line[0]
+          dd(class="tabular-nums text-on-surface")= line[1]
+      div(class="flex justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant text-title-sm text-on-surface")
+        dt= t.total[0]
+        dd(class="tabular-nums")= t.total[1]
+    if t.note
+      p(class=`flex items-start gap-gutter-sm text-body-sm ${NOTE_TONE[t.note.tone]}`)
+        +icon(t.note.icon, "w-4 h-4 shrink-0 mt-0.5", 1.75)
+        span= t.note.text
+    if t.book || t.review || t.cancel || t.links
+      div(class="flex flex-wrap gap-gutter-sm")
+        if t.book
+          a(href=PAGES.stay class=BTN.primary)= t.book
+        if t.review
+          a(href=notDesigned(t.review) class=BTN.secondary)
+            +icon("star", "w-4 h-4", 1.75)
+            span= t.review
+        each link in (t.links || [])
+          a(href=link[1] class=BTN.secondary)= link[0]
+        if t.cancel
+          a(href=notDesigned(t.cancel) class=BTN.ghost)= t.cancel
+
+mixin inboxThread(t, r, selected)
+  section(id=`thread-${t.id}` data-inbox-thread=t.id hidden=!selected aria-label=`Conversation with ${t.person.name}` class="flex flex-col h-full min-h-0")
+    div(class="flex items-center gap-gutter-md px-gutter-md md:px-gutter-lg py-gutter-md border-b border-outline-variant")
+      button(type="button" data-inbox-back aria-label="Back to conversations" class=`${BTN.icon} xl:hidden shrink-0`)
+        +icon("arrowLeft", "w-5 h-5")
+      +avatar(t.person, "w-10 h-10")
+      div(class="flex-1 min-w-0")
+        h2(class="text-title-sm text-on-surface truncate")= t.person.name
+        p(class="text-body-sm text-on-surface-variant truncate") #{t.stay.name} · #{t.dates}
+      +inboxBadge(t)
+    details(class="group/sum min-[1400px]:hidden border-b border-outline-variant")
+      summary(class="list-none cursor-pointer flex items-center justify-between gap-gutter-md min-h-11 px-gutter-md md:px-gutter-lg text-label-lg text-on-surface")
+        span Booking details
+        span(class="flex items-center gap-gutter-sm text-on-surface-variant tabular-nums")
+          span= t.total[1]
+          +icon("chevronDown", "w-4 h-4 group-open/sum:rotate-180 transition-transform")
+      div(class="px-gutter-md md:px-gutter-lg pb-gutter-lg")
+        +inboxDetailsBody(t, r)
+    div(data-inbox-messages class="flex-1 min-h-0 overflow-y-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md")
+      each m in t.messages
+        +inboxMessage(m, t, r)
+    if t.respond
+      div(data-respond class="px-gutter-md md:px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-low flex flex-wrap items-center justify-between gap-gutter-md")
+        p(class="text-body-sm text-on-surface")
+          | Accept #{t.person.firstName}'s request for #{t.dates.replace(/, \d{4}$/, "")}?
+          span(class="block text-on-surface-variant") You'll earn #{t.total[1]}.
+        div(class="flex gap-gutter-sm")
+          button(type="button" data-respond-action="decline" data-for=t.id class=BTN.secondary) Decline
+          button(type="button" data-respond-action="accept" data-for=t.id class=BTN.primary) Accept request
+    form(data-inbox-composer class="border-t border-outline-variant p-gutter-md flex items-end gap-gutter-sm")
+      label(for=`reply-${t.id}` class="sr-only") Message #{t.person.firstName}
+      textarea(id=`reply-${t.id}` rows="1" placeholder=`Message ${t.person.firstName}…` class="flex-1 resize-none min-h-11 max-h-32 rounded-md border border-outline-variant bg-surface-lowest px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20")
+      button(type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-primary hover:bg-primary-hover text-on-primary shrink-0 transition-colors duration-state-change")
+        +icon("send", "w-5 h-5 rotate-90", 1.75)
+
+mixin inbox(role)
+  - const r = INBOX_ROLES[role]
+  - const unread = r.items.filter((t) => t.unread).length
+  +accountPage("inbox", r.title, r.text, role)
+    +designPreview("inbox-preview", "inbox", { filled: `${r.items.length} conversations`, empty: "No messages yet" }, "filled")
+
+    div(data-preview-for="inbox-preview" data-preview-state="filled")
+      div(data-inbox data-view="list" data-badge-confirmed=`${BADGE.base} ${BADGE.success}` data-badge-declined=`${BADGE.base} ${BADGE.muted}` class=`group/inbox ${CARD} overflow-hidden scroll-mt-24 grid grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)] min-[1400px]:grid-cols-[300px_minmax(0,1fr)_300px] lg:h-[calc(100vh-16rem)] lg:min-h-[640px]`)
+        //- Conversations
+        div(class="flex flex-col min-h-0 xl:border-r border-outline-variant max-xl:group-data-[view=thread]/inbox:hidden")
+          div(class="flex flex-col gap-gutter-sm p-gutter-md border-b border-outline-variant")
+            div(role="group" aria-label="Filter conversations" class="flex flex-wrap gap-gutter-xs")
+              each f, i in r.filters
+                - const n = f[0] === "all" ? r.items.length : r.items.filter((t) => f[0] === "unread" ? t.unread : t.status === f[0]).length
+                button(type="button" data-inbox-filter=f[0] aria-pressed=(i === 0 ? "true" : "false") class=`${CHIP.base} ${CHIP.off} aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary`)
+                  span= f[1]
+                  span(class="tabular-nums opacity-70")= n
+            p(class="text-label-sm text-on-surface-variant") #{r.items.length} conversations · #{unread} unread
+          ul(class="flex-1 min-h-0 overflow-y-auto p-gutter-sm flex flex-col gap-1")
+            each t, i in r.items
+              +inboxListItem(t, r, i === 0)
+          p(data-inbox-none hidden class="p-gutter-lg text-body-sm text-on-surface-variant text-center") Nothing here right now.
+        //- Thread
+        div(class="min-h-0 flex-col max-lg:min-h-[70vh] max-xl:hidden max-xl:group-data-[view=thread]/inbox:flex xl:flex")
+          each t, i in r.items
+            +inboxThread(t, r, i === 0)
+        //- Booking details (xl)
+        div(class="hidden min-[1400px]:block min-h-0 overflow-y-auto border-l border-outline-variant")
+          each t, i in r.items
+            aside(data-inbox-details=t.id hidden=(i !== 0) aria-label="Booking details" class="flex flex-col gap-gutter-md p-gutter-lg")
+              h2(class="text-title-md text-on-surface") Booking details
+              +inboxDetailsBody(t, r)
+
+    div(data-preview-for="inbox-preview" data-preview-state="empty" class=`${CARD} p-section flex flex-col items-center gap-gutter-md text-center`)
+      span(class="w-14 h-14 rounded-full bg-primary-subtle text-primary flex items-center justify-center")
+        +icon("inbox", "w-7 h-7", 1.75)
+      h2(class="text-title-lg text-on-surface")= r.empty.title
+      p(class="text-body-md text-on-surface-variant max-w-md text-pretty")= r.empty.text
+      a(href=r.empty.link[1] class=BTN.primary)= r.empty.link[0]
+
+//- Select a conversation, back to the list (below lg), filters, accept / decline, send a demo message
+mixin inboxScript()
+  script.
+    (function () {
+      var root = document.querySelector("[data-inbox]")
+      if (!root) return
+      var desktop = window.matchMedia("(min-width: 1280px)")
+
+      function scrollDown(id) {
+        var box = root.querySelector('[data-inbox-thread="' + id + '"] [data-inbox-messages]')
+        if (box) box.scrollTop = box.scrollHeight
+      }
+      function open(id) {
+        root.querySelectorAll("[data-inbox-open]").forEach(function (b) {
+          var on = b.dataset.inboxOpen === id
+          b.setAttribute("aria-current", on ? "true" : "false")
+          if (on) {
+            b.dataset.unread = "false"
+            var label = b.querySelector("[data-unread-label]")
+            if (label) label.remove()
+          }
+        })
+        root.querySelectorAll("[data-inbox-thread]").forEach(function (el) { el.hidden = el.dataset.inboxThread !== id })
+        root.querySelectorAll("[data-inbox-details]").forEach(function (el) { el.hidden = el.dataset.inboxDetails !== id })
+        root.dataset.view = "thread"
+        if (!desktop.matches) root.scrollIntoView({ block: "start" })
+        scrollDown(id)
+      }
+      function bubble(text) {
+        var row = document.createElement("div")
+        row.className = "flex items-end gap-gutter-sm justify-end"
+        var col = document.createElement("div")
+        col.className = "max-w-[85%] md:max-w-[70%] flex flex-col gap-1 items-end"
+        var p = document.createElement("p")
+        p.className = "px-gutter-md py-gutter-sm rounded-lg text-body-md text-pretty bg-primary text-on-primary rounded-br-sm"
+        p.textContent = text
+        var time = document.createElement("span")
+        time.className = "text-label-sm text-on-surface-variant tabular-nums"
+        time.textContent = "Just now"
+        col.append(p, time)
+        row.append(col)
+        return row
+      }
+      function event(text) {
+        var row = document.createElement("div")
+        row.className = "flex items-center gap-gutter-sm text-label-sm text-on-surface-variant"
+        row.innerHTML = '<span class="flex-1 border-t border-outline-variant"></span><span class="text-center"></span><span class="flex-1 border-t border-outline-variant"></span>'
+        row.children[1].textContent = text + " · Just now"
+        return row
+      }
+
+      root.addEventListener("click", function (e) {
+        var openBtn = e.target.closest("[data-inbox-open]")
+        if (openBtn) return open(openBtn.dataset.inboxOpen)
+        if (e.target.closest("[data-inbox-back]")) {
+          root.dataset.view = "list"
+          return root.scrollIntoView({ block: "start" })
+        }
+        var filter = e.target.closest("[data-inbox-filter]")
+        if (filter) {
+          var key = filter.dataset.inboxFilter, shown = 0
+          root.querySelectorAll("[data-inbox-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b === filter ? "true" : "false") })
+          root.querySelectorAll("[data-inbox-item]").forEach(function (li) {
+            li.hidden = li.dataset.tags.split(" ").indexOf(key) === -1
+            if (!li.hidden) shown++
+          })
+          root.querySelector("[data-inbox-none]").hidden = shown > 0
+          return
+        }
+        var respond = e.target.closest("[data-respond-action]")
+        if (respond) {
+          var id = respond.dataset.for, accepted = respond.dataset.respondAction === "accept"
+          var thread = root.querySelector('[data-inbox-thread="' + id + '"]')
+          thread.querySelector("[data-respond]").remove()
+          thread.querySelector("[data-inbox-messages]").append(event(accepted ? "You accepted the request" : "You declined the request"))
+          root.querySelectorAll('[data-status-for="' + id + '"]').forEach(function (wrap) {
+            wrap.innerHTML = '<span class="' + (accepted ? root.dataset.badgeConfirmed : root.dataset.badgeDeclined) + '">' + (accepted ? "Confirmed" : "Declined") + "</span>"
+          })
+          scrollDown(id)
+        }
+      })
+
+      root.querySelectorAll("[data-inbox-composer]").forEach(function (form) {
+        var field = form.querySelector("textarea")
+        form.addEventListener("submit", function (e) {
+          e.preventDefault()
+          var text = field.value.trim()
+          if (!text) return field.focus()
+          var box = form.parentElement.querySelector("[data-inbox-messages]")
+          box.append(bubble(text))
+          field.value = ""
+          box.scrollTop = box.scrollHeight
+        })
+        field.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit() }
+        })
+      })
+
+      // Desktop opens on the first conversation; below lg the list comes first
+      var first = root.querySelector('[data-inbox-open][aria-current="true"]')
+      if (first && desktop.matches) open(first.dataset.inboxOpen)
+    })()

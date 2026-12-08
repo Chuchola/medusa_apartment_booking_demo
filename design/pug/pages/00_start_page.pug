@@ -1,0 +1,100 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Design
+
+block header
+block footer
+block designNav
+
+block content
+  -
+    const ACTORS = [
+      {
+        id: "guest", title: "Guest", icon: "compass", cta: "Open as guest", first: PAGES.home,
+        persona: "Signed out: browses cabins, compares stays on the map, then logs in or signs up to book.",
+        pages: [
+          ["03", "Home", PAGES.home], ["04", "Search results & map", PAGES.search], ["05", "Stay detail: Cedar Ridge Cabin", PAGES.stay],
+          ["06", "Log in", PAGES.signIn], ["07", "Sign up", PAGES.signUp], ["18", "Support", PAGES.support],
+        ],
+      },
+      {
+        id: "traveler", title: "Traveler (customer)", icon: "luggage", cta: "Open as Alex Mercer", first: PAGES.home,
+        persona: "Alex Mercer from San Francisco books stays: a confirmed Big Sur trip, 3 saved stays, 2 unread messages.",
+        pages: [
+          ["03", "Home", PAGES.home], ["04", "Search results & map", PAGES.search], ["05", "Stay detail: Cedar Ridge Cabin", PAGES.stay],
+          ["10", "Your bookings", PAGES.trips], ["09", "Saved stays", PAGES.saved],
+          ["12", "Inbox: orders", PAGES.inboxOrders], ["14", "Account settings", PAGES.accountSettings], ["18", "Support", PAGES.support],
+        ],
+      },
+      {
+        id: "host", title: "Host (provider)", icon: "home", cta: "Open as Elena Vance", first: PAGES.home,
+        persona: "Elena Vance rents out Cedar Ridge Cabin: 2 listings, 2 booking requests and a question in her inbox. Her own pages come later.",
+        pages: [
+          ["03", "Home", PAGES.home], ["04", "Search results & map", PAGES.search], ["05", "Stay detail: Cedar Ridge Cabin", PAGES.stay],
+          ["16", "Post a new listing", PAGES.newListing], ["17", "Your listings", PAGES.listings],
+          ["13", "Inbox: sales", PAGES.inboxSales], ["15", "Account settings", PAGES.hostAccountSettings], ["18", "Support", PAGES.support],
+        ],
+      },
+    ]
+    const INFO_PAGES = [
+      ["19", "List your cabin (for future hosts)", PAGES.hosting], ["20", "Cancellation policy", PAGES.cancellation],
+      ["21", "Trust & safety", PAGES.trust], ["22", "Host standards", PAGES.hostStandards], ["23", "Host protection", PAGES.hostProtection],
+      ["24", "Sustainability guide", PAGES.sustainability], ["25", "Privacy policy", PAGES.privacy], ["26", "Terms of service", PAGES.terms],
+    ]
+    const SHOWCASES = [["01", "Headers: guest, traveler, host × 3 breakpoints", PAGES.headers], ["02", "Footers × 3 breakpoints", PAGES.footers], ["11", "Account sidebars: traveler, host", PAGES.sidebars]]
+
+  div(class=`${CONTAINER} py-section-lg flex flex-col gap-section`)
+    div(class="flex flex-col gap-gutter-lg max-w-2xl")
+      +logo({ size: "lg", tagline: "Design", href: PAGES.start, label: "bookiland design start" })
+      h1(class="text-display-lg-mobile md:text-display-lg text-on-surface") Choose who you are
+      p(class="text-body-lg text-on-surface-variant text-pretty")
+        | A clickable prototype of bookiland, a curated booking site for US cabins and glampings. Pick a role to open
+        | its first page; the header follows that role on shared pages. Nothing you type is saved anywhere.
+
+    div(class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-start")
+      each actor in ACTORS
+        section(aria-labelledby=`actor-${actor.id}` class=`${CARD} p-gutter-xl flex flex-col gap-gutter-lg`)
+          div(class="flex items-center gap-gutter-md")
+            span(class="w-12 h-12 rounded-md bg-primary-subtle text-primary flex items-center justify-center shrink-0")
+              +icon(actor.icon, "w-6 h-6", 1.75)
+            div
+              h2(id=`actor-${actor.id}` class="text-title-lg text-on-surface")= actor.title
+              p(class="text-body-sm text-on-surface-variant text-pretty")= actor.persona
+          if actor.cta
+            a(href=actor.first data-set-actor=actor.id class=`${BTN.primary} w-full`)
+              span= actor.cta
+              +icon("arrowRight", "w-4 h-4")
+          else
+            span(class=`${BTN.secondary} w-full opacity-60 pointer-events-none`) Coming later
+          ul(class="flex flex-col border-t border-outline-variant")
+            each p in actor.pages
+              li(class="border-b border-outline-variant last:border-b-0")
+                a(href=p[2] data-set-actor=(actor.cta ? actor.id : undefined) class="flex items-center gap-gutter-md min-h-11 py-gutter-sm hover:text-primary")
+                  span(class="font-mono text-mono-sm text-on-surface-variant w-6")= p[0]
+                  span(class="flex-1 text-body-md")= p[1]
+                  +icon("chevronRight", "w-4 h-4 text-on-surface-variant")
+
+    section(aria-labelledby="info-pages" class="flex flex-col gap-gutter-md max-w-2xl")
+      div(class="flex flex-col gap-gutter-xs")
+        h2(id="info-pages" class="text-headline-md text-on-surface") Footer pages
+        p(class="text-body-sm text-on-surface-variant") Open for every role: the header shows whoever you chose above.
+      ul(class=`${CARD} px-gutter-lg flex flex-col`)
+        each p in INFO_PAGES
+          li(class="border-b border-outline-variant last:border-b-0")
+            a(href=p[2] class="flex items-center gap-gutter-md min-h-11 py-gutter-sm hover:text-primary")
+              span(class="font-mono text-mono-sm text-on-surface-variant w-6")= p[0]
+              span(class="flex-1 text-body-md")= p[1]
+              +icon("chevronRight", "w-4 h-4 text-on-surface-variant")
+
+    section(aria-labelledby="showcases" class="flex flex-col gap-gutter-md max-w-2xl")
+      h2(id="showcases" class="text-headline-md text-on-surface") Component showcases
+      ul(class=`${CARD} px-gutter-lg flex flex-col`)
+        each p in SHOWCASES
+          li(class="border-b border-outline-variant last:border-b-0")
+            a(href=p[2] class="flex items-center gap-gutter-md min-h-11 py-gutter-sm hover:text-primary")
+              span(class="font-mono text-mono-sm text-on-surface-variant w-6")= p[0]
+              span(class="flex-1 text-body-md")= p[1]
+              +icon("chevronRight", "w-4 h-4 text-on-surface-variant")
+      p(class="text-body-sm text-on-surface-variant")
+        | Source: design/pug · tokens: design/tailwind/tailwind.config.js · original Stitch exports: design/stitch_apartment_booking

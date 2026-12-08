@@ -1,0 +1,114 @@
+//- Stays catalogue (demo data shared by home, search, detail and account pages) and the stay card.
+//- Usage: +stayCard(STAYS.cedarRidge, { href, image: "4/3"|"16/10", save: true, saved: false })
+//-        +stayRow(STAYS.cedarRidge, { meta }) — compact horizontal tile (map preview, saved list)
+//-        +price(stay, "md"|"lg") — "$320 / night"
+-
+  const STAYS = {
+    cedarRidge: {
+      id: "cedar-ridge", name: "Cedar Ridge Cabin", location: "Big Sur, California", shortLocation: "Big Sur, CA",
+      type: "cottage", typeLabel: "Countryside cottage", price: 320, rating: "4.9", reviews: 128,
+      facts: "4 guests · 2 bedrooms · Hot tub, fireplace", badge: { label: "Superhost", tone: "superhost" },
+      tag: { label: "Instant book", strong: true }, image: IMAGES.cedarRidge, amenities: ["hotTub", "fire", "wifi", "bolt"],
+      pin: { x: 15, y: 50 },
+    },
+    skylineGeodome: {
+      id: "skyline-geodome", name: "Skyline Geodome", location: "Sedona, Arizona", shortLocation: "Sedona, AZ",
+      type: "glamping", typeLabel: "Glamping / Geodome", price: 290, rating: "4.8", reviews: 94,
+      facts: "2 guests · Canyon view · Hot tub", badge: { label: "Glamping", tone: "neutral" },
+      tag: { label: "Pet-friendly", strong: false }, image: IMAGES.skylineGeodome, amenities: ["tent", "hotTub", "wifi", "paw"],
+      pin: { x: 40, y: 65 },
+    },
+    pinewoodAFrame: {
+      id: "pinewood-a-frame", name: "Pinewood A-Frame", location: "Asheville, North Carolina", shortLocation: "Asheville, NC",
+      type: "aframe", typeLabel: "A-frame cabin", price: 245, rating: "4.9", reviews: 76,
+      facts: "4 guests · Fireplace · Forest trail", badge: { label: "Superhost", tone: "superhost" },
+      tag: { label: "Instant book", strong: true }, image: IMAGES.pinewoodAFrame, amenities: ["fire", "paw", "bolt"],
+      pin: { x: 76, y: 58 },
+    },
+    hudsonBarnhouse: {
+      id: "hudson-barnhouse", name: "Hudson Barnhouse", location: "Hudson Valley, New York", shortLocation: "Hudson Valley, NY",
+      type: "barnhouse", typeLabel: "Barnhouse", price: 410, rating: "5.0", reviews: 52,
+      facts: "6 guests · 3 bedrooms · Deck, hot tub", badge: { label: "Guest favorite", tone: "neutral" },
+      tag: { label: "Instant book", strong: true }, image: IMAGES.hudsonBarnhouse, amenities: ["hotTub", "wifi", "bolt"],
+      pin: { x: 82, y: 30 },
+    },
+    tahoeShore: {
+      id: "tahoe-shore", name: "Tahoe Shore Lodge", location: "Lake Tahoe, California", shortLocation: "Lake Tahoe, CA",
+      type: "cottage", typeLabel: "Countryside cottage", price: 360, rating: "4.8", reviews: 113,
+      facts: "4 guests · Private dock · Fireplace", badge: null,
+      tag: { label: "Pet-friendly", strong: false }, image: IMAGES.tahoeShore, amenities: ["water", "fire", "wifi", "paw"],
+      pin: { x: 24, y: 38 },
+    },
+    olympicMeadow: {
+      id: "olympic-meadow", name: "Olympic Meadow Tent", location: "Olympic Peninsula, Washington", shortLocation: "Olympic Peninsula, WA",
+      type: "glamping", typeLabel: "Glamping / Geodome", price: 210, rating: "4.7", reviews: 61,
+      facts: "2 guests · Timber deck · Firepit", badge: { label: "Glamping", tone: "neutral" },
+      tag: { label: "Instant book", strong: true }, image: IMAGES.olympicMeadow, amenities: ["tent", "paw", "bolt"],
+      pin: { x: 17, y: 15 },
+    },
+  }
+  const STAY_LIST = Object.values(STAYS)
+  const SAVED_STAYS = [STAYS.cedarRidge, STAYS.skylineGeodome, STAYS.tahoeShore]
+
+  // Shared search context: what the traveler searched for on home and search pages
+  const SEARCH = { where: "United States", dates: "Nov 14–16", guests: "2 guests", found: 6 }
+
+  // The traveler's bookings (trips page, profile, stay detail reserve card use the same numbers)
+  const BOOKINGS = {
+    upcoming: {
+      code: "BKL-48213", stay: STAYS.cedarRidge, status: { label: "Confirmed", tone: "success" },
+      dates: "Nov 14–16, 2026", checkIn: "Sat, Nov 14 · after 3:00 PM", checkOut: "Mon, Nov 16 · by 11:00 AM",
+      nights: 2, guests: 2, lines: [["$320 × 2 nights", "$640"], ["Cleaning fee", "$65"], ["bookiland service fee", "$48"]], total: "$753",
+      cancelUntil: "Nov 7",
+    },
+    past: {
+      code: "BKL-39107", stay: STAYS.pinewoodAFrame, status: { label: "Completed", tone: "muted" },
+      dates: "Aug 21–24, 2026", nights: 3, guests: 2, total: "$845",
+    },
+  }
+
+  const PRICE_SIZE = { md: "text-title-md", lg: "text-headline-md" }
+  const money = (n) => "$" + n.toLocaleString("en-US")
+
+mixin price(stay, size)
+  span
+    span(class=`${PRICE_SIZE[size || "md"]} text-on-surface tabular-nums`)= money(stay.price)
+    span(class="text-body-sm text-on-surface-variant")  / night
+
+mixin saveButton(stay, saved, cls)
+  button(type="button" aria-pressed=(saved ? "true" : "false") aria-label=(saved ? `Remove ${stay.name} from saved` : `Save ${stay.name}`) data-save-toggle class=`group/save inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest text-on-surface shadow-sm hover:bg-surface-low transition-colors duration-state-change ${cls || ""}`)
+    +icon("heart", "w-5 h-5 group-aria-pressed/save:hidden")
+    +iconSolid("heart", "w-5 h-5 text-error hidden group-aria-pressed/save:block")
+
+mixin stayCard(stay, options)
+  - const o = Object.assign({ href: PAGES.stay, image: "4/3", save: true, saved: false, heading: "h3" }, options)
+  article(class=`group relative flex flex-col h-full ${CARD} overflow-hidden hover:shadow-md transition-shadow duration-card-hover` data-stay=stay.id data-type=stay.type data-price=stay.price data-amenities=stay.amenities.join(","))
+    div(class=`relative ${o.image === "16/10" ? "aspect-[16/10]" : "aspect-[4/3]"} bg-surface-container overflow-hidden`)
+      img(src=stay.image alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-card-hover")
+      if stay.badge
+        +badge(stay.badge.label, stay.badge.tone, "absolute top-gutter-md left-gutter-md shadow-sm")
+    if o.save
+      +saveButton(stay, o.saved, "absolute top-gutter-sm right-gutter-sm z-10")
+    div(class="p-gutter-lg flex flex-col gap-gutter-sm flex-1")
+      div(class="flex items-start justify-between gap-gutter-sm")
+        div(class="min-w-0")
+          #{o.heading}(class="text-title-md text-on-surface")
+            //- The whole card is clickable through this link's ::after
+            a(href=o.href class="after:absolute after:inset-0 focus:outline-none")= stay.name
+          p(class="text-body-sm text-on-surface-variant")= stay.location
+        +rating(stay.rating)
+      p(class="text-body-sm text-on-surface-variant")= stay.facts
+      div(class="mt-auto pt-gutter-sm border-t border-outline-variant flex items-baseline justify-between gap-gutter-sm")
+        +price(stay)
+        span(class=`text-label-md ${stay.tag.strong ? "text-primary" : "text-on-surface-variant"}`)= stay.tag.label
+
+mixin stayRow(stay, options)
+  - const o = Object.assign({ href: PAGES.stay, meta: null, cls: "" }, options)
+  a(href=o.href class=`flex items-center gap-gutter-md p-gutter-sm ${CARD} hover:shadow-md transition-shadow duration-card-hover ${o.cls}`)
+    img(src=stay.image alt="" class="w-20 h-16 rounded object-cover bg-surface-container shrink-0")
+    span(class="flex flex-col gap-gutter-xs min-w-0 flex-1")
+      span(class="flex items-center justify-between gap-gutter-sm")
+        span(class="text-title-sm text-on-surface truncate")= stay.name
+        +rating(stay.rating)
+      span(class="text-body-sm text-on-surface-variant truncate")= o.meta || stay.location
+      span(class="text-title-sm text-primary tabular-nums") #{money(stay.price)} / night

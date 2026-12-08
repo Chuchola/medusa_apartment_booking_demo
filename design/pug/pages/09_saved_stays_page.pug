@@ -1,0 +1,30 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Saved stays
+
+block header
+  +siteHeader("traveler", "saved")
+
+block content
+  include ../components/account/account.pug
+
+  +accountPage("saved", "Saved stays", "Cabins you've hearted. We'll tell you when their nightly rates drop.")
+    +designPreview("saved-preview", "list", { filled: "3 saved stays", empty: "Nothing saved yet" }, "filled")
+    div(data-preview-for="saved-preview" data-preview-state="filled" class="flex flex-col gap-gutter-lg")
+      div(class="flex flex-wrap items-center justify-between gap-gutter-md")
+        p(class="text-body-md text-on-surface-variant tabular-nums") #{SAVED_STAYS.length} stays · #{SEARCH.dates} · #{SEARCH.guests}
+        div(class=`${TILE} inline-flex items-center gap-gutter-sm px-gutter-md min-h-10 text-label-md text-on-surface-variant`)
+          +icon("bell", "w-4 h-4", 1.75)
+          span Price-drop alerts are on
+      div(class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch")
+        each stay in SAVED_STAYS
+          +stayCard(stay, { saved: true })
+    div(data-preview-for="saved-preview" data-preview-state="empty" class=`${CARD} p-section flex flex-col items-center gap-gutter-md text-center`)
+      span(class="w-14 h-14 rounded-full bg-primary-subtle text-primary flex items-center justify-center")
+        +icon("heart", "w-7 h-7", 1.75)
+      h2(class="text-title-lg text-on-surface") Nothing saved yet
+      p(class="text-body-md text-on-surface-variant max-w-md text-pretty") Tap the heart on any cabin to keep it here and compare later.
+      a(href=PAGES.search class=BTN.primary) Explore stays
+  +saveToggleScript()
+  +designPreviewScript()

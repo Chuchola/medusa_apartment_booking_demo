@@ -1,0 +1,21 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Countryside cottages & glampings in the US
+
+block header
+  +siteHeader("shop", "search")
+
+block content
+  include ../components/search-bar.pug
+  include ../components/search/sections.pug
+
+  div(class=`${CONTAINER} pt-gutter-md`)
+    +designPreview("search-preview", "results", { results: "6 stays found", empty: "No matches (filters too strict)" }, "results")
+  div(class="mt-gutter-md")
+    +searchToolbar()
+    +searchFilters()
+  +searchResults()
+  +searchScript()
+  +saveToggleScript()
+  +designPreviewScript()

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "design",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/scripts/serve-design.mjs", "4173"],
+      "port": 4173
+    }
+  ]
+}

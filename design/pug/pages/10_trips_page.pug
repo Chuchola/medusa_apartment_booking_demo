@@ -1,0 +1,24 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Your bookings
+
+block header
+  +siteHeader("traveler", "trips")
+
+block content
+  include ../components/account/account.pug
+  include ../components/account/trips.pug
+
+  +accountPage("trips", "Your bookings", "Upcoming stays, check-in details and receipts of past trips.")
+    +designPreview("trips-preview", "trips", { filled: "Upcoming + past trip", empty: "No trips yet" }, "filled")
+    div(data-preview-for="trips-preview" data-preview-state="filled" class="flex flex-col gap-gutter-xl")
+      section(aria-labelledby="upcoming-title" class="flex flex-col gap-gutter-md")
+        h2(id="upcoming-title" class="text-headline-md text-on-surface") Upcoming
+        +tripUpcoming(BOOKINGS.upcoming)
+      section(aria-labelledby="past-title" class="flex flex-col gap-gutter-md")
+        h2(id="past-title" class="text-headline-md text-on-surface") Past trips
+        +tripPast(BOOKINGS.past)
+    div(data-preview-for="trips-preview" data-preview-state="empty")
+      +tripsEmpty()
+  +designPreviewScript()

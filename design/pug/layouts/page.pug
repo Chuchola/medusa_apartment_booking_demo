@@ -1,0 +1,38 @@
+include ../components/routes.pug
+include ../components/icons.pug
+include ../components/section.pug
+include ../components/persona.pug
+include ../components/stay-card.pug
+include ../components/logo.pug
+include ../components/header/header.pug
+include ../components/footer.pug
+include ../components/scripts.pug
+include ../components/preview.pug
+
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title
+      block title
+    //  Generated from design/pug - edit the .pug sources and run `pnpm run design:build`, not this file.
+    link(rel="stylesheet" href="../tailwind/styles.css")
+    +actorScript()
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin="")
+    link(href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet")
+    style.
+      a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible, input[type="checkbox"]:focus-visible, input[type="range"]:focus-visible { outline: 2px solid #004352; outline-offset: 2px; }
+      summary::-webkit-details-marker { display: none; }
+      [hidden] { display: none !important; }
+  body(class="bg-surface text-on-surface font-sans antialiased min-h-screen flex flex-col")
+    block header
+      +siteHeader("shop")
+    main(class="w-full flex-1")
+      block content
+    block footer
+      +siteFooter()
+    //- Design preview only: back to the actor choice, not part of the site
+    block designNav
+      +designNavLink()

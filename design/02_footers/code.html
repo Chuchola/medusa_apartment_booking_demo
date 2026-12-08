@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bookiland - Footers</title>
+    <!--  Generated from design/pug - edit the .pug sources and run `pnpm run design:build`, not this file.-->
+    <link rel="stylesheet" href="../tailwind/styles.css" />
+    <script>
+      (function () {
+        var KEY = "bookiland-design-actor";
+        try {
+          document.documentElement.dataset.actor = localStorage.getItem(KEY) || "guest";
+        } catch (e) {
+          document.documentElement.dataset.actor = "guest";
+        }
+        window.setDesignActor = function (actor) {
+          document.documentElement.dataset.actor = actor;
+          try {
+            localStorage.setItem(KEY, actor);
+          } catch (e) {}
+        };
+        document.addEventListener("click", function (event) {
+          var link = event.target.closest && event.target.closest("[data-set-actor]");
+          if (link) window.setDesignActor(link.dataset.setActor);
+        });
+      })();
+    </script>
+    <style>
+      html[data-actor="guest"] [data-actor-view]:not([data-actor-view~="guest"]),
+      html[data-actor="traveler"] [data-actor-view]:not([data-actor-view~="traveler"]),
+      html[data-actor="host"] [data-actor-view]:not([data-actor-view~="host"]) {
+        display: none !important;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid #004352;
+        outline-offset: 2px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="p-6 md:p-10 min-h-screen flex flex-col items-center gap-12 bg-slate-100 font-sans text-on-surface antialiased">
+    <div class="w-full max-w-7xl flex flex-col gap-12">
+      <h1 class="text-headline-lg text-on-surface">Footers</h1>
+      <div class="flex items-center gap-3 pt-6 border-t border-slate-300 first:border-t-0 first:pt-0">
+        <span class="px-2.5 py-1 rounded-md text-white text-label-sm uppercase tracking-wider bg-slate-800">Variant 1</span>
+        <h2 class="text-title-lg text-slate-800">FULL FOOTER (EVERY PAGE)</h2>
+      </div>
+      <section class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-2.5 py-1 rounded-full border text-label-md bg-primary-50 text-primary-600 border-primary-100">Desktop Version</span
+          ><span class="font-mono text-mono-sm text-slate-500">w-full / max-w-7xl (1024px+)</span>
+        </div>
+        <div class="w-full rounded-md bg-surface-lowest border border-slate-200 shadow-sm px-4 md:px-6 max-lg:overflow-x-auto">
+          <footer class="py-section">
+            <div class="grid grid-cols-[1.5fr_1fr_1fr_1fr] gap-gutter-xl pb-gutter-xl border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-sm max-w-xs">
+                <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                  ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                    ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                  ><span class="flex flex-col"
+                    ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                      >booki<span class="text-primary">land</span></span
+                    ></span
+                  ></a
+                >
+                <p class="text-body-sm text-on-surface-variant text-pretty">
+                  Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+                </p>
+              </div>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Destinations">
+                <h3 class="text-title-sm text-on-surface">Destinations</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Big Sur &amp; Lake Tahoe</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Sedona Red Rocks</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Blue Ridge &amp; Asheville</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Hudson Valley</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Hosting">
+                <h3 class="text-title-sm text-on-surface">Hosting</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../19_list_your_cabin_page/code.html"
+                      >List your cabin</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../22_host_standards_page/code.html"
+                      >Host standards</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../24_sustainability_guide_page/code.html"
+                      >Sustainability guide</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../23_host_protection_page/code.html"
+                      >Host protection</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Support">
+                <h3 class="text-title-sm text-on-surface">Support</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html"
+                      >Help Center</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../20_cancellation_policy_page/code.html"
+                      >Cancellation policy</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../21_trust_safety_page/code.html"
+                      >Trust &amp; safety</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html#contact"
+                      >Contact us</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+              <span class="text-body-sm">© 2026 bookiland Inc.</span
+              ><a class="text-body-sm hover:text-primary" href="../25_privacy_policy_page/code.html">Privacy</a
+              ><a class="text-body-sm hover:text-primary" href="../26_terms_of_service_page/code.html">Terms</a>
+            </div>
+          </footer>
+        </div>
+      </section>
+      <section class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-2.5 py-1 rounded-full border text-label-md bg-blue-50 text-blue-600 border-blue-100">Tablet Version</span
+          ><span class="font-mono text-mono-sm text-slate-500">max-w-4xl (approx. 768–1023px)</span>
+        </div>
+        <div class="w-full max-w-4xl rounded-md bg-surface-lowest border border-slate-200 shadow-sm px-4 md:px-6 max-lg:overflow-x-auto">
+          <footer class="py-section">
+            <div class="grid grid-cols-3 gap-gutter-xl pb-gutter-xl border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-sm max-w-xs col-span-3">
+                <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                  ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                    ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                  ><span class="flex flex-col"
+                    ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                      >booki<span class="text-primary">land</span></span
+                    ></span
+                  ></a
+                >
+                <p class="text-body-sm text-on-surface-variant text-pretty">
+                  Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+                </p>
+              </div>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Destinations">
+                <h3 class="text-title-sm text-on-surface">Destinations</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Big Sur &amp; Lake Tahoe</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Sedona Red Rocks</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Blue Ridge &amp; Asheville</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../04_search_results_page/code.html"
+                      >Hudson Valley</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Hosting">
+                <h3 class="text-title-sm text-on-surface">Hosting</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../19_list_your_cabin_page/code.html"
+                      >List your cabin</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../22_host_standards_page/code.html"
+                      >Host standards</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../24_sustainability_guide_page/code.html"
+                      >Sustainability guide</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../23_host_protection_page/code.html"
+                      >Host protection</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <nav class="flex flex-col gap-gutter-sm" aria-label="Support">
+                <h3 class="text-title-sm text-on-surface">Support</h3>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html"
+                      >Help Center</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../20_cancellation_policy_page/code.html"
+                      >Cancellation policy</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../21_trust_safety_page/code.html"
+                      >Trust &amp; safety</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                      href="../18_support_page/code.html#contact"
+                      >Contact us</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+              <span class="text-body-sm">© 2026 bookiland Inc.</span
+              ><a class="text-body-sm hover:text-primary" href="../25_privacy_policy_page/code.html">Privacy</a
+              ><a class="text-body-sm hover:text-primary" href="../26_terms_of_service_page/code.html">Terms</a>
+            </div>
+          </footer>
+        </div>
+      </section>
+      <section class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-2.5 py-1 rounded-full border text-label-md bg-emerald-50 text-emerald-600 border-emerald-100">Mobile Device Version</span
+          ><span class="font-mono text-mono-sm text-slate-500">max-w-[390px] (&lt;768px)</span
+          ><span class="text-body-sm text-slate-500">Link columns collapse into accordions</span>
+        </div>
+        <div class="w-full max-w-[390px] rounded-md bg-surface-lowest border border-slate-200 shadow-sm px-4 md:px-6 max-lg:overflow-x-auto">
+          <footer class="py-section">
+            <div class="grid grid-cols-1 gap-gutter-xl pb-gutter-xl border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-sm max-w-xs">
+                <a class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm" href="../03_home_page/code.html" aria-label="bookiland home"
+                  ><span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"
+                    ><svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3L3.5 20h17L12 3z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7.5 12h9"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l2-4.5 2 4.5"></path></svg></span
+                  ><span class="flex flex-col"
+                    ><span class="font-logo text-[22px] leading-7 font-semibold tracking-tight text-on-surface"
+                      >booki<span class="text-primary">land</span></span
+                    ></span
+                  ></a
+                >
+                <p class="text-body-sm text-on-surface-variant text-pretty">
+                  Curated countryside cottages, A-frame cabins, and architectural glampings across the United States.
+                </p>
+              </div>
+              <details class="border-t border-outline-variant pt-gutter-md">
+                <summary class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                  <span>Destinations</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Big Sur &amp; Lake Tahoe</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Sedona Red Rocks</a></li>
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Blue Ridge &amp; Asheville</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../04_search_results_page/code.html">Hudson Valley</a></li>
+                </ul>
+              </details>
+              <details class="border-t border-outline-variant pt-gutter-md">
+                <summary class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                  <span>Hosting</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../19_list_your_cabin_page/code.html">List your cabin</a></li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../22_host_standards_page/code.html">Host standards</a></li>
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../24_sustainability_guide_page/code.html">Sustainability guide</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../23_host_protection_page/code.html">Host protection</a></li>
+                </ul>
+              </details>
+              <details class="border-t border-outline-variant pt-gutter-md">
+                <summary class="list-none cursor-pointer flex items-center justify-between min-h-10 text-title-sm text-on-surface">
+                  <span>Support</span
+                  ><svg class="w-4 h-4 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../18_support_page/code.html">Help Center</a></li>
+                  <li>
+                    <a class="text-body-md text-on-surface-variant hover:text-primary" href="../20_cancellation_policy_page/code.html">Cancellation policy</a>
+                  </li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../21_trust_safety_page/code.html">Trust &amp; safety</a></li>
+                  <li><a class="text-body-md text-on-surface-variant hover:text-primary" href="../18_support_page/code.html#contact">Contact us</a></li>
+                </ul>
+              </details>
+            </div>
+            <div class="pt-gutter-lg flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+              <span class="text-body-sm">© 2026 bookiland Inc.</span
+              ><a class="text-body-sm hover:text-primary" href="../25_privacy_policy_page/code.html">Privacy</a
+              ><a class="text-body-sm hover:text-primary" href="../26_terms_of_service_page/code.html">Terms</a>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>
+    <a
+      class="fixed left-3 bottom-3 z-50 px-3 py-1.5 rounded-full border border-dashed border-outline bg-surface-lowest/90 text-label-sm text-on-surface-variant hover:text-primary shadow-sm"
+      href="../00_start_page/code.html"
+      >All designs</a
+    >
+  </body>
+</html>

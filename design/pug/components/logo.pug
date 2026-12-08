@@ -1,0 +1,22 @@
+//- bookiland logo: teal rounded mark with the A-frame glyph + serif wordmark ("land" in primary) + optional tagline.
+//- Usage: +logo({ size: "lg"|"md"|"sm", tagline: "Traveler", href: PAGES.home, label: "bookiland home" })
+//- The tagline is hidden at size "sm".
+-
+  const LOGO_SIZES = {
+    lg: { mark: "w-11 h-11", glyph: "w-6 h-6", word: "text-headline-lg", tag: "text-label-md" },
+    md: { mark: "w-9 h-9", glyph: "w-5 h-5", word: "text-headline-md", tag: "text-label-sm" },
+    sm: { mark: "w-8 h-8", glyph: "w-[18px] h-[18px]", word: "text-[22px] leading-7", tag: "hidden" },
+  }
+
+mixin logo(options)
+  - const o = Object.assign({ size: "md", tagline: null, href: PAGES.home, label: "bookiland home" }, options)
+  - const s = LOGO_SIZES[o.size]
+  a(href=o.href aria-label=o.label class="inline-flex items-center gap-gutter-sm shrink-0 rounded-sm")
+    span(class=`${s.mark} rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0`)
+      +icon("aFrame", s.glyph, 1.75)
+    span(class="flex flex-col")
+      span(class=`font-logo ${s.word} font-semibold tracking-tight text-on-surface`)
+        | booki
+        span(class="text-primary") land
+      if o.tagline && o.size !== "sm"
+        span(class=`${s.tag} uppercase tracking-widest text-on-surface-variant -mt-1`)= o.tagline

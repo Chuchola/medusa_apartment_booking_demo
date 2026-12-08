@@ -1,0 +1,15 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Inbox: orders
+
+block header
+  +siteHeader("traveler", "inbox")
+
+block content
+  include ../components/account/account.pug
+  include ../components/inbox/inbox.pug
+
+  +inbox("customer")
+  +designPreviewScript()
+  +inboxScript()

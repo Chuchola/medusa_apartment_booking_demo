@@ -1,0 +1,164 @@
+//- "Your listings" (Sharetribe ManageListingsPage): the host's listings with status, what needs attention and actions.
+//- Usage: +listingsSummary() · +listingsFilters() · +listingRow(listing) · +listingsEmpty() · +listingsScript()
+-
+  const LISTING_STATUS = {
+    published: { label: "Published", tone: "success" },
+    draft: { label: "Draft", tone: "neutral" },
+    closed: { label: "Closed", tone: "muted" },
+  }
+  const MY_LISTINGS = [
+    {
+      id: "cedar-ridge", stay: STAYS.cedarRidge, status: "published", booking: "Instant book",
+      upcoming: "1 upcoming stay", next: "Next: Alex M. · Nov 14–16",
+      attention: { text: "1 request, 1 question", href: PAGES.inboxSales },
+      occupancy: "64% booked in Nov", view: PAGES.stay,
+    },
+    {
+      id: "hudson-barnhouse", stay: STAYS.hudsonBarnhouse, status: "published", booking: "Request to book",
+      upcoming: "No upcoming stays", next: "Last stay: Sam R. · Oct 9–12",
+      attention: { text: "1 request waiting", href: PAGES.inboxSales },
+      occupancy: "18% booked in Nov", view: PAGES.stay,
+    },
+    {
+      id: "sycamore-creek", draft: true, status: "draft", title: "Sycamore Creek A-Frame", location: "Big Sur, California",
+      image: IMAGES.pinewoodAFrame, done: 4, total: 7, nextStep: "Pricing", edited: "Edited Nov 3",
+    },
+  ]
+  const HOST_SUMMARY = [
+    { label: "Requests waiting", value: "2", note: "Answer within 24 hours", icon: "chat", href: PAGES.inboxSales, link: "Open inbox" },
+    { label: "Upcoming stays", value: "1", note: "Alex M. checks in Nov 14", icon: "calendar" },
+    { label: "Next payout", value: "$683.85", note: "Nov 15 · Chase •••• 6789", icon: "cash", href: PAGES.hostAccountSettings, link: "Payout details" },
+  ]
+
+mixin listingsSummary()
+  dl(class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md")
+    each t in HOST_SUMMARY
+      div(class=`${CARD} p-gutter-lg flex flex-col gap-gutter-xs`)
+        dt(class="flex items-center gap-gutter-sm text-label-md text-on-surface-variant")
+          +icon(t.icon, "w-4 h-4 text-primary", 1.75)
+          = t.label
+        dd(class="text-headline-md font-sans text-on-surface tabular-nums")= t.value
+        dd(class="text-body-sm text-on-surface-variant")= t.note
+        if t.href
+          dd
+            a(href=t.href class=BTN.link)
+              span= t.link
+              +icon("arrowRight", "w-4 h-4")
+
+mixin listingsFilters()
+  - const counts = { all: MY_LISTINGS.length, published: MY_LISTINGS.filter((l) => l.status === "published").length, draft: MY_LISTINGS.filter((l) => l.status === "draft").length, closed: MY_LISTINGS.filter((l) => l.status === "closed").length }
+  div(role="group" aria-label="Filter listings" class="flex flex-wrap gap-gutter-xs")
+    each f, i in [["all", "All"], ["published", "Published"], ["draft", "Drafts"], ["closed", "Closed"]]
+      button(type="button" data-listing-filter=f[0] aria-pressed=(i === 0 ? "true" : "false") class=`${CHIP.base} ${CHIP.off} aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary`)
+        span= f[1]
+        span(data-filter-count=f[0] class="tabular-nums opacity-70")= counts[f[0]]
+
+mixin statusBadge(l)
+  - const s = LISTING_STATUS[l.status]
+  span(data-listing-badge class=`${BADGE.base} ${BADGE[s.tone]}`)= s.label
+
+mixin listingRow(l)
+  li(data-listing=l.id data-status=l.status class=`group/listing ${CARD} overflow-hidden grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)]`)
+    div(class="relative aspect-[16/10] sm:aspect-auto sm:min-h-full bg-surface-container")
+      img(src=(l.draft ? l.image : l.stay.image) alt="" class="absolute inset-0 w-full h-full object-cover group-data-[status=closed]/listing:grayscale group-data-[status=draft]/listing:opacity-60")
+      span(class="absolute top-gutter-sm left-gutter-sm")
+        +statusBadge(l)
+    if l.draft
+      div(class="p-gutter-lg flex flex-col gap-gutter-md")
+        div(class="flex flex-col gap-gutter-xs")
+          h3(class="text-title-lg text-on-surface")= l.title
+          p(class="text-body-sm text-on-surface-variant") #{l.location} · #{l.edited}
+        div(class="flex flex-col gap-gutter-xs")
+          div(class="flex justify-between text-label-md text-on-surface-variant")
+            span #{l.done} of #{l.total} steps done
+            span Next: #{l.nextStep}
+          div(class="h-1.5 rounded-full bg-surface-container overflow-hidden")
+            div(class="h-full rounded-full bg-primary" style=`width: ${(l.done / l.total) * 100}%`)
+        p(class="text-body-sm text-on-surface-variant") Only you can see drafts. Finish the steps to publish it.
+        div(class="flex flex-wrap gap-gutter-sm mt-auto")
+          a(href=PAGES.newListing class=BTN.primary) Continue editing
+          button(type="button" data-listing-delete class=`${BTN.ghost} !text-error`) Delete draft
+    else
+      div(class="p-gutter-lg flex flex-col gap-gutter-md min-w-0")
+        div(class="flex flex-wrap items-start justify-between gap-gutter-md")
+          div(class="flex flex-col gap-gutter-xs min-w-0")
+            h3(class="text-title-lg text-on-surface")= l.stay.name
+            p(class="text-body-sm text-on-surface-variant") #{l.stay.location} · #{l.booking}
+          div(class="flex flex-col items-end gap-gutter-xs shrink-0")
+            +price(l.stay)
+            +rating(l.stay.rating, l.stay.reviews)
+        dl(class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-sm")
+          div(class=`${TILE} p-gutter-sm`)
+            dt(class="text-label-sm text-on-surface-variant")= l.upcoming
+            dd(class="text-label-lg text-on-surface truncate")= l.next
+          div(class=`${TILE} p-gutter-sm`)
+            dt(class="text-label-sm text-on-surface-variant") Calendar
+            dd(class="text-label-lg text-on-surface")= l.occupancy
+          if l.attention
+            div(class="rounded-sm bg-secondary-container p-gutter-sm")
+              dt(class="text-label-sm text-secondary-on-container") Needs your reply
+              dd
+                a(href=l.attention.href class="text-label-lg text-secondary-on-container hover:underline")= l.attention.text
+        p(data-closed-note hidden class="flex items-start gap-gutter-sm text-body-sm text-on-surface-variant")
+          +icon("info", "w-4 h-4 shrink-0 mt-0.5", 1.75)
+          | Closed: hidden from search and not bookable. Confirmed stays still happen.
+        div(class="flex flex-wrap items-center gap-gutter-sm mt-auto")
+          a(href=PAGES.newListing class=BTN.secondary)
+            +icon("cog", "w-4 h-4", 1.75)
+            span Edit listing
+          a(href=PAGES.newListing class=BTN.ghost)
+            +icon("calendar", "w-4 h-4", 1.75)
+            span Availability
+          a(href=l.view class=BTN.ghost) View
+          button(type="button" data-listing-toggle class=`${BTN.ghost} sm:ml-auto`) Close listing
+
+mixin listingsEmpty()
+  div(class=`${CARD} p-section flex flex-col items-center gap-gutter-md text-center`)
+    span(class="w-14 h-14 rounded-full bg-primary-subtle text-primary flex items-center justify-center")
+      +icon("home", "w-7 h-7", 1.75)
+    h2(class="text-title-lg text-on-surface") No listings yet
+    p(class="text-body-md text-on-surface-variant max-w-md text-pretty") Share your cabin with travelers looking for quiet places. It takes about 15 minutes.
+    a(href=PAGES.newListing class=BTN.primary)
+      +icon("plus", "w-4 h-4")
+      span Post a new listing
+
+mixin listingsScript()
+  script.
+    (function () {
+      var root = document.querySelector("[data-listings]")
+      if (!root) return
+      var BADGES = { published: ["Published", "#{BADGE.base} #{BADGE.success}"], closed: ["Closed", "#{BADGE.base} #{BADGE.muted}"] }
+      var active = "all"
+      function counts() {
+        var items = [].slice.call(root.querySelectorAll("[data-listing]"))
+        ;["all", "published", "draft", "closed"].forEach(function (k) {
+          var n = items.filter(function (li) { return k === "all" || li.dataset.status === k }).length
+          var el = document.querySelector('[data-filter-count="' + k + '"]')
+          if (el) el.textContent = n
+        })
+        var shown = items.filter(function (li) { li.hidden = !(active === "all" || li.dataset.status === active); return !li.hidden }).length
+        root.querySelector("[data-listings-none]").hidden = shown > 0
+      }
+      document.addEventListener("click", function (e) {
+        var f = e.target.closest("[data-listing-filter]")
+        if (f) {
+          active = f.dataset.listingFilter
+          document.querySelectorAll("[data-listing-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b === f ? "true" : "false") })
+          return counts()
+        }
+        var t = e.target.closest("[data-listing-toggle]")
+        if (t) {
+          var li = t.closest("[data-listing]"), next = li.dataset.status === "closed" ? "published" : "closed"
+          li.dataset.status = next
+          var badge = li.querySelector("[data-listing-badge]")
+          badge.textContent = BADGES[next][0]
+          badge.className = BADGES[next][1]
+          li.querySelector("[data-closed-note]").hidden = next !== "closed"
+          t.textContent = next === "closed" ? "Open listing" : "Close listing"
+          return counts()
+        }
+        var d = e.target.closest("[data-listing-delete]")
+        if (d) { d.closest("[data-listing]").remove(); counts() }
+      })
+      counts()
+    })()

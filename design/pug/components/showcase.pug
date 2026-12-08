@@ -1,0 +1,25 @@
+//- Showcase helpers: state headings and labelled breakpoint frames.
+//- Usage: +stateHeading("State 1", "GUEST", "bg-slate-800") · +breakpoint("tablet", "note") (block = component)
+-
+  const BREAKPOINTS = {
+    desktop: { name: "Desktop Version", chip: "bg-primary-50 text-primary-600 border-primary-100", frame: "", width: "w-full / max-w-7xl (1024px+)" },
+    tablet: { name: "Tablet Version", chip: "bg-blue-50 text-blue-600 border-blue-100", frame: "max-w-4xl", width: "max-w-4xl (approx. 768–1023px)" },
+    mobile: { name: "Mobile Device Version", chip: "bg-emerald-50 text-emerald-600 border-emerald-100", frame: "max-w-[390px]", width: "max-w-[390px] (<768px)" },
+  }
+
+mixin stateHeading(badge, title, badgeClass)
+  div(class="flex items-center gap-3 pt-6 border-t border-slate-300 first:border-t-0 first:pt-0")
+    span(class=`px-2.5 py-1 rounded-md text-white text-label-sm uppercase tracking-wider ${badgeClass || "bg-slate-800"}`)= badge
+    h2(class="text-title-lg text-slate-800")= title
+
+mixin breakpoint(size, note)
+  - const b = BREAKPOINTS[size]
+  section(class="flex flex-col gap-3")
+    div(class="flex flex-wrap items-center gap-3")
+      span(class=`px-2.5 py-1 rounded-full border text-label-md ${b.chip}`)= b.name
+      span(class="font-mono text-mono-sm text-slate-500")= b.width
+      if note
+        span(class="text-body-sm text-slate-500")= note
+    //- Scrolls sideways when the viewer's screen is narrower than the frame; from lg dropdowns may overflow it
+    div(class=`w-full ${b.frame} rounded-md bg-surface-lowest border border-slate-200 shadow-sm px-4 md:px-6 max-lg:overflow-x-auto`)
+      block

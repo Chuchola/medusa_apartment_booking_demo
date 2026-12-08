@@ -1,0 +1,31 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Log in
+
+block header
+  +siteHeader("guest")
+
+block content
+  include ../components/form.pug
+  include ../components/auth/auth.pug
+
+  +authPage()
+    +designPreview("signin-preview", "form state", { default: "Default", error: "Wrong email or password", locked: "Too many attempts" }, "default")
+    +authCard({ title: "Welcome back", text: "Log in to access your saved cabins and upcoming stays." })
+      div(data-preview-for="signin-preview" data-preview-state="error")
+        +formAlert("error", "Email or password is incorrect", "Check your details and try again, or reset your password.")
+      div(data-preview-for="signin-preview" data-preview-state="locked")
+        +formAlert("error", "Too many attempts", "For your security, logging in is paused for 15 minutes. You can reset your password now.")
+      form(id="signin-form" data-demo-submit=PAGES.home data-actor="traveler" class="flex flex-col gap-gutter-md")
+        +formField({ id: "signin-email", label: "Email", type: "email", required: true, autocomplete: "email", placeholder: ACCOUNT.email, icon: "mail" })
+        +formField({ id: "signin-password", label: "Password", type: "password", required: true, autocomplete: "current-password", placeholder: "Enter your password", icon: "lock", link: { label: "Forgot password?", href: notDesigned("Reset password") } })
+        +checkbox({ id: "signin-remember", label: "Keep me signed in on this device", checked: true })
+        div(class="mt-gutter-sm")
+          +submitButton("Log in")
+        div(data-submit-done hidden)
+          +formAlert("success", "Logged in", "Taking you to your stays…")
+      +authSwitch("Not a member?", "Join us", PAGES.signUp)
+  +passwordToggleScript()
+  +demoSubmitScript()
+  +designPreviewScript()

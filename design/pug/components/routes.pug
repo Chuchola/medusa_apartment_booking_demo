@@ -1,0 +1,63 @@
+//- Page map and navigation helpers. Every link between pages goes through PAGES or notDesigned().
+//- Usage: href=PAGES.home, href=notDesigned("Help Center"), href=withRole(PAGES.signIn, "traveler")
+-
+  const pagePath = (name) => `../${name}/code.html`
+  const PAGES = {
+    start: pagePath("00_start_page"),
+    headers: pagePath("01_headers"),
+    footers: pagePath("02_footers"),
+    home: pagePath("03_home_page"),
+    search: pagePath("04_search_results_page"),
+    stay: pagePath("05_stay_detail_page"),
+    signIn: pagePath("06_sign_in_page"),
+    signUp: pagePath("07_sign_up_page"),
+    saved: pagePath("09_saved_stays_page"),
+    trips: pagePath("10_trips_page"),
+    sidebars: pagePath("11_account_sidebars"),
+    inboxOrders: pagePath("12_inbox_orders_page"),
+    inboxSales: pagePath("13_inbox_sales_page"),
+    accountSettings: pagePath("14_account_settings_page"),
+    hostAccountSettings: pagePath("15_host_account_settings_page"),
+    newListing: pagePath("16_new_listing_page"),
+    listings: pagePath("17_your_listings_page"),
+    support: pagePath("18_support_page"),
+    hosting: pagePath("19_list_your_cabin_page"),
+    cancellation: pagePath("20_cancellation_policy_page"),
+    trust: pagePath("21_trust_safety_page"),
+    hostStandards: pagePath("22_host_standards_page"),
+    hostProtection: pagePath("23_host_protection_page"),
+    sustainability: pagePath("24_sustainability_guide_page"),
+    privacy: pagePath("25_privacy_policy_page"),
+    terms: pagePath("26_terms_of_service_page"),
+  }
+  // A link to a page without a design: the stub shows its name
+  const notDesigned = (label) => `${pagePath("99_not_designed_page")}?page=${encodeURIComponent(label)}`
+  // Auth pages read the hash (kept for future roles such as host)
+  const withRole = (href, role) => `${href}#${role}`
+
+//- Design-only link back to the start page, pinned to the bottom-left corner of every page and showcase
+mixin designNavLink()
+  a(href=PAGES.start class="fixed left-3 bottom-3 z-50 px-3 py-1.5 rounded-full border border-dashed border-outline bg-surface-lowest/90 text-label-sm text-on-surface-variant hover:text-primary shadow-sm") All designs
+
+//- The actor shared pages show in the header; set on the start page, sign-in, sign-up and sign-out.
+//- Actors: guest, traveler (customer), host (provider). data-actor-view="<actor> [<actor>…]" shows an element
+//- only to the listed actors.
+mixin actorScript()
+  script.
+    (function () {
+      var KEY = "bookiland-design-actor"
+      try { document.documentElement.dataset.actor = localStorage.getItem(KEY) || "guest" }
+      catch (e) { document.documentElement.dataset.actor = "guest" }
+      window.setDesignActor = function (actor) {
+        document.documentElement.dataset.actor = actor
+        try { localStorage.setItem(KEY, actor) } catch (e) {}
+      }
+      document.addEventListener("click", function (event) {
+        var link = event.target.closest && event.target.closest("[data-set-actor]")
+        if (link) window.setDesignActor(link.dataset.setActor)
+      })
+    })()
+  style.
+    html[data-actor="guest"] [data-actor-view]:not([data-actor-view~="guest"]),
+    html[data-actor="traveler"] [data-actor-view]:not([data-actor-view~="traveler"]),
+    html[data-actor="host"] [data-actor-view]:not([data-actor-view~="host"]) { display: none !important; }

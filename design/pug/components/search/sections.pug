@@ -1,0 +1,278 @@
+//- Search results page: toolbar, filters, results grid, empty state and the stylised map with price pins.
+//- Map states (data-map on #results): on (beside the list) · off (hidden) · full (lg+: map takes the whole width, list hidden).
+//- Usage: +searchToolbar() · +searchFilters() · +searchResults() (grid + map inside) · +searchScript()
+//- Cards carry data-type / data-price / data-amenities; chips, checkboxes, price and type filter them client-side.
+-
+  const STAY_TYPES = [["all", "All types"], ["cottage", "Countryside cottage"], ["glamping", "Glamping / Geodome"], ["aframe", "A-frame cabin"], ["barnhouse", "Barnhouse"]]
+  const AMENITY_FILTERS = [["hotTub", "Hot tub"], ["fire", "Fireplace"], ["wifi", "Starlink Wi-Fi"], ["bolt", "Instant book"], ["paw", "Pet-friendly"]]
+  const SORTS = [["recommended", "Recommended"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["rating", "Top rated"]]
+  const SELECT = "min-h-10 rounded border border-outline-variant bg-surface-lowest text-body-md text-on-surface pl-gutter-md pr-gutter-xl py-gutter-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+
+mixin searchToolbar()
+  div(class="bg-surface-lowest border-b border-outline-variant")
+    div(class=`${CONTAINER} py-gutter-md flex flex-col gap-gutter-md`)
+      div(class="flex flex-wrap items-center justify-between gap-gutter-md")
+        div(class="flex-1 min-w-0 max-w-xl")
+          +searchBar({ size: "sm", where: SEARCH.where, id: "results" })
+        div(class="flex items-center gap-gutter-sm shrink-0")
+          button(id="toggle-filters" type="button" aria-expanded="true" aria-controls="filters-panel" class=`${CHIP.base} ${CHIP.off} min-h-10 aria-expanded:bg-surface-low`)
+            +icon("adjustments", "w-4 h-4", 1.75)
+            span Filters
+            span(id="filters-count" hidden class="min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary text-label-sm tabular-nums inline-flex items-center justify-center") 0
+          button(id="toggle-map" type="button" aria-pressed="true" class=`hidden lg:inline-flex ${CHIP.base} min-h-10 ${CHIP.off} aria-pressed:bg-primary aria-pressed:border-primary aria-pressed:text-on-primary`)
+            +icon("map", "w-4 h-4", 1.75)
+            span(id="toggle-map-label") Hide map
+      div(class="flex items-center gap-gutter-sm overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-1" role="group" aria-label="Quick categories")
+        +categoryChips({ mode: "toggle", active: "all" })
+
+mixin searchFilters()
+  div(id="filters-panel" class="bg-surface-low border-b border-outline-variant")
+    div(class=`${CONTAINER} py-gutter-md flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-gutter-lg`)
+      div(class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-gutter-lg")
+        div(class="flex items-center gap-gutter-sm")
+          label(for="type-select" class="text-label-md text-on-surface-variant w-20 md:w-auto") Stay type
+          select(id="type-select" class=SELECT)
+            each t in STAY_TYPES
+              option(value=t[0])= t[1]
+        div(class="flex items-center gap-gutter-sm")
+          label(for="price-slider" class="text-label-md text-on-surface-variant w-20 md:w-auto") Max price
+          input(id="price-slider" type="range" min="200" max="500" step="25" value="500" aria-describedby="price-label" class="w-40 accent-primary cursor-pointer")
+          span(id="price-label" class="text-label-md text-on-surface tabular-nums w-20") up to $500
+        fieldset(class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm")
+          legend(class="sr-only") Amenities and rules
+          each a in AMENITY_FILTERS
+            label(class="inline-flex items-center gap-gutter-xs min-h-8 cursor-pointer select-none")
+              input(type="checkbox" name="amenity" value=a[0] class="w-4 h-4 rounded-sm accent-primary")
+              span(class="text-body-sm text-on-surface")= a[1]
+      button(type="button" data-reset-filters class="self-start md:self-auto text-label-md text-primary hover:underline min-h-10") Reset all
+
+mixin mapCanvas()
+  //- Stylised topographic US map, decorative: price pins carry the information
+  svg(viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full select-none" aria-hidden="true")
+    rect(width="420" height="560" class="fill-map-land")
+    path(d="M0,120 Q70,80 120,170 T90,340 T150,560 L0,560 Z" class="fill-map-coast" opacity="0.6")
+    path(d="M120,70 Q200,40 270,110 T420,90 L420,0 L120,0 Z" class="fill-map-hill")
+    path(d="M100,220 Q180,175 265,245 T420,200" fill="none" class="stroke-map-ridge" stroke-width="2")
+    path(d="M90,350 Q190,300 290,375 T420,340" fill="none" class="stroke-map-ridge" stroke-width="1.5")
+    ellipse(cx="290" cy="145" rx="30" ry="16" class="fill-map-water" opacity="0.85")
+    path(d="M210,160 C215,240 190,320 225,460" fill="none" class="stroke-map-water" stroke-width="8" stroke-linecap="round" opacity="0.7")
+    path(d="M75,110 L380,155" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.8")
+    path(d="M85,290 L365,260" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.75")
+    path(d="M110,100 L145,450" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.7")
+    each label in [[48, 88, "PACIFIC NW · WA"], [38, 258, "CALIFORNIA"], [148, 395, "SOUTHWEST · AZ"], [262, 195, "NORTHEAST · NY"], [262, 372, "SOUTHEAST · NC"]]
+      text(x=label[0] y=label[1] class="fill-on-surface-variant" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.8")= label[2]
+
+mixin searchMap()
+  aside(id="map-panel" aria-label="Map of stays" class="relative overflow-hidden rounded-md border border-outline-variant bg-map-land shadow-sm min-h-[70vh] lg:min-h-0 lg:h-[calc(100vh-112px)] lg:sticky lg:top-[96px] hidden lg:block group-data-[view=map]/results:block lg:group-data-[map=off]/results:hidden")
+    +mapCanvas()
+    label(class="absolute top-gutter-md left-gutter-md inline-flex items-center gap-gutter-sm min-h-9 px-gutter-md rounded-full bg-surface-lowest/95 border border-outline-variant shadow-sm cursor-pointer")
+      input(type="checkbox" checked class="w-4 h-4 rounded-sm accent-primary")
+      span(class="text-label-md text-on-surface") Search as I move the map
+    //- Desktop: expand the map to the full width (list hidden) and back
+    button(id="expand-map" type="button" aria-pressed="false" aria-controls="map-panel" class="hidden lg:inline-flex absolute top-gutter-md right-[64px] items-center gap-gutter-sm min-h-10 px-gutter-lg rounded-full bg-surface-lowest border border-outline-variant shadow-sm text-label-lg text-on-surface hover:bg-surface-low transition-colors duration-state-change")
+      span(class="inline-flex items-center gap-gutter-sm group-data-[map=full]/results:hidden")
+        +icon("expand", "w-4 h-4", 1.75)
+        | Expand map
+      span(class="hidden items-center gap-gutter-sm group-data-[map=full]/results:inline-flex")
+        +icon("list", "w-4 h-4", 1.75)
+        | Show list
+    div(class="absolute top-gutter-md right-gutter-md flex flex-col rounded-full bg-surface-lowest border border-outline-variant shadow-sm overflow-hidden")
+      button(type="button" aria-label="Zoom in" class="w-10 h-10 inline-flex items-center justify-center hover:bg-surface-low")
+        +icon("plus", "w-5 h-5")
+      span(class="h-px bg-outline-variant")
+      button(type="button" aria-label="Zoom out" class="w-10 h-10 inline-flex items-center justify-center hover:bg-surface-low")
+        +icon("minus", "w-5 h-5")
+    each stay in STAY_LIST
+      button(type="button" data-pin=stay.id aria-pressed=(stay === STAYS.cedarRidge ? "true" : "false") aria-label=`${stay.name}, ${money(stay.price)} per night` style=`left:${stay.pin.x}%;top:${stay.pin.y}%` class="absolute -translate-x-1/2 -translate-y-1/2 min-h-8 px-gutter-md rounded-full bg-surface-lowest text-on-surface border border-outline-variant shadow-md text-label-lg tabular-nums hover:scale-105 transition-transform duration-card-hover aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:border-primary aria-pressed:z-10")= money(stay.price)
+    //- Preview card of the selected pin; one per stay, the script shows the pressed one
+    div(class="absolute left-gutter-md right-gutter-md bottom-gutter-md lg:group-data-[map=full]/results:right-auto lg:group-data-[map=full]/results:w-96")
+      each stay in STAY_LIST
+        div(data-pin-card=stay.id hidden=(stay !== STAYS.cedarRidge) class="shadow-lg rounded-md")
+          +stayRow(stay)
+
+mixin searchResults()
+  div(id="results" data-map="on" data-view="list" class=`group/results ${CONTAINER} py-gutter-xl scroll-mt-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_42%] lg:data-[map=off]:grid-cols-1 lg:data-[map=full]:grid-cols-1 gap-gutter-xl items-start`)
+    section(aria-labelledby="results-title" class="flex flex-col gap-gutter-lg min-w-0 group-data-[view=map]/results:hidden lg:group-data-[view=map]/results:flex lg:group-data-[map=full]/results:hidden")
+      div(class="flex flex-wrap items-end justify-between gap-gutter-md")
+        div
+          h1(id="results-title" class="text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance") Countryside cottages & glampings
+          p(id="results-count" class="text-body-md text-on-surface-variant mt-gutter-xs tabular-nums" aria-live="polite") #{SEARCH.found} stays found · #{SEARCH.dates} · #{SEARCH.guests}
+        div(class="flex items-center gap-gutter-sm")
+          label(for="sort-select" class="text-label-md text-on-surface-variant") Sort by
+          select(id="sort-select" class=SELECT)
+            each s in SORTS
+              option(value=s[0])= s[1]
+      div(id="active-filters" hidden class="flex flex-wrap items-center gap-gutter-sm" aria-label="Active filters")
+      //- Map on: one card column at lg (map takes 440px), two from xl (map takes 42%, as the design system asks)
+      div(id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 lg:group-data-[map=off]/results:grid-cols-3 gap-gutter-lg items-stretch")
+        each stay, i in STAY_LIST
+          div(data-card-wrap data-order=i data-rating=stay.rating)
+            +stayCard(stay, { saved: SAVED_STAYS.includes(stay) })
+      div(id="empty-state" hidden class=`${CARD} p-section text-center flex flex-col items-center gap-gutter-md`)
+        span(class="w-14 h-14 rounded-full bg-surface-low text-on-surface-variant flex items-center justify-center")
+          +icon("searchOff", "w-7 h-7", 1.75)
+        h2(class="text-title-lg text-on-surface") No stays match these filters
+        p(class="text-body-md text-on-surface-variant max-w-md text-pretty")
+          | Try raising your maximum nightly budget or clearing a few amenities to see more US cottages and glampings.
+        button(type="button" data-reset-filters class=BTN.primary) Reset filters
+      nav(aria-label="Pagination" class="flex items-center justify-center gap-gutter-xs pt-gutter-md" id="pagination")
+        span(class=`${BTN.icon} opacity-40 pointer-events-none` aria-hidden="true")
+          +icon("chevronLeft", "w-4 h-4")
+        a(href=PAGES.search aria-current="page" class="w-10 h-10 inline-flex items-center justify-center rounded-full bg-primary text-on-primary text-label-lg") 1
+        a(href=notDesigned("Search results, page 2") class="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-surface-low text-label-lg") 2
+        a(href=notDesigned("Search results, page 2") aria-label="Next page" class=BTN.icon)
+          +icon("chevronRight", "w-4 h-4")
+    +searchMap()
+    //- Mobile and tablet: floating list/map switch
+    button(id="toggle-view" type="button" class="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-gutter-sm min-h-11 px-gutter-xl rounded-full bg-surface-inverse text-on-inverse shadow-lg text-label-lg")
+      span(class="inline-flex items-center gap-gutter-sm group-data-[view=map]/results:hidden")
+        +icon("map", "w-5 h-5", 1.75)
+        | Show map
+      span(class="hidden items-center gap-gutter-sm group-data-[view=map]/results:inline-flex")
+        +icon("list", "w-5 h-5", 1.75)
+        | Show list
+
+mixin searchScript()
+  script.
+    (function () {
+      var results = document.getElementById("results")
+      var wraps = Array.prototype.slice.call(document.querySelectorAll("[data-card-wrap]"))
+      var grid = document.getElementById("cards-grid")
+      var chips = Array.prototype.slice.call(document.querySelectorAll("[data-category]"))
+      var boxes = Array.prototype.slice.call(document.querySelectorAll('input[name="amenity"]'))
+      var price = document.getElementById("price-slider")
+      var priceLabel = document.getElementById("price-label")
+      var type = document.getElementById("type-select")
+      var sort = document.getElementById("sort-select")
+      var count = document.getElementById("results-count")
+      var empty = document.getElementById("empty-state")
+      var pager = document.getElementById("pagination")
+      var active = document.getElementById("active-filters")
+      var filtersCount = document.getElementById("filters-count")
+      var category = "all"
+      var CONTEXT = !{JSON.stringify(" · " + SEARCH.dates + " · " + SEARCH.guests)}
+
+      function amenityName(v) { var b = boxes.filter(function (x) { return x.value === v })[0]; return b ? b.nextElementSibling.textContent : v }
+      function apply() {
+        var need = boxes.filter(function (b) { return b.checked }).map(function (b) { return b.value })
+        if (category !== "all") need.push(category)
+        var shown = 0
+        wraps.forEach(function (w) {
+          var card = w.querySelector("[data-stay]")
+          var am = card.dataset.amenities.split(",")
+          var ok = Number(card.dataset.price) <= Number(price.value) &&
+            (type.value === "all" || card.dataset.type === type.value) &&
+            need.every(function (n) { return am.indexOf(n) !== -1 })
+          w.hidden = !ok
+          if (ok) shown++
+          var pin = document.querySelector('[data-pin="' + card.dataset.stay + '"]')
+          if (pin) pin.hidden = !ok
+        })
+        priceLabel.textContent = "up to $" + price.value
+        count.textContent = shown + (shown === 1 ? " stay" : " stays") + " found" + CONTEXT
+        empty.hidden = shown > 0
+        grid.hidden = shown === 0
+        pager.hidden = shown === 0
+        // Active filter pills
+        var pills = []
+        if (type.value !== "all") pills.push(["type", type.options[type.selectedIndex].text])
+        if (price.value !== price.max) pills.push(["price", "Up to $" + price.value])
+        boxes.forEach(function (b) { if (b.checked) pills.push(["amenity:" + b.value, amenityName(b.value)]) })
+        active.innerHTML = ""
+        pills.forEach(function (p) {
+          var btn = document.createElement("button")
+          btn.type = "button"
+          btn.className = "inline-flex items-center gap-1 min-h-8 px-3 rounded-full bg-primary-subtle text-primary text-label-md"
+          btn.setAttribute("aria-label", "Remove filter: " + p[1])
+          btn.innerHTML = '<span></span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>'
+          btn.firstChild.textContent = p[1]
+          btn.addEventListener("click", function () {
+            if (p[0] === "type") type.value = "all"
+            else if (p[0] === "price") price.value = price.max
+            else boxes.forEach(function (b) { if ("amenity:" + b.value === p[0]) b.checked = false })
+            apply()
+          })
+          active.appendChild(btn)
+        })
+        active.hidden = pills.length === 0
+        filtersCount.hidden = pills.length === 0
+        filtersCount.textContent = pills.length
+      }
+      function reorder() {
+        var key = sort.value
+        wraps.slice().sort(function (a, b) {
+          var pa = Number(a.querySelector("[data-stay]").dataset.price), pb = Number(b.querySelector("[data-stay]").dataset.price)
+          if (key === "price-asc") return pa - pb
+          if (key === "price-desc") return pb - pa
+          if (key === "rating") return Number(b.dataset.rating) - Number(a.dataset.rating)
+          return Number(a.dataset.order) - Number(b.dataset.order)
+        }).forEach(function (w) { grid.appendChild(w) })
+      }
+      function setCategory(key) {
+        category = key
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.category === key)) })
+        apply()
+      }
+      function reset() {
+        boxes.forEach(function (b) { b.checked = false })
+        price.value = price.max
+        type.value = "all"
+        setCategory("all")
+      }
+      chips.forEach(function (c) { c.addEventListener("click", function () { setCategory(c.dataset.category) }) })
+      ;[price, type].concat(boxes).forEach(function (el) { el.addEventListener("input", apply); el.addEventListener("change", apply) })
+      sort.addEventListener("change", reorder)
+      document.querySelectorAll("[data-reset-filters]").forEach(function (b) { b.addEventListener("click", reset) })
+
+      // Filters panel: open on desktop, collapsed on phones
+      var toggleFilters = document.getElementById("toggle-filters")
+      var panel = document.getElementById("filters-panel")
+      function setFilters(open) { panel.hidden = !open; toggleFilters.setAttribute("aria-expanded", String(open)) }
+      setFilters(!window.matchMedia("(max-width: 767px)").matches)
+      toggleFilters.addEventListener("click", function () { setFilters(panel.hidden) })
+
+      // Map: hide/show on desktop, list/map switch below lg
+      var toggleMap = document.getElementById("toggle-map")
+      toggleMap.addEventListener("click", function () {
+        var on = results.dataset.map === "off"
+        results.dataset.map = on ? "on" : "off"
+        expand.setAttribute("aria-pressed", "false")
+        toggleMap.setAttribute("aria-pressed", String(on))
+        document.getElementById("toggle-map-label").textContent = on ? "Hide map" : "Show map"
+      })
+      var expand = document.getElementById("expand-map")
+      function setFull(full) {
+        results.dataset.map = full ? "full" : "on"
+        expand.setAttribute("aria-pressed", String(full))
+        toggleMap.setAttribute("aria-pressed", "true")
+        document.getElementById("toggle-map-label").textContent = "Hide map"
+        results.scrollIntoView({ block: "start" })
+      }
+      expand.addEventListener("click", function () { setFull(results.dataset.map !== "full") })
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && results.dataset.map === "full") setFull(false) })
+      document.getElementById("toggle-view").addEventListener("click", function () {
+        results.dataset.view = results.dataset.view === "map" ? "list" : "map"
+        window.scrollTo({ top: 0 })
+      })
+
+      // Price pins select their preview card
+      document.querySelectorAll("[data-pin]").forEach(function (pin) {
+        pin.addEventListener("click", function () {
+          document.querySelectorAll("[data-pin]").forEach(function (p) { p.setAttribute("aria-pressed", String(p === pin)) })
+          document.querySelectorAll("[data-pin-card]").forEach(function (c) { c.hidden = c.dataset.pinCard !== pin.dataset.pin })
+        })
+      })
+
+      // Design preview: "empty" applies filters nothing matches (hot tub under $250)
+      document.addEventListener("design-preview", function (e) {
+        if (e.detail.id !== "search-preview") return
+        reset()
+        if (e.detail.state === "empty") {
+          price.value = 225
+          boxes.forEach(function (b) { b.checked = b.value === "hotTub" })
+          setFilters(true)
+          apply()
+        }
+      })
+      apply()
+    })()

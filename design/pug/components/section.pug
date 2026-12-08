@@ -1,0 +1,78 @@
+//- Shared layout constants, recurring class recipes and image paths, plus section helpers.
+//- Usage: div(class=CONTAINER) · a(class=BTN.primary) · +sectionTitle({ eyebrow, title, text, link })
+//-        +pageSection({ id, label, cls }) (block = section content)
+-
+  const CONTAINER = "max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8"
+
+  // Recurring shapes: buttons are pills, cards are 12px hairline tiles, fields are 8px
+  const BTN = {
+    primary: "inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-primary hover:bg-primary-hover text-on-primary text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+    secondary: "inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+    ghost: "inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-on-surface hover:bg-surface-low text-label-lg transition-colors duration-state-change",
+    danger: "inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-xl py-gutter-sm rounded-full border border-error/40 text-error hover:bg-error-container text-label-lg transition-colors duration-state-change",
+    icon: "inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low transition-colors duration-state-change",
+    link: "inline-flex items-center gap-gutter-xs text-label-lg text-primary hover:underline",
+  }
+  const CARD = "rounded-md bg-surface-lowest border border-outline-variant"
+  const TILE = "rounded bg-surface-low"
+  const EYEBROW = "text-label-md uppercase tracking-wider text-primary"
+  const CHIP = {
+    base: "inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md rounded-full border text-label-md whitespace-nowrap transition-colors duration-state-change",
+    off: "bg-surface-lowest border-outline-variant text-on-surface hover:border-primary",
+    on: "bg-primary border-primary text-on-primary",
+  }
+  const BADGE = {
+    base: "inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-sm uppercase",
+    superhost: "bg-secondary-container text-secondary-on-container",
+    neutral: "bg-surface-lowest text-on-surface border border-outline-variant",
+    success: "bg-success-soft text-success",
+    info: "bg-primary-subtle text-primary",
+    muted: "bg-surface-container text-on-surface-variant",
+  }
+
+  // Images: local files per page. PNGs are extracted from the Stitch exports (design/stitch_apartment_booking),
+  // JPGs are copied from the Stitch photo export (design/photos/stitch_apartment_booking).
+  const IMAGES = {
+    cedarRidge: "../03_home_page/images/cedar-ridge-cabin.png",
+    cedarRidgeHero: "../03_home_page/images/cedar-ridge-cabin.png",
+    skylineGeodome: "../03_home_page/images/skyline-geodome.jpg",
+    skylineGeodomeAlt: "../03_home_page/images/sedona-canyon.jpg",
+    pinewoodAFrame: "../03_home_page/images/pinewood-a-frame.png",
+    hudsonBarnhouse: "../03_home_page/images/hudson-barnhouse.png",
+    olympicMeadow: "../03_home_page/images/olympic-meadow-tent.jpg",
+    tahoeShore: "../03_home_page/images/tahoe-shore-lodge.png",
+    cedarLiving: "../05_stay_detail_page/images/cedar-ridge-living.jpg",
+    cedarHotTub: "../05_stay_detail_page/images/cedar-ridge-hot-tub.png",
+    cedarBedroom: "../05_stay_detail_page/images/cedar-ridge-bedroom.png",
+    alexMercer: "../14_account_settings_page/images/alex-mercer.jpg",
+    elenaVance: "../05_stay_detail_page/images/elena-vance.jpg",
+  }
+
+mixin pageSection(options)
+  - const o = Object.assign({ id: null, label: null, cls: "" }, options)
+  section(id=o.id aria-label=o.label class=`${CONTAINER} ${o.cls}`)
+    block
+
+mixin sectionTitle(options)
+  - const o = Object.assign({ eyebrow: null, title: "", text: null, link: null, level: "h2" }, options)
+  div(class="flex flex-wrap items-end justify-between gap-gutter-md")
+    div(class="flex flex-col gap-gutter-xs max-w-2xl")
+      if o.eyebrow
+        span(class=EYEBROW)= o.eyebrow
+      #{o.level}(class="text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance")= o.title
+      if o.text
+        p(class="text-body-md text-on-surface-variant text-pretty")= o.text
+    if o.link
+      a(href=o.link.href class=BTN.link)
+        span= o.link.label
+        +icon("arrowRight", "w-4 h-4")
+
+mixin rating(value, reviews, cls)
+  span(class=`inline-flex items-center gap-gutter-xs shrink-0 ${cls || ""}`)
+    +iconSolid("star", "w-4 h-4 text-accent")
+    span(class="text-label-lg tabular-nums")= value
+    if reviews
+      span(class="text-body-sm text-on-surface-variant tabular-nums") (#{reviews} reviews)
+
+mixin badge(label, tone, cls)
+  span(class=`${BADGE.base} ${BADGE[tone || "neutral"]} ${cls || ""}`)= label

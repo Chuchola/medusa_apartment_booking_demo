@@ -1,0 +1,22 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - List your cabin
+
+block header
+  +siteHeader("shop", "host")
+
+block content
+  include ../components/form.pug
+  include ../components/policy/docs.pug
+  include ../components/hosting/landing.pug
+
+  +hostingHero()
+  div(class=`${CONTAINER} py-section flex flex-col gap-section-lg`)
+    +hostingSteps()
+    +hostingBenefits()
+    +hostingStory()
+    +hostingResources()
+    +hostingFaq()
+    +hostingCta()
+  +hostingScript()

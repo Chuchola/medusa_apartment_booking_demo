@@ -1,0 +1,160 @@
+//- Account settings sections for both roles: profile photo, name, email, phone, password, payments or payouts.
+//- Usage: +settingsIdentity(role) · +settingsName(role) · +settingsEmail(role) · +settingsPhone(role)
+//-        +settingsPassword(role) · +settingsPayments() (traveler) · +settingsPayouts() (host)
+-
+  const SETTINGS = {
+    customer: {
+      person: ACCOUNT, prefix: "t",
+      meta: `${ACCOUNT.city} · Member since ${ACCOUNT.memberSince}`, badges: [["Verified ID", "success"]],
+      nameText: "Hosts see your first name and photo after you book.",
+      phoneText: "Check-in codes and host messages arrive here by text.",
+      passwordChanged: "Mar 2, 2026",
+    },
+    provider: {
+      person: HOST, prefix: "h",
+      meta: `${HOST.city} · Hosting since ${HOST.memberSince}`, badges: [["Verified ID", "success"], ["Superhost", "superhost"]],
+      nameText: "Guests see your first name and photo on your listings and in messages.",
+      phoneText: "Booking requests arrive here by text. Guests see the number only after a booking is confirmed.",
+      passwordChanged: "Jan 18, 2026",
+    },
+  }
+  const CARDS = [
+    { brand: "VISA", last4: "4242", name: "Alex Mercer", exp: "08 / 28", isDefault: true },
+    { brand: "MC", last4: "5100", name: "Alex Mercer", exp: "02 / 27", isDefault: false },
+  ]
+  const PAYOUTS = {
+    bank: "Chase Bank", type: "Checking", last4: "6789", holder: "Elena Vance · Individual",
+    schedule: "Daily, sent 1 day after the guest checks in. Banks take 2–3 business days.",
+    next: { amount: "$683.85", date: "Nov 15", ref: BOOKINGS.upcoming.code },
+    recent: [
+      { date: "Oct 13, 2026", ref: "BKL-46530", guest: "Sam Rivera", amount: "$1,280.40" },
+      { date: "Sep 29, 2026", ref: "BKL-45712", guest: "Hannah Brooks", amount: "$934.50" },
+      { date: "Sep 15, 2026", ref: "BKL-45088", guest: "Owen Price", amount: "$1,112.10" },
+    ],
+  }
+
+mixin cardBrand(brand)
+  span(class="w-12 h-8 rounded-sm border border-outline-variant bg-surface-lowest inline-flex items-center justify-center font-mono text-mono-sm text-on-surface shrink-0" aria-hidden="true")= brand
+
+mixin settingsIdentity(role)
+  - const s = SETTINGS[role]
+  section(aria-label="Profile photo" class=`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg`)
+    div(class="flex items-center gap-gutter-lg")
+      div(class="relative")
+        +avatar(s.person, "w-20 h-20")
+        span(class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-success text-white flex items-center justify-center ring-2 ring-surface-lowest" aria-hidden="true")
+          +icon("check", "w-4 h-4", 2.5)
+      div(class="flex flex-col gap-gutter-xs")
+        div(class="flex flex-wrap items-center gap-gutter-sm")
+          h2(class="text-headline-md text-on-surface")= s.person.name
+          each b in s.badges
+            +badge(b[0], b[1])
+        p(class="text-body-sm text-on-surface-variant")= s.meta
+    button(type="button" class=`${BTN.secondary} shrink-0`)
+      +icon("camera", "w-5 h-5", 1.75)
+      span Change photo
+
+mixin settingsName(role)
+  - const s = SETTINGS[role]
+  +accountCard({ id: `${s.prefix}-name`, title: "Name", text: s.nameText })
+    form(data-dirty-form class="flex flex-col gap-gutter-lg")
+      +fieldRow()
+        +formField({ id: `${s.prefix}-first-name`, label: "First name", value: s.person.firstName, required: true, autocomplete: "given-name" })
+        +formField({ id: `${s.prefix}-last-name`, label: "Last name", value: s.person.lastName, required: true, autocomplete: "family-name" })
+      +saveRow("Save name")
+
+mixin settingsEmail(role)
+  - const s = SETTINGS[role]
+  +accountCard({ id: `${s.prefix}-email`, title: "Email address", text: "Booking confirmations, receipts and account alerts go here." })
+    form(data-dirty-form class="flex flex-col gap-gutter-lg")
+      div(class="sm:max-w-[calc(50%-8px)]")
+        +formField({ id: `${s.prefix}-email-field`, label: "Email address", type: "email", value: s.person.email, required: true, autocomplete: "email", icon: "mail", hint: "Verified. Changing it sends a new confirmation link." })
+      +saveRow("Save email")
+
+mixin settingsPhone(role)
+  - const s = SETTINGS[role]
+  +accountCard({ id: `${s.prefix}-phone`, title: "Phone number", text: s.phoneText })
+    form(data-dirty-form class="flex flex-col gap-gutter-lg")
+      div(class="sm:max-w-[calc(50%-8px)]")
+        +formField({ id: `${s.prefix}-phone-field`, label: "Phone number", type: "tel", value: s.person.phone, required: true, autocomplete: "tel-national", icon: "phone", phone: true, hint: "US number, 10 digits." })
+      +saveRow("Save phone")
+
+mixin settingsPassword(role)
+  - const s = SETTINGS[role]
+  +accountCard({ id: `${s.prefix}-password`, title: "Password", text: `Last changed ${s.passwordChanged}. Use at least 8 characters with a number or symbol.` })
+    form(data-dirty-form class="flex flex-col gap-gutter-lg")
+      div(class="sm:max-w-[calc(50%-8px)]")
+        +formField({ id: `${s.prefix}-current-password`, label: "Current password", type: "password", required: true, autocomplete: "current-password", icon: "lock", placeholder: "Enter your current password", link: { label: "Forgot password?", href: notDesigned("Reset password") } })
+      +fieldRow()
+        +formField({ id: `${s.prefix}-new-password`, label: "New password", type: "password", required: true, minlength: 8, autocomplete: "new-password", icon: "lock", placeholder: "At least 8 characters" })
+        +formField({ id: `${s.prefix}-repeat-password`, label: "Repeat new password", type: "password", required: true, minlength: 8, autocomplete: "new-password", icon: "lock", placeholder: "Type it again" })
+      +saveRow("Update password")
+
+mixin settingsPayments()
+  +accountCard({ id: "t-payments", title: "Payment methods", text: "Cards you can pay with at checkout. Card details are stored by our payment provider, Stripe." })
+    ul(class="flex flex-col divide-y divide-outline-variant border-y border-outline-variant")
+      each c in CARDS
+        li(class="flex flex-wrap items-center gap-gutter-md py-gutter-md")
+          +cardBrand(c.brand)
+          div(class="flex-1 min-w-[160px]")
+            p(class="text-title-sm text-on-surface flex items-center gap-gutter-sm")
+              span(class="font-mono tabular-nums") •••• #{c.last4}
+              if c.isDefault
+                +badge("Default", "info")
+            p(class="text-body-sm text-on-surface-variant") #{c.name} · Expires #{c.exp}
+          div(class="flex gap-gutter-xs")
+            if !c.isDefault
+              a(href=notDesigned("Make card default") class=BTN.ghost) Make default
+            a(href=notDesigned("Remove card") class=`${BTN.ghost} text-error`) Remove
+    div(class="flex flex-wrap items-center justify-between gap-gutter-md")
+      p(class="inline-flex items-center gap-gutter-sm text-body-sm text-on-surface-variant")
+        +icon("shield", "w-4 h-4 shrink-0", 1.75)
+        | You're charged only when a host accepts your request.
+      a(href=notDesigned("Add a card") class=BTN.secondary)
+        +icon("plus", "w-4 h-4")
+        span Add a card
+
+mixin settingsPayouts()
+  - const p = PAYOUTS
+  +accountCard({ id: "h-payouts", title: "Payout details", text: "Where your earnings go. bookiland pays out through Stripe in US dollars." })
+    div(class="flex flex-col sm:flex-row sm:items-center gap-gutter-md p-gutter-md rounded border border-outline-variant")
+      span(class="w-12 h-12 rounded-md bg-primary-subtle text-primary inline-flex items-center justify-center shrink-0")
+        +icon("home", "w-6 h-6", 1.75)
+      div(class="flex-1 min-w-0")
+        p(class="text-title-sm text-on-surface flex flex-wrap items-center gap-gutter-sm")
+          span #{p.bank} #{p.type}
+          span(class="font-mono tabular-nums") •••• #{p.last4}
+          +badge("Payouts enabled", "success")
+        p(class="text-body-sm text-on-surface-variant")= p.holder
+      a(href=notDesigned("Update payout details (Stripe)") class=`${BTN.secondary} shrink-0`) Update details
+    dl(class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md")
+      div(class=`${TILE} p-gutter-md flex flex-col gap-gutter-xs`)
+        dt(class="text-label-md text-on-surface-variant") Next payout
+        dd(class="text-title-lg text-on-surface tabular-nums")= p.next.amount
+        dd(class="text-body-sm text-on-surface-variant") #{p.next.date} · booking #{p.next.ref}
+      div(class=`${TILE} p-gutter-md flex flex-col gap-gutter-xs`)
+        dt(class="text-label-md text-on-surface-variant") Schedule
+        dd(class="text-body-sm text-on-surface text-pretty")= p.schedule
+    div(class="flex flex-col gap-gutter-sm")
+      h3(class="text-title-sm text-on-surface") Recent payouts
+      div(class="overflow-x-auto -mx-gutter-lg md:mx-0 px-gutter-lg md:px-0")
+        table(class="w-full min-w-[480px] text-body-sm")
+          thead
+            tr(class="text-left text-label-md text-on-surface-variant border-b border-outline-variant")
+              th(scope="col" class="py-gutter-sm pr-gutter-md font-normal") Date
+              th(scope="col" class="py-gutter-sm pr-gutter-md font-normal") Booking
+              th(scope="col" class="py-gutter-sm pr-gutter-md font-normal") Guest
+              th(scope="col" class="py-gutter-sm text-right font-normal") Amount
+          tbody(class="divide-y divide-outline-variant")
+            each r in p.recent
+              tr
+                td(class="py-gutter-sm pr-gutter-md text-on-surface whitespace-nowrap")= r.date
+                td(class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-on-surface-variant")= r.ref
+                td(class="py-gutter-sm pr-gutter-md text-on-surface")= r.guest
+                td(class="py-gutter-sm text-right tabular-nums text-on-surface")
+                  span(class="inline-flex items-center gap-gutter-sm")
+                    = r.amount
+                    +badge("Paid", "success")
+    div(class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-low text-body-sm text-on-surface-variant")
+      +icon("info", "w-4 h-4 shrink-0 mt-0.5", 1.75)
+      span Tax form W-9 is on file. Your 1099-K for 2026 will be available here by January 31.

@@ -1,0 +1,30 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Your listings
+
+block header
+  +siteHeader("host", "listings")
+
+block content
+  include ../components/account/account.pug
+  include ../components/listing/manage.pug
+
+  +accountPage("listings", "Your listings", "Your cabins, what needs a reply and quick actions for each listing.", "provider")
+    +designPreview("listings-preview", "listings", { filled: "2 published + 1 draft", empty: "No listings yet" }, "filled")
+    div(data-preview-for="listings-preview" data-preview-state="filled" class="flex flex-col gap-gutter-xl")
+      +listingsSummary()
+      div(data-listings class="flex flex-col gap-gutter-md")
+        div(class="flex flex-wrap items-center justify-between gap-gutter-md")
+          +listingsFilters()
+          a(href=PAGES.newListing class=BTN.primary)
+            +icon("plus", "w-4 h-4")
+            span Post a new listing
+        ul(class="flex flex-col gap-gutter-md")
+          each l in MY_LISTINGS
+            +listingRow(l)
+        p(data-listings-none hidden class=`${CARD} p-gutter-xl text-center text-body-md text-on-surface-variant`) No listings with this status.
+    div(data-preview-for="listings-preview" data-preview-state="empty")
+      +listingsEmpty()
+  +designPreviewScript()
+  +listingsScript()

@@ -1,0 +1,129 @@
+//- Site header: one component for signed-out and signed-in users, in every breakpoint size.
+//- Dropdowns and the mobile menu are <details>, no JS. Data and menu pieces: header/menus.pug.
+//-
+//- Usage on pages:  +siteHeader(state, active)
+//-   state: "shop"     — shared pages: shows the header of the stored design actor (guest / traveler / host)
+//-          "guest"    — signed out: nav + Log in / Sign up (also the header of the log-in and sign-up pages)
+//-          "traveler" — signed in as customer: nav, Saved, Inbox, avatar menu (bookings, saved, settings)
+//-          "host"     — signed in as provider: Post a new listing, Inbox, avatar menu (listings, inbox, settings)
+//-   active: key of NAV_ITEMS or of the role's USER_MENUS entry, marked aria-current="page" (optional)
+//- Usage in showcases: +header(state, size, active) — size: "desktop" | "tablet" | "mobile"
+include menus.pug
+-
+  const HEADER_STATES = {
+    guest: { signedIn: false, tagline: null, nav: true },
+    traveler: { signedIn: true, role: "customer", roleLabel: "Traveler", tagline: "Traveler", nav: true, person: ACCOUNT, saved: "3" },
+    host: { signedIn: true, role: "provider", roleLabel: "Host", tagline: "Host", nav: true, compactNav: true, person: HOST, post: { label: "Post a new listing", short: "New listing", href: PAGES.newListing } },
+  }
+  // Design actors shown on shared ("shop") pages, in the order of the start page
+  const SHOP_ACTORS = ["guest", "traveler", "host"]
+
+//- Signed-out actions: Log in / Sign up (Sharetribe wording)
+mixin headerGuestActions(size, active)
+  div(class="flex items-center gap-gutter-sm shrink-0")
+    if size !== "mobile"
+      a(href=PAGES.signIn class=BTN.ghost) Log in
+      a(href=PAGES.signUp class=BTN.primary) Sign up
+    if size !== "desktop"
+      +headerMobileMenu("guest", active)
+
+//- Signed-in actions: [Post a new listing] · [Saved] · Inbox · avatar menu
+mixin headerUserActions(state, size, active)
+  - const s = HEADER_STATES[state]
+  - const isDesktop = size === "desktop"
+  div(class="flex items-center gap-gutter-sm shrink-0")
+    if s.post && size !== "mobile"
+      a(href=s.post.href class=(isDesktop ? BTN.primary : BTN.secondary))
+        +icon("plus", "w-4 h-4")
+        span= isDesktop ? s.post.label : s.post.short
+    //- Saved: not on mobile, where the Inbox takes its place (Saved stays stays in the burger)
+    if s.saved && size !== "mobile"
+      a(href=PAGES.saved aria-label=`Saved stays, ${s.saved}` aria-current=(active === "saved" ? "page" : undefined) class=`relative ${BTN.icon}`)
+        +icon("heart", "w-5 h-5 text-on-surface-variant")
+        span(class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary text-label-sm tabular-nums inline-flex items-center justify-center")= s.saved
+    //- Inbox: on every size, for customers and providers
+    a(href=INBOX[s.role].href aria-label=`Inbox, ${INBOX[s.role].unread} unread` aria-current=(active === "inbox" ? "page" : undefined) class=`relative ${BTN.icon}`)
+      +icon("chat", "w-5 h-5 text-on-surface-variant")
+      span(class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-surface-lowest")
+    if size !== "mobile"
+      details(class="relative")
+        summary(class="list-none cursor-pointer inline-flex items-center gap-gutter-sm min-h-10 pl-1 pr-gutter-md rounded-full border border-outline-variant bg-surface-lowest hover:bg-surface-low" aria-label="Account menu")
+          +avatar(s.person, "w-8 h-8")
+          if isDesktop
+            span(class="text-label-lg text-on-surface")= s.person.shortName
+          +icon("chevronDown", "w-4 h-4 text-on-surface-variant")
+        div(class=`${MENU_PANEL} w-72`)
+          +menuIdentity(s.person, s.roleLabel)
+          //- Tablet has no burger: the nav links not shown in the bar live here
+          if size === "tablet" && s.nav
+            ul(class="flex flex-col mb-gutter-xs pb-gutter-xs border-b border-outline-variant")
+              each item in NAV_ITEMS.filter((i) => i.key !== "search" && !(s.post && i.key === "host"))
+                li
+                  a(href=item.href class=MENU_ITEM aria-current=(item.key === active ? "page" : undefined))= item.label
+          +userMenuList(s.role, active)
+    if size === "mobile"
+      +headerMobileMenu(state, active)
+
+//- Burger with nav, role actions and the avatar menu items: guests on tablet and mobile, signed-in users on mobile only
+mixin headerMobileMenu(state, active)
+  - const s = HEADER_STATES[state]
+  details(class="relative")
+    summary(class=`list-none cursor-pointer ${BTN.icon}` aria-label="Open menu")
+      +icon("menu", "w-5 h-5")
+    nav(aria-label="Mobile menu" class=`${MENU_PANEL} w-[calc(100vw-2rem)] max-w-xs`)
+      if s.signedIn
+        +menuIdentity(s.person, s.roleLabel)
+      if s.post
+        a(href=s.post.href class=`${BTN.primary} w-full mb-gutter-sm`)
+          +icon("plus", "w-4 h-4")
+          span= s.post.label
+      if s.nav
+        ul(class="flex flex-col")
+          each item in NAV_ITEMS.filter((i) => !(s.post && i.key === "host"))
+            li
+              a(href=item.href class=MENU_ITEM aria-current=(item.key === active ? "page" : undefined))= item.label
+      if s.signedIn
+        div(class=(s.nav ? "mt-gutter-xs pt-gutter-xs border-t border-outline-variant" : ""))
+          +userMenuList(s.role, active)
+      else
+        div(class="grid grid-cols-2 gap-gutter-sm mt-gutter-sm pt-gutter-sm border-t border-outline-variant")
+          a(href=PAGES.signIn class=BTN.secondary) Log in
+          a(href=PAGES.signUp class=BTN.primary) Sign up
+
+mixin header(state, size, active)
+  - const s = HEADER_STATES[state]
+  - const isDesktop = size === "desktop"
+  - const isMobile = size === "mobile"
+  header(class=`flex items-center justify-between gap-gutter-lg ${isMobile ? "h-16" : "h-[72px]"}`)
+    div(class="flex items-center gap-gutter-xl min-w-0")
+      +logo({ size: isMobile ? "sm" : "md", tagline: s.tagline })
+      if s.nav && isDesktop && !s.compactNav
+        nav(aria-label="Primary" class="flex items-center gap-gutter-xl")
+          +navLinks(active)
+      //- Tablet, and desktop for providers: only the search link, so their actions fit
+      if s.nav && (size === "tablet" || (isDesktop && s.compactNav))
+        nav(aria-label="Primary")
+          a(href=PAGES.search aria-current=(active === "search" ? "page" : undefined) class="text-label-lg text-on-surface-variant hover:text-primary aria-[current=page]:text-on-surface aria-[current=page]:font-semibold") Explore stays
+    if s.signedIn
+      +headerUserActions(state, size, active)
+    else
+      +headerGuestActions(size, active)
+
+//- Responsive wrapper used by real pages: the right size per breakpoint inside the sticky bar
+mixin responsiveHeader(state, active)
+  div(class="hidden lg:block")
+    +header(state, "desktop", active)
+  div(class="hidden md:block lg:hidden")
+    +header(state, "tablet", active)
+  div(class="md:hidden")
+    +header(state, "mobile", active)
+
+mixin siteHeader(state, active)
+  div(class="sticky top-0 z-40 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-variant")
+    div(class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8")
+      if state === "shop"
+        each actor in SHOP_ACTORS
+          div(data-actor-view=actor)
+            +responsiveHeader(actor, active)
+      else
+        +responsiveHeader(state, active)

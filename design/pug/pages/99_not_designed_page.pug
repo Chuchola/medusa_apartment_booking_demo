@@ -1,0 +1,30 @@
+extends ../layouts/page.pug
+
+block title
+  | bookiland - Page not designed yet
+
+block content
+  div(class=`${CONTAINER} py-section-lg flex justify-center`)
+    div(class=`${CARD} w-full max-w-md p-section flex flex-col items-center gap-gutter-lg text-center`)
+      span(class="w-14 h-14 rounded-md bg-primary-subtle text-primary flex items-center justify-center")
+        +icon("sparkles", "w-7 h-7", 1.75)
+      div(class="flex flex-col gap-gutter-sm")
+        h1(id="stub-title" class="text-headline-lg text-on-surface") Page not designed yet
+        p(class="text-body-md text-on-surface-variant") This page is part of the site map, but its design comes later.
+      div(class="flex flex-wrap justify-center gap-gutter-sm")
+        button(type="button" id="stub-back" class=BTN.secondary)
+          +icon("arrowLeft", "w-4 h-4")
+          span Go back
+        a(href=PAGES.start class=BTN.primary) All designs
+  script.
+    (function () {
+      var page = new URLSearchParams(location.search).get("page")
+      if (page) {
+        document.getElementById("stub-title").textContent = page + ": not designed yet"
+        document.title = "bookiland - " + page + " (not designed)"
+      }
+      document.getElementById("stub-back").addEventListener("click", function () {
+        if (history.length > 1) history.back()
+        else location.href = !{JSON.stringify(PAGES.home)}
+      })
+    })()

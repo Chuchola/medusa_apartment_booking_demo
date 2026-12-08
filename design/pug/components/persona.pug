@@ -1,0 +1,46 @@
+//- Demo people shared by every page: the traveler persona (header, account pages, booking) and the host.
+//- Usage: ACCOUNT.name, ACCOUNT.avatar, HOST.name …  ·  +avatar(person, "w-10 h-10")
+-
+  const ACCOUNT = {
+    name: "Alex Mercer",
+    firstName: "Alex",
+    lastName: "Mercer",
+    shortName: "Alex M.",
+    initials: "AM",
+    email: "alex.mercer@oakmail.com",
+    phone: "(415) 890-3412",
+    city: "San Francisco, CA",
+    memberSince: "May 2023",
+    currency: "USD ($)",
+    avatar: IMAGES.alexMercer,
+    stats: [
+      { label: "Trips", value: "4" },
+      { label: "Reviews", value: "3" },
+      { label: "Saved", value: "3" },
+    ],
+  }
+  const HOST = {
+    name: "Elena Vance",
+    firstName: "Elena",
+    lastName: "Vance",
+    initials: "EV",
+    city: "Big Sur, CA",
+    shortName: "Elena V.",
+    email: "elena@cedarridge.co",
+    phone: "(831) 624-1187",
+    avatar: IMAGES.elenaVance,
+    meta: "Superhost · 6 years hosting · Responds within 1 hour",
+    memberSince: "March 2020",
+    stats: [
+      { label: "Listings", value: "2" },
+      { label: "Reviews", value: "128" },
+      { label: "Rating", value: "4.97" },
+    ],
+  }
+
+mixin avatar(person, cls)
+  if person.avatar
+    img(src=person.avatar alt=person.name class=`rounded-full object-cover bg-surface-container border border-outline-variant shrink-0 ${cls || "w-10 h-10"}`)
+  else
+    //- No photo: initials on the brand tint
+    span(role="img" aria-label=person.name class=`rounded-full bg-primary-subtle text-primary border border-outline-variant shrink-0 inline-flex items-center justify-center text-label-md ${cls || "w-10 h-10"}`)= person.initials
