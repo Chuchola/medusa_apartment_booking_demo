@@ -93,7 +93,9 @@ export async function signup(
     email: formData.get("email") as string,
     first_name: formData.get("first_name") as string,
     last_name: formData.get("last_name") as string,
-    phone: formData.get("phone") as string,
+    phone: (formData.get("phone") as string) || undefined,
+    // "Send me seasonal cabin drops" opt-in from the sign-up form
+    metadata: { seasonal_drops: formData.get("seasonal_drops") === "on" },
   }
 
   try {
@@ -130,8 +132,10 @@ export async function login(
 ): Promise<CustomerAuthState> {
   const email = formData.get("email") as string
   const password = formData.get("password") as string
+  // "Keep me signed in on this device": without it the session ends with the browser
+  const remember = formData.get("remember") === "on"
 
-  return completeLogin(email, password)
+  return completeLogin(email, password, remember)
 }
 
 // Logs the customer in and reconciles the customer record. The behavior is
@@ -139,7 +143,8 @@ export async function login(
 // email verification is enabled.
 async function completeLogin(
   email: string,
-  password: string
+  password: string,
+  remember = true
 ): Promise<CustomerAuthState> {
   let result: Awaited<ReturnType<typeof sdk.auth.login>>
 
@@ -202,6 +207,7 @@ async function completeLogin(
           first_name: pending?.first_name,
           last_name: pending?.last_name,
           phone: pending?.phone,
+          metadata: pending?.metadata,
         },
         {},
         { authorization: `Bearer ${token}` }
@@ -218,7 +224,7 @@ async function completeLogin(
     await removePendingCustomer()
   }
 
-  await setAuthToken(token)
+  await setAuthToken(token, { persistent: remember })
 
   const customerCacheTag = await getCacheTag("customers")
   revalidateTag(customerCacheTag, { expire: 0 })

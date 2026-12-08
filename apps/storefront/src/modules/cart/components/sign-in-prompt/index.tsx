@@ -13,7 +13,7 @@ const SignInPrompt = () => {
         </Text>
       </div>
       <div>
-        <LocalizedClientLink href="/account">
+        <LocalizedClientLink href="/login">
           <Button variant="secondary" className="h-10" data-testid="sign-in-button">
             Sign in
           </Button>

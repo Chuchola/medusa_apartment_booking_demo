@@ -37,7 +37,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       <head>
         <link rel="ucp" href="/.well-known/ucp" />
       </head>
-      <body className="font-sans antialiased">
+      <body className="bg-surface text-on-surface font-sans antialiased">
         <main className="relative">{props.children}</main>
       </body>
     </html>

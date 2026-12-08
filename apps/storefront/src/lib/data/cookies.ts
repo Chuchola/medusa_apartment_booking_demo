@@ -55,10 +55,14 @@ export const getCacheOptions = async (
 // the storefront would see a logged-out, cartless visitor and render a 404 for
 // the checkout page instead of resuming the order. "lax" is sent on top-level
 // GET navigations while still blocking cross-site subrequests.
-export const setAuthToken = async (token: string) => {
+// A non-persistent token is a session cookie: it is dropped when the browser closes
+export const setAuthToken = async (
+  token: string,
+  { persistent = true }: { persistent?: boolean } = {}
+) => {
   const cookies = await nextCookies()
   cookies.set("_medusa_jwt", token, {
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: persistent ? 60 * 60 * 24 * 7 : undefined,
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -77,6 +81,7 @@ export type PendingCustomer = {
   first_name?: string
   last_name?: string
   phone?: string
+  metadata?: Record<string, unknown>
 }
 
 // During the email verification flow the customer record isn't created until
