@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-// The listing wizard. Any signed-in user can host; ?id= resumes a draft
+// The listing wizard. Any signed-in user can host; ?id= resumes a draft or edits a listing (not one in review)
 export default async function NewListingPage(props: {
   params: Promise<{ countryCode: string }>
   searchParams: Promise<{ id?: string }>
@@ -28,6 +28,10 @@ export default async function NewListingPage(props: {
   const listing = id ? await retrieveListing(id) : null
   if (id && !listing) {
     notFound()
+  }
+  // A listing in review is locked until our team reviews it: its status is on its card
+  if (listing?.status === "pending") {
+    redirect(`/${countryCode}${ROUTES.listings}`)
   }
 
   return <ListingWizard key={listing?.id ?? "new"} listing={listing} />

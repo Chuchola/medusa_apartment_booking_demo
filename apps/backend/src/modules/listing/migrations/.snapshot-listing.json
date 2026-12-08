@@ -39,7 +39,8 @@
             "draft",
             "pending",
             "published",
-            "rejected"
+            "rejected",
+            "closed"
           ],
           "mappedType": "enum"
         },

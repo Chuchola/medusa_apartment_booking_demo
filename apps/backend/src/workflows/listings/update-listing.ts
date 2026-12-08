@@ -36,7 +36,8 @@ export type UpdateListingInput = {
   data: UpdateListingData
 }
 
-// Saves a wizard step of a draft (or rejected) listing. Title and description
+// Saves a wizard step of a draft, rejected, published or closed listing
+// (a published one changes in the store right away). Title and description
 // go to the product, the price to its variant, photos to both, the rest to
 // the listing record.
 export const updateListingWorkflow = createWorkflow(

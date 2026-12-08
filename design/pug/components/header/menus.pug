@@ -1,6 +1,7 @@
 //- Header navigation data and menu pieces, shared by the header and the account sidebar.
-//- Signed-in menus follow the Sharetribe rental marketplace template: every signed-in user (customer and provider) gets "Post a new listing",
-//- both roles get Inbox, and the avatar menu holds the role's pages, Account settings (profile, contact, password, money) and Log out.
+//- Signed-in menus follow the Sharetribe rental marketplace template: every signed-in user (customer and provider) gets "Post a new listing"
+//- and Inbox. Either role can book and post listings, so both share one avatar menu: bookings, saved stays, listings, Inbox,
+//- Account settings (profile, contact, password, money) and Log out.
 //- Usage: USER_MENUS.customer / USER_MENUS.provider · +userMenuList(role, active) · +menuIdentity(person)
 -
   // Public navigation (guest and customer). Providers see their own actions instead.
@@ -11,28 +12,29 @@
     { key: "host", label: "Host your cabin", href: PAGES.hosting },
   ]
 
-  // Avatar menu per role. "divider" starts a new group. The customer list also feeds the account
-  // sidebar (account/account.pug), so both always show the same items, order, labels and icons.
-  const USER_MENUS = {
-    customer: [
-      { key: "trips", label: "Your bookings", icon: "luggage", href: PAGES.trips, count: "1" },
-      { key: "saved", label: "Saved stays", icon: "heart", href: PAGES.saved, count: "3" },
-      { key: "inbox", label: "Inbox", icon: "chat", href: PAGES.inboxOrders, count: "2" },
-      { divider: true },
-      { key: "account", label: "Account settings", icon: "cog", href: PAGES.accountSettings },
-    ],
-    provider: [
-      { key: "listings", label: "Your listings", icon: "home", href: PAGES.listings, count: "3" },
-      { key: "inbox", label: "Inbox", icon: "chat", href: PAGES.inboxSales, count: "3" },
-      { divider: true },
-      { key: "account", label: "Account settings", icon: "cog", href: PAGES.hostAccountSettings },
-    ],
-  }
   // Inbox link in the bar: customers read their orders, providers their sales (booking requests)
   const INBOX = {
     customer: { href: PAGES.inboxOrders, unread: "2" },
     provider: { href: PAGES.inboxSales, unread: "3" },
   }
+
+  // One avatar menu for both roles: anyone can book stays and post listings. "divider" starts a new group.
+  // It also feeds the account sidebar (account/account.pug), so the header and the sidebar always show
+  // the same items, order, labels and icons. Only the counts and the role-specific prototype pages
+  // (inbox, account settings) differ.
+  const MENU_COUNTS = {
+    customer: { trips: "1", saved: "3" },
+    provider: { trips: "1", listings: "4" },
+  }
+  const userMenu = (role) => [
+    { key: "trips", label: "Your bookings", icon: "luggage", href: PAGES.trips, count: MENU_COUNTS[role].trips },
+    { key: "saved", label: "Saved stays", icon: "heart", href: PAGES.saved, count: MENU_COUNTS[role].saved },
+    { key: "listings", label: "Your listings", icon: "home", href: PAGES.listings, count: MENU_COUNTS[role].listings },
+    { key: "inbox", label: "Inbox", icon: "chat", href: INBOX[role].href, count: INBOX[role].unread },
+    { divider: true },
+    { key: "account", label: "Account settings", icon: "cog", href: role === "provider" ? PAGES.hostAccountSettings : PAGES.accountSettings },
+  ]
+  const USER_MENUS = { customer: userMenu("customer"), provider: userMenu("provider") }
 
   const MENU_PANEL = "absolute right-0 top-full mt-gutter-sm z-50 rounded-md bg-surface-lowest border border-outline-variant shadow-lg p-gutter-sm"
   const MENU_ITEM = "flex items-center gap-gutter-md min-h-10 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"

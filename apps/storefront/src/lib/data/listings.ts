@@ -8,7 +8,7 @@ import { getAuthHeaders, getCacheTag } from "./cookies"
 // A host's listing as /store/listings returns it (apps/backend/src/workflows/listings/utils.ts)
 export type Listing = {
   id: string
-  status: "draft" | "pending" | "published" | "rejected"
+  status: "draft" | "pending" | "published" | "rejected" | "closed"
   title: string
   description: string
   handle: string | null
@@ -36,6 +36,8 @@ export type Listing = {
   submitted_at: string | null
   reviewed_at: string | null
   review_note: string | null
+  created_at: string
+  updated_at: string
   // Wizard steps still to fill before submitting
   missing: string[]
 }
@@ -80,11 +82,55 @@ export async function retrieveListing(id: string): Promise<Listing | null> {
     .catch(() => null)
 }
 
-// Wizard step 1: starts the draft
+// The signed-in host's listings, newest first
+export async function listListings(): Promise<Listing[]> {
+  const headers = await getAuthHeaders()
+  if (!("authorization" in headers)) return []
+
+  return sdk.client
+    .fetch<{ listings: Listing[] }>("/store/listings", {
+      method: "GET",
+      headers,
+      cache: "no-store",
+    })
+    .then(({ listings }) => listings)
+}
+
+// Hides a published listing from search and booking; confirmed stays still happen
+export async function closeListing(id: string): Promise<ListingResult> {
+  return send(`/store/listings/${id}/close`, {})
+}
+
+// Publishes a closed listing again
+export async function openListing(id: string): Promise<ListingResult> {
+  return send(`/store/listings/${id}/open`, {})
+}
+
+// Deletes a draft with its photos
+export async function deleteListing(
+  id: string
+): Promise<{ error?: string }> {
+  try {
+    await sdk.client.fetch(`/store/listings/${id}`, {
+      method: "DELETE",
+      headers: await getAuthHeaders(),
+    })
+    return {}
+  } catch (error) {
+    return { error: errorText(error) }
+  }
+}
+
+// Wizard step 1: starts the draft. The first draft makes the user a host
+// (metadata.has_listing), so the cached customer is refreshed for the menu.
 export async function createListing(
   details: Record<string, unknown>
 ): Promise<ListingResult> {
-  return send("/store/listings", details)
+  const result = await send("/store/listings", details)
+  if (result.listing) {
+    revalidateTag(await getCacheTag("customers"), { expire: 0 })
+  }
+  return result
 }
 
 // Any later step; only the fields sent change

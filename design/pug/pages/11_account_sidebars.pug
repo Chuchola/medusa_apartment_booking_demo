@@ -14,8 +14,8 @@ block content
 
   h1(class="text-headline-lg text-on-surface") Account sidebars
   p(class="text-body-md text-slate-600 max-w-2xl")
-    | Each role lists the same items, order, labels and icons as its header avatar menu
-    | (USER_MENUS.customer / USER_MENUS.provider in header/menus.pug).
+    | Both roles list the same items, order, labels and icons as the header avatar menu, since anyone
+    | can book and post listings (USER_MENUS in header/menus.pug). Only the identity card and counts differ.
     | From lg a sticky column; below lg only the horizontal strip.
   each s in SIDEBAR_SHOWCASE
     +stateHeading(s.badge, s.title, s.cls)

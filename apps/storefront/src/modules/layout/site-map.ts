@@ -31,7 +31,7 @@ export const ROUTES = {
 } as const
 
 export type NavKey = "search" | "destinations" | "featured" | "host"
-export type UserMenuKey = "trips" | "saved" | "inbox" | "account"
+export type UserMenuKey = "trips" | "saved" | "listings" | "inbox" | "account"
 export type ActiveKey = NavKey | UserMenuKey
 
 export const NAV_ITEMS: { key: NavKey; label: string; href: string }[] = [
@@ -43,16 +43,33 @@ export const NAV_ITEMS: { key: NavKey; label: string; href: string }[] = [
 
 export type UserMenuEntry =
   | { divider: true }
-  | { divider?: false; key: UserMenuKey; label: string; icon: IconName; href: string }
+  | {
+      divider?: false
+      key: UserMenuKey
+      label: string
+      icon: IconName
+      href: string
+      // Only for users with a listing (the design's provider menu)
+      hostOnly?: boolean
+    }
 
-// Avatar menu of a signed-in traveler (customer); "divider" starts a new group
-export const USER_MENU: UserMenuEntry[] = [
+// Avatar menu of a signed-in user; "divider" starts a new group. One account is a traveler
+// and, once it posts a listing, a host too: then it also gets the hosting items.
+// Read it through userMenu(), which the header and the account sidebar share.
+const USER_MENU: UserMenuEntry[] = [
   { key: "trips", label: "Your bookings", icon: "luggage", href: ROUTES.trips },
   { key: "saved", label: "Saved stays", icon: "heart", href: ROUTES.saved },
+  { key: "listings", label: "Your listings", icon: "home", href: ROUTES.listings, hostOnly: true },
   { key: "inbox", label: "Inbox", icon: "chat", href: ROUTES.inbox },
   { divider: true },
   { key: "account", label: "Account settings", icon: "cog", href: ROUTES.accountSettings },
 ]
+
+export const userMenu = (isHost: boolean) =>
+  USER_MENU.filter((item) => isHost || item.divider || !item.hostOnly)
+
+// Role label under the logo, in the avatar menu and the account sidebar (design: Traveler / Host)
+export const roleLabel = (isHost: boolean) => (isHost ? "Host" : "Traveler")
 
 export const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -127,9 +144,17 @@ export const CHIP = {
 
 // Heading of the account pages built from the design (+accountPage in design/pug/components/account),
 // keyed by path. Starter pages not listed here keep their own heading.
-export const ACCOUNT_PAGES: Record<string, { title: string; text: string }> = {
+export const ACCOUNT_PAGES: Record<
+  string,
+  { title: string; text: string; eyebrow?: string }
+> = {
   [ROUTES.accountSettings]: {
     title: "Account settings",
     text: "Your photo, name, email, phone, password and payment methods. Payouts appear once you post a listing.",
+  },
+  [ROUTES.listings]: {
+    eyebrow: "Hosting",
+    title: "Your listings",
+    text: "Your cabins, where each one stands and quick actions for every listing.",
   },
 }

@@ -11,7 +11,8 @@ export const tripCount = (customer: HttpTypes.StoreCustomer) =>
   (customer as HttpTypes.StoreCustomer & { orders?: unknown[] }).orders
     ?.length ?? 0
 
-// Any user can post a listing; once they have one, payouts show in settings.
-// Submitting a listing for review sets metadata.has_listing (backend submit-listing workflow).
+// Any user can post a listing. From their first draft on (metadata.has_listing, set by the
+// backend create-listing workflow) they are also a host: the menu adds "Your listings"
+// and settings show payouts.
 export const hasListing = (customer: HttpTypes.StoreCustomer) =>
   customer.metadata?.has_listing === true

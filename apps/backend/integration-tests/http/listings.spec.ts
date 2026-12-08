@@ -6,7 +6,10 @@ import {
   generateJwtToken,
   Modules,
 } from "@medusajs/framework/utils"
-import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import {
+  medusaIntegrationTestRunner,
+  TestEventUtils,
+} from "@medusajs/test-utils"
 
 jest.setTimeout(120 * 1000)
 
@@ -153,6 +156,12 @@ medusaIntegrationTestRunner({
         )
         const product = await productOf(res.data.listing.product_id)
         expect(product.status).toEqual("draft")
+
+        // The first draft makes the customer a host: "Your listings" shows in their menu
+        const customer = await getContainer()
+          .resolve(Modules.CUSTOMER)
+          .retrieveCustomer(hostId)
+        expect(customer.metadata?.has_listing).toEqual(true)
       })
 
       it("saves every step, adds photos and submits for review", async () => {
@@ -268,6 +277,104 @@ medusaIntegrationTestRunner({
       })
     })
 
+    describe("your listings", () => {
+      const publish = async () => {
+        const id = await createComplete()
+        await api.post(`/store/listings/${id}/submit`, {}, host)
+        await api.post(`/admin/listings/${id}/review`, { decision: "approve" }, admin)
+        return id
+      }
+
+      it("closes a published listing and opens it again", async () => {
+        const id = await publish()
+
+        const closed = await api.post(`/store/listings/${id}/close`, {}, host)
+        expect(closed.data.listing.status).toEqual("closed")
+        expect((await productOf(closed.data.listing.product_id)).status).toEqual(
+          "draft"
+        )
+
+        const opened = await api.post(`/store/listings/${id}/open`, {}, host)
+        expect(opened.data.listing.status).toEqual("published")
+        expect((await productOf(opened.data.listing.product_id)).status).toEqual(
+          "published"
+        )
+      })
+
+      it("only closes published listings, and only the host's", async () => {
+        const draft = await api.post("/store/listings", DETAILS, host)
+        const notPublished = await api
+          .post(`/store/listings/${draft.data.listing.id}/close`, {}, host)
+          .catch(failed)
+        expect(notPublished.status).toEqual(400)
+
+        const id = await publish()
+        const stranger = await api
+          .post(`/store/listings/${id}/close`, {}, other)
+          .catch(failed)
+        expect(stranger.status).toEqual(404)
+      })
+
+      it("deletes a draft with its product", async () => {
+        const id = await createComplete()
+        const { product_id } = (await api.get(`/store/listings/${id}`, host)).data
+          .listing
+
+        const res = await api.delete(`/store/listings/${id}`, host)
+        expect(res.data).toEqual({ id, object: "listing", deleted: true })
+        expect((await api.get("/store/listings", host)).data.listings).toEqual([])
+        expect(await productOf(product_id)).toBeUndefined()
+
+        const gone = await api.get(`/store/listings/${id}`, host).catch(failed)
+        expect(gone.status).toEqual(404)
+      })
+
+      it("deletes a listing in any status, but not another host's", async () => {
+        const draft = await api.post("/store/listings", DETAILS, host)
+        const stranger = await api
+          .delete(`/store/listings/${draft.data.listing.id}`, other)
+          .catch(failed)
+        expect(stranger.status).toEqual(404)
+
+        const id = await publish()
+        const { product_id } = (await api.get(`/store/listings/${id}`, host)).data
+          .listing
+        const res = await api.delete(`/store/listings/${id}`, host)
+        expect(res.data.deleted).toEqual(true)
+        expect(await productOf(product_id)).toBeUndefined()
+      })
+
+      it("edits a published listing in place", async () => {
+        const id = await publish()
+
+        const res = await api.post(
+          `/store/listings/${id}`,
+          { title: "Cedar Ridge Cabin", price: 310 },
+          host
+        )
+        expect(res.data.listing).toEqual(
+          expect.objectContaining({
+            status: "published",
+            title: "Cedar Ridge Cabin",
+            price: 310,
+          })
+        )
+        expect((await productOf(res.data.listing.product_id)).status).toEqual(
+          "published"
+        )
+
+        const noPhotos = await api
+          .post(`/store/listings/${id}`, { photo_ids: [] }, host)
+          .catch(failed)
+        expect(noPhotos.status).toEqual(400)
+
+        const resubmit = await api
+          .post(`/store/listings/${id}/submit`, {}, host)
+          .catch(failed)
+        expect(resubmit.status).toEqual(400)
+      })
+    })
+
     describe("moderation", () => {
       it("lists pending listings with their host", async () => {
         const id = await createComplete()
@@ -333,6 +440,30 @@ medusaIntegrationTestRunner({
           .post(`/admin/listings/${id}/review`, { decision: "approve" }, admin)
           .catch(failed)
         expect(again.status).toEqual(400)
+      })
+
+      it("follows a product status change made on the Products page", async () => {
+        const id = await createComplete()
+        const submitted = await api.post(`/store/listings/${id}/submit`, {}, host)
+        const productId = submitted.data.listing.product_id
+        const eventBus = getContainer().resolve(Modules.EVENT_BUS)
+
+        const publish = async (status: string) => {
+          const synced = TestEventUtils.waitSubscribersExecution(
+            "product.updated",
+            eventBus
+          )
+          await api.post(`/admin/products/${productId}`, { status }, admin)
+          await synced
+          return (await api.get(`/store/listings/${id}`, host)).data.listing
+        }
+
+        const published = await publish("published")
+        expect(published.status).toEqual("published")
+        expect(published.reviewed_at).toBeTruthy()
+
+        // Unpublishing a live listing hides it
+        expect((await publish("draft")).status).toEqual("closed")
       })
 
       it("is not open to customers", async () => {

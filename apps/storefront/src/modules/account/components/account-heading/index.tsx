@@ -14,7 +14,7 @@ export default function AccountHeading() {
 
   return (
     <div className="flex flex-col gap-gutter-xs">
-      <span className={EYEBROW}>Your account</span>
+      <span className={EYEBROW}>{page.eyebrow ?? "Your account"}</span>
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">
         {page.title}
       </h1>

@@ -11,14 +11,15 @@ import {
   CARD,
   CHIP,
   ROUTES,
-  USER_MENU,
+  roleLabel,
+  userMenu,
   type UserMenuKey,
 } from "@modules/layout/site-map"
 
 import { memberSince, tripCount } from "../../lib"
 
 // Account side column (+accountSidebar in design/pug/components/account/account.pug):
-// the same items as the header avatar menu (USER_MENU). Below lg it becomes a strip of chips.
+// the same items as the header avatar menu (userMenu). Below lg it becomes a strip of chips.
 const ITEM =
   "flex w-full items-center gap-gutter-md min-h-11 px-gutter-md rounded text-label-lg text-on-surface hover:bg-surface-low aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary"
 const COUNT =
@@ -33,7 +34,8 @@ export default function AccountSidebar({
   const counts: Partial<Record<UserMenuKey, number>> = {
     trips: tripCount(customer),
   }
-  const items = USER_MENU.flatMap((i) => (i.divider ? [] : [i]))
+  const menu = userMenu(person.isHost)
+  const items = menu.flatMap((i) => (i.divider ? [] : [i]))
 
   return (
     <>
@@ -72,14 +74,14 @@ export default function AccountSidebar({
               {person.name}
             </p>
             <p className="text-body-sm text-on-surface-variant">
-              Traveler · Member since {memberSince(customer)}
+              {roleLabel(person.isHost)} · Member since {memberSince(customer)}
             </p>
           </div>
         </div>
 
         <nav aria-label="Account sections" className={`${CARD} p-gutter-sm`}>
           <ul className="flex flex-col gap-gutter-xs">
-            {USER_MENU.map((item, i) =>
+            {menu.map((item, i) =>
               item.divider ? (
                 <li
                   key={`divider-${i}`}

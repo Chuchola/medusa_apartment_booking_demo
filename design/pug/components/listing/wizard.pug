@@ -342,18 +342,6 @@ mixin listingWizard()
             span(data-next-label) Next: #{LISTING_STEPS[1].label}
             +icon("arrowRight", "w-4 h-4")
 
-        //- Published
-        div(data-wizard-done hidden class="flex flex-col items-center gap-gutter-md text-center py-section")
-          span(class="w-16 h-16 rounded-full bg-success-soft text-success inline-flex items-center justify-center")
-            +icon("checkCircle", "w-8 h-8", 1.75)
-          h2(class="text-headline-md text-on-surface")
-            span(data-done-title) Your listing
-            |  is live
-          p(class="text-body-md text-on-surface-variant max-w-md text-pretty") Travelers can find it in search now. Booking requests will arrive in your inbox.
-          div(class="flex flex-wrap justify-center gap-gutter-sm")
-            a(href=PAGES.stay class=BTN.primary) View listing
-            a(href=PAGES.listings class=BTN.secondary) Your listings
-
       +listingPreview()
 
 mixin listingWizardScript()
@@ -383,7 +371,7 @@ mixin listingWizardScript()
           b.disabled = k > reached
         })
         back.classList.toggle("invisible", i === 0)
-        form.querySelector("[data-next-label]").textContent = i === steps.length - 1 ? "Publish listing" : "Next: " + labels[i + 1]
+        form.querySelector("[data-next-label]").textContent = i === steps.length - 1 ? "Submit for review" : "Next: " + labels[i + 1]
         var bar = document.querySelector("[data-step-progress]")
         if (bar) bar.style.width = ((i + 1) / steps.length) * 100 + "%"
         var lbl = document.querySelector("[data-step-progress-label]")
@@ -411,11 +399,8 @@ mixin listingWizardScript()
       next.addEventListener("click", function () {
         if (!valid(current)) return
         if (current < steps.length - 1) return show(current + 1)
-        steps.forEach(function (s) { s.hidden = true })
-        next.parentElement.hidden = true
-        form.querySelector("[data-done-title]").textContent = $("listing-title").value
-        form.querySelector("[data-wizard-done]").hidden = false
-        nav.forEach(function (b) { b.dataset.state = "done"; b.disabled = true; b.removeAttribute("aria-current") })
+        // Submitted: the listing goes to review, and its status shows on its card in Your listings
+        location.href = "#{PAGES.listings}"
       })
       back.addEventListener("click", function () { if (current > 0) show(current - 1) })
       nav.forEach(function (b) { b.addEventListener("click", function () { show(+b.dataset.stepGo) }) })

@@ -1,5 +1,6 @@
 "use client"
 
+import { useParams, useRouter } from "next/navigation"
 import { useRef, useState, useTransition } from "react"
 
 import {
@@ -18,6 +19,7 @@ import {
 } from "@modules/common/components/form"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Icon from "@modules/layout/components/icon"
+import { announceSessionChange } from "@modules/layout/components/use-session-person"
 import {
   BADGE,
   BTN,
@@ -58,6 +60,14 @@ import {
 // without the availability step. Each "Next" checks the step and saves it to the
 // draft (the first one creates it); photos upload as they are picked; the last
 // step sends the listing to moderation.
+
+const STATUS_LABEL: Record<Listing["status"], string> = {
+  draft: "Draft",
+  rejected: "Changes requested",
+  pending: "In review",
+  published: "Published",
+  closed: "Closed",
+}
 
 // The "flex" utility would beat the hidden attribute, so hidden steps swap it for "hidden"
 const STEP = "flex flex-col gap-gutter-lg min-w-0"
@@ -155,10 +165,13 @@ function previewOf(form: HTMLFormElement | null, listing: Listing | null) {
 function StepNav({
   step,
   reached,
+  missing,
   onGo,
 }: {
   step: number
   reached: number
+  // Steps the saved listing still lacks (from the API): never marked done
+  missing: string[]
   onGo: (index: number) => void
 }) {
   return (
@@ -169,7 +182,14 @@ function StepNav({
       >
         <ol className="flex flex-col gap-gutter-xs">
           {LISTING_STEPS.map((s, i) => {
-            const state = i === step ? "current" : i < reached || i < step ? "done" : "todo"
+            // Done: visited and complete. The last step counts once its photos are in,
+            // even before "Submit" (photos are saved as they upload).
+            const state =
+              i === step
+                ? "current"
+                : (i < step || i <= reached) && !missing.includes(s.key)
+                  ? "done"
+                  : "todo"
             return (
               <li key={s.key}>
                 <button
@@ -242,7 +262,7 @@ function PreviewCard({
           <span
             className={`absolute top-gutter-sm left-gutter-sm ${BADGE.base} ${BADGE.neutral}`}
           >
-            {status === "rejected" ? "Changes requested" : "Draft"}
+            {STATUS_LABEL[status]}
           </span>
         </div>
         <div className="p-gutter-md flex flex-col gap-gutter-xs">
@@ -266,58 +286,20 @@ function PreviewCard({
       <div className="rounded-md bg-surface-low border border-outline-variant p-gutter-md flex items-start gap-gutter-sm text-body-sm text-on-surface-variant">
         <Icon name="info" className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
         <span>
-          Your draft is saved at every step. Nothing is public until our team
-          approves it.
+          {status === "published" || status === "closed"
+            ? "Changes are saved at every step and show to travelers right away."
+            : "Your draft is saved at every step. Nothing is public until our team approves it."}
         </span>
       </div>
     </aside>
   )
 }
 
-// After submitting, and for a listing already in review or published
-function StatusPanel({ listing }: { listing: Listing }) {
-  const pending = listing.status === "pending"
-  return (
-    <div
-      className={`${CARD} p-gutter-lg md:p-gutter-xl flex flex-col items-center gap-gutter-md text-center py-section`}
-      data-testid="listing-status"
-    >
-      <span className="w-16 h-16 rounded-full bg-success-soft text-success inline-flex items-center justify-center">
-        <Icon name={pending ? "clock" : "checkCircle"} className="w-8 h-8" strokeWidth={1.75} />
-      </span>
-      <h2 className="text-headline-md text-on-surface">
-        {pending ? (
-          <>
-            <span className="break-words">{listing.title}</span> is in review
-          </>
-        ) : (
-          <>
-            <span className="break-words">{listing.title}</span> is live
-          </>
-        )}
-      </h2>
-      <p className="text-body-md text-on-surface-variant max-w-md text-pretty">
-        {pending
-          ? "Our team checks every new listing before it goes live, usually within one business day. If something needs a change, you'll see our note here."
-          : "Travelers can find it in search now. Booking requests will arrive in your inbox."}
-      </p>
-      <div className="flex flex-wrap justify-center gap-gutter-sm">
-        {!pending && listing.handle && (
-          <LocalizedClientLink href={`/products/${listing.handle}`} className={BTN.primary}>
-            View listing
-          </LocalizedClientLink>
-        )}
-        <LocalizedClientLink href={ROUTES.listings} className={pending ? BTN.primary : BTN.secondary}>
-          Your listings
-        </LocalizedClientLink>
-      </div>
-    </div>
-  )
-}
-
 export default function ListingWizard({ listing: initial }: { listing: Listing | null }) {
   const formRef = useRef<HTMLFormElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const router = useRouter()
+  const { countryCode } = useParams<{ countryCode: string }>()
   const [listing, setListing] = useState<Listing | null>(initial)
   const [step, setStep] = useState(0)
   // A listing being resumed can jump to any step
@@ -334,18 +316,12 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
     baths: initial?.baths ?? 1,
   })
 
-  if (listing && (listing.status === "pending" || listing.status === "published")) {
-    return (
-      <div className={`${CONTAINER} py-gutter-xl md:py-section`}>
-        <StatusPanel listing={listing} />
-      </div>
-    )
-  }
-
   const current = LISTING_STEPS[step]
   const photos = listing?.photos ?? []
   const last = step === LISTING_STEPS.length - 1
   const busy = pending || uploading > 0
+  // Published or closed: edits apply right away, no new review
+  const live = listing?.status === "published" || listing?.status === "closed"
 
   const refreshPreview = () => setPreview(previewOf(formRef.current, listing))
 
@@ -392,6 +368,8 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
         if (!listing) {
           // A refresh or a later visit resumes this draft
           window.history.replaceState(null, "", `?id=${result.listing!.id}`)
+          // The first draft makes the user a host: the header menu adds "Your listings"
+          announceSessionChange()
         }
       }
       setStep(target)
@@ -407,10 +385,23 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
       setError("Add at least one photo to submit.")
       return
     }
+    // A published or closed listing changes in place: save the step and go back
+    if (live) {
+      const data = stepData(current.key, formRef.current!)
+      startTransition(async () => {
+        if (data && !apply(await updateListing(listing.id, data))) return
+        router.push(`/${countryCode}${ROUTES.listings}`)
+      })
+      return
+    }
     startTransition(async () => {
-      if (apply(await submitListing(listing.id))) {
-        window.scrollTo({ top: 0, behavior: "smooth" })
+      const result = await submitListing(listing.id)
+      if (result.error) {
+        setError(result.error)
+        return
       }
+      // Its review status shows on the listing's card
+      router.push(`/${countryCode}${ROUTES.listings}`)
     })
   }
 
@@ -462,10 +453,12 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
         <div className="flex flex-col gap-gutter-xs">
           <span className={EYEBROW}>Hosting</span>
           <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">
-            {initial ? "Finish your listing" : "Post a new listing"}
+            {live ? "Edit your listing" : initial ? "Finish your listing" : "Post a new listing"}
           </h1>
           <p className="text-body-md text-on-surface-variant text-pretty">
-            Six short steps. Travelers can book once our team approves your listing.
+            {live
+              ? "Each step is saved when you move on, and travelers see the changes right away."
+              : "Six short steps. Travelers can book once our team approves your listing."}
           </p>
         </div>
         <LocalizedClientLink href={ROUTES.listings} className={BTN.ghost}>
@@ -481,7 +474,7 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px] gap-gutter-xl items-start">
-        <StepNav step={step} reached={reached} onGo={go} />
+        <StepNav step={step} reached={reached} missing={listing?.missing ?? []} onGo={go} />
 
         <form
           ref={formRef}
@@ -879,10 +872,12 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
                 {pending
                   ? "Saving…"
                   : last
-                    ? "Submit for review"
+                    ? live
+                      ? "Save changes"
+                      : "Submit for review"
                     : `Next: ${LISTING_STEPS[step + 1].label}`}
               </span>
-              <Icon name={last ? "send" : "arrowRight"} className="w-4 h-4" />
+              <Icon name={last ? (live ? "check" : "send") : "arrowRight"} className="w-4 h-4" />
             </button>
           </div>
         </form>

@@ -16,7 +16,8 @@ import {
   NAV_ITEMS,
   NAV_LINK,
   ROUTES,
-  USER_MENU,
+  roleLabel,
+  userMenu,
 } from "@modules/layout/site-map"
 
 // Site header ported from design/pug/components/header (states guest and traveler; signed-in users get "Post a new listing").
@@ -41,10 +42,10 @@ function MenuIdentity({ person }: { person: Person }) {
   )
 }
 
-function UserMenuList() {
+function UserMenuList({ person }: { person: Person }) {
   return (
     <ul className="flex flex-col">
-      {USER_MENU.map((item, i) =>
+      {userMenu(person.isHost).map((item, i) =>
         item.divider ? (
           <li
             key={`divider-${i}`}
@@ -132,7 +133,7 @@ function MobileMenu({ person }: { person: Person | null }) {
         <NavList items={person ? SIGNED_IN_NAV_ITEMS : NAV_ITEMS} />
         {person ? (
           <div className="mt-gutter-xs pt-gutter-xs border-t border-outline-variant">
-            <UserMenuList />
+            <UserMenuList person={person} />
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-gutter-sm mt-gutter-sm pt-gutter-sm border-t border-outline-variant">
@@ -228,7 +229,7 @@ function UserActions({ size, person }: { size: Size; person: Person }) {
                 />
               </div>
             )}
-            <UserMenuList />
+            <UserMenuList person={person} />
           </div>
         </HeaderDropdown>
       ) : (
@@ -257,7 +258,7 @@ function Header({
       <div className="flex items-center gap-gutter-xl min-w-0">
         <Logo
           size={isMobile ? "sm" : "md"}
-          tagline={person ? "Traveler" : null}
+          tagline={person ? roleLabel(person.isHost) : null}
         />
         {isDesktop && (
           <nav aria-label="Primary" className="flex items-center gap-gutter-xl">

@@ -25,6 +25,7 @@ const FILTERS = [
   { value: "published", label: "Published" },
   { value: "rejected", label: "Rejected" },
   { value: "draft", label: "Drafts" },
+  { value: "closed", label: "Closed" },
   { value: "all", label: "All" },
 ]
 

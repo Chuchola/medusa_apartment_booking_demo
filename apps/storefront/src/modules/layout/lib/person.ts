@@ -1,6 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 
-// What the header and account pages show about the signed-in traveler
+// What the header and account pages show about the signed-in user
 export type Person = {
   name: string
   shortName: string
@@ -8,6 +8,8 @@ export type Person = {
   email: string
   // Profile photo uploaded in account settings (customer.metadata.avatar_url)
   avatarUrl: string | null
+  // Has posted a listing: gets the host's menu items (userMenu)
+  isHost: boolean
 }
 
 export const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
@@ -25,5 +27,6 @@ export const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
     initials: initials.toUpperCase(),
     email: customer.email,
     avatarUrl: typeof avatarUrl === "string" && avatarUrl ? avatarUrl : null,
+    isHost: customer.metadata?.has_listing === true,
   }
 }

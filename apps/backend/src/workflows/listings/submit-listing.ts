@@ -12,7 +12,7 @@ import {
 } from "@medusajs/medusa/core-flows"
 
 import {
-  EDITABLE_STATUSES,
+  SUBMITTABLE_STATUSES,
   MIN_DESCRIPTION,
   MIN_NIGHTLY_PRICE,
   PRODUCT_STATUS,
@@ -73,7 +73,7 @@ export const submitListingWorkflow = createWorkflow(
     const listing = loadListingStep({
       listing_id: input.listing_id,
       customer_id: input.customer_id,
-      statuses: EDITABLE_STATUSES,
+      statuses: SUBMITTABLE_STATUSES,
     })
 
     validateListingCompleteStep(listing)

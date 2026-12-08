@@ -8,6 +8,7 @@ import {
 import {
   createProductsWorkflow,
   createRemoteLinkStep,
+  updateCustomersWorkflow,
   useQueryGraphStep,
 } from "@medusajs/medusa/core-flows"
 
@@ -28,7 +29,9 @@ export type CreateListingInput = {
 
 // Starts a draft listing from the wizard's first step: a draft product with
 // one "Night" variant (priced later, no inventory: availability is separate),
-// the listing record, and links to the product and the host.
+// the listing record, and links to the product and the host. The host's
+// metadata gets has_listing: from the first draft on, their menu shows
+// "Your listings" and account settings show payouts.
 export const createListingWorkflow = createWorkflow(
   "create-listing",
   (input: CreateListingInput) => {
@@ -100,6 +103,21 @@ export const createListingWorkflow = createWorkflow(
       ]
       )
     )
+
+    const { data: hosts } = useQueryGraphStep({
+      entity: "customer",
+      fields: ["id", "metadata"],
+      filters: { id: input.customer_id },
+    }).config({ name: "get-host" })
+
+    updateCustomersWorkflow.runAsStep({
+      input: transform({ input, hosts }, ({ input, hosts }) => ({
+        selector: { id: input.customer_id },
+        update: {
+          metadata: { ...(hosts[0]?.metadata ?? {}), has_listing: true },
+        },
+      })),
+    })
 
     return new WorkflowResponse({ id: listing.id })
   }

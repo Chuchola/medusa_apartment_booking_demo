@@ -3,7 +3,7 @@
 
 export type AdminListing = {
   id: string
-  status: "draft" | "pending" | "published" | "rejected"
+  status: "draft" | "pending" | "published" | "rejected" | "closed"
   title: string
   description: string
   handle: string | null
@@ -87,6 +87,7 @@ export const STATUS_BADGE: Record<
   pending: { label: "Pending review", color: "orange" },
   published: { label: "Published", color: "green" },
   rejected: { label: "Rejected", color: "red" },
+  closed: { label: "Closed by host", color: "grey" },
 }
 
 export const hostName = (listing: AdminListing) =>

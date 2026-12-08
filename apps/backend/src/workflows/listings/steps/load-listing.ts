@@ -5,6 +5,7 @@ import {
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
 import {
+  LIVE_STATUSES,
   MAX_PHOTOS,
   type ListingPhoto,
   type ListingStatus,
@@ -59,6 +60,12 @@ export const loadListingStep = createStep(
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `A listing can have up to ${MAX_PHOTOS} photos`
+      )
+    }
+    if (input.photo_ids?.length === 0 && LIVE_STATUSES.includes(listing.status)) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        "A live listing needs at least one photo"
       )
     }
     const known = new Set(photos.map((photo) => photo.id))

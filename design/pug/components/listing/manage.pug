@@ -3,6 +3,7 @@
 -
   const LISTING_STATUS = {
     published: { label: "Published", tone: "success" },
+    pending: { label: "In review", tone: "info" },
     draft: { label: "Draft", tone: "neutral" },
     closed: { label: "Closed", tone: "muted" },
   }
@@ -18,6 +19,10 @@
       upcoming: "No upcoming stays", next: "Last stay: Sam R. · Oct 9–12",
       attention: { text: "1 request waiting", href: PAGES.inboxSales },
       occupancy: "18% booked in Nov", view: PAGES.stay,
+    },
+    {
+      id: "olympic-meadow", review: true, status: "pending", title: "Olympic Meadow Tent", location: "Port Angeles, Washington",
+      image: IMAGES.olympicMeadow, booking: "Request to book", price: "$190", submitted: "Nov 12",
     },
     {
       id: "sycamore-creek", draft: true, status: "draft", title: "Sycamore Creek A-Frame", location: "Big Sur, California",
@@ -46,9 +51,9 @@ mixin listingsSummary()
               +icon("arrowRight", "w-4 h-4")
 
 mixin listingsFilters()
-  - const counts = { all: MY_LISTINGS.length, published: MY_LISTINGS.filter((l) => l.status === "published").length, draft: MY_LISTINGS.filter((l) => l.status === "draft").length, closed: MY_LISTINGS.filter((l) => l.status === "closed").length }
+  - const counts = { all: MY_LISTINGS.length, published: MY_LISTINGS.filter((l) => l.status === "published").length, pending: MY_LISTINGS.filter((l) => l.status === "pending").length, draft: MY_LISTINGS.filter((l) => l.status === "draft").length, closed: MY_LISTINGS.filter((l) => l.status === "closed").length }
   div(role="group" aria-label="Filter listings" class="flex flex-wrap gap-gutter-xs")
-    each f, i in [["all", "All"], ["published", "Published"], ["draft", "Drafts"], ["closed", "Closed"]]
+    each f, i in [["all", "All"], ["published", "Published"], ["pending", "In review"], ["draft", "Drafts"], ["closed", "Closed"]]
       button(type="button" data-listing-filter=f[0] aria-pressed=(i === 0 ? "true" : "false") class=`${CHIP.base} ${CHIP.off} aria-[pressed=true]:bg-primary aria-[pressed=true]:border-primary aria-[pressed=true]:text-on-primary`)
         span= f[1]
         span(data-filter-count=f[0] class="tabular-nums opacity-70")= counts[f[0]]
@@ -60,10 +65,29 @@ mixin statusBadge(l)
 mixin listingRow(l)
   li(data-listing=l.id data-status=l.status class=`group/listing ${CARD} overflow-hidden grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)]`)
     div(class="relative aspect-[16/10] sm:aspect-auto sm:min-h-full bg-surface-container")
-      img(src=(l.draft ? l.image : l.stay.image) alt="" class="absolute inset-0 w-full h-full object-cover group-data-[status=closed]/listing:grayscale group-data-[status=draft]/listing:opacity-60")
+      img(src=(l.stay ? l.stay.image : l.image) alt="" class="absolute inset-0 w-full h-full object-cover group-data-[status=closed]/listing:grayscale group-data-[status=draft]/listing:opacity-60")
       span(class="absolute top-gutter-sm left-gutter-sm")
         +statusBadge(l)
-    if l.draft
+    if l.review
+      //- In review: the status lives on the card (no separate status page after submitting)
+      div(class="p-gutter-lg flex flex-col gap-gutter-md min-w-0")
+        div(class="flex flex-wrap items-start justify-between gap-gutter-md")
+          div(class="flex flex-col gap-gutter-xs min-w-0")
+            h3(class="text-title-lg text-on-surface")= l.title
+            p(class="text-body-sm text-on-surface-variant") #{l.location} · #{l.booking}
+          p(class="shrink-0 text-on-surface")
+            span(class="text-title-lg tabular-nums")= l.price
+            span(class="text-body-sm text-on-surface-variant")  / night
+        div(class="rounded-sm bg-primary-subtle text-primary p-gutter-sm flex items-start gap-gutter-sm")
+          +icon("clock", "w-5 h-5 shrink-0", 1.75)
+          div(class="flex flex-col gap-gutter-xs")
+            p(class="text-label-lg") In review since #{l.submitted}
+            p(class="text-body-sm text-on-surface-variant") Our team checks every new listing before it goes live, usually within one business day. If something needs a change, you'll see our note here.
+        //- Locked while in review: it can only be deleted (withdrawn)
+        div(class="flex flex-wrap items-center gap-gutter-sm mt-auto")
+          span(class="sm:ml-auto")
+            +listingDelete("Delete")
+    else if l.draft
       div(class="p-gutter-lg flex flex-col gap-gutter-md")
         div(class="flex flex-col gap-gutter-xs")
           h3(class="text-title-lg text-on-surface")= l.title
@@ -77,7 +101,7 @@ mixin listingRow(l)
         p(class="text-body-sm text-on-surface-variant") Only you can see drafts. Finish the steps to publish it.
         div(class="flex flex-wrap gap-gutter-sm mt-auto")
           a(href=PAGES.newListing class=BTN.primary) Continue editing
-          button(type="button" data-listing-delete class=`${BTN.ghost} !text-error`) Delete draft
+          +listingDelete("Delete draft")
     else
       div(class="p-gutter-lg flex flex-col gap-gutter-md min-w-0")
         div(class="flex flex-wrap items-start justify-between gap-gutter-md")
@@ -110,7 +134,21 @@ mixin listingRow(l)
             +icon("calendar", "w-4 h-4", 1.75)
             span Availability
           a(href=l.view class=BTN.ghost) View
-          button(type="button" data-listing-toggle class=`${BTN.ghost} sm:ml-auto`) Close listing
+          button(type="button" data-listing-toggle class=BTN.ghost) Close listing
+          span(class="sm:ml-auto")
+            +listingDelete("Delete")
+
+//- Delete with an inline confirmation (deleting can't be undone)
+mixin listingDelete(label)
+  span(data-delete-box class="inline-flex flex-wrap items-center gap-gutter-sm")
+    button(type="button" data-listing-delete-ask class=`${BTN.ghost} !text-error`)
+      +icon("trash", "w-4 h-4", 1.75)
+      span= label
+    //- Toggled with the "hidden" class: display utilities beat the hidden attribute
+    span(data-delete-confirm class="hidden flex-wrap items-center gap-gutter-sm")
+      span(class="text-body-sm text-on-surface-variant") Delete for good?
+      button(type="button" data-listing-delete class=`${BTN.ghost} !text-error`) Delete
+      button(type="button" data-listing-delete-keep class=BTN.ghost) Keep it
 
 mixin listingsEmpty()
   div(class=`${CARD} p-section flex flex-col items-center gap-gutter-md text-center`)
@@ -131,7 +169,7 @@ mixin listingsScript()
       var active = "all"
       function counts() {
         var items = [].slice.call(root.querySelectorAll("[data-listing]"))
-        ;["all", "published", "draft", "closed"].forEach(function (k) {
+        ;["all", "published", "pending", "draft", "closed"].forEach(function (k) {
           var n = items.filter(function (li) { return k === "all" || li.dataset.status === k }).length
           var el = document.querySelector('[data-filter-count="' + k + '"]')
           if (el) el.textContent = n
@@ -156,6 +194,14 @@ mixin listingsScript()
           li.querySelector("[data-closed-note]").hidden = next !== "closed"
           t.textContent = next === "closed" ? "Open listing" : "Close listing"
           return counts()
+        }
+        var ask = e.target.closest("[data-listing-delete-ask], [data-listing-delete-keep]")
+        if (ask) {
+          var box = ask.closest("[data-delete-box]"), asking = ask.hasAttribute("data-listing-delete-ask")
+          box.querySelector("[data-listing-delete-ask]").classList.toggle("hidden", asking)
+          box.querySelector("[data-delete-confirm]").classList.toggle("hidden", !asking)
+          box.querySelector("[data-delete-confirm]").classList.toggle("inline-flex", asking)
+          return
         }
         var d = e.target.closest("[data-listing-delete]")
         if (d) { d.closest("[data-listing]").remove(); counts() }

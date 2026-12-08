@@ -6,12 +6,25 @@ export const LISTING_STATUSES = [
   "pending",
   "published",
   "rejected",
+  // Hidden by the host: out of search and not bookable; reopening publishes it again
+  "closed",
 ] as const
 export type ListingStatus = (typeof LISTING_STATUSES)[number]
 
-// The host may change these; pending and published listings are locked until
-// editing published listings is designed
-export const EDITABLE_STATUSES: ListingStatus[] = ["draft", "rejected"]
+// The host may change these. A listing in review is locked until it is
+// reviewed. Changes to a published or closed listing apply right away.
+export const EDITABLE_STATUSES: ListingStatus[] = [
+  "draft",
+  "rejected",
+  "published",
+  "closed",
+]
+
+// Live listings (in search, or hidden by the host) must stay complete
+export const LIVE_STATUSES: ListingStatus[] = ["published", "closed"]
+
+// These can be sent to moderation
+export const SUBMITTABLE_STATUSES: ListingStatus[] = ["draft", "rejected"]
 
 // Product status for each listing status
 export const PRODUCT_STATUS: Record<ListingStatus, string> = {
@@ -19,6 +32,7 @@ export const PRODUCT_STATUS: Record<ListingStatus, string> = {
   pending: "proposed",
   published: "published",
   rejected: "rejected",
+  closed: "draft",
 }
 
 export const PROPERTY_TYPES = [

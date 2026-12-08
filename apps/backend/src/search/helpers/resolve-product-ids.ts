@@ -32,7 +32,10 @@ async function relatedProductIds(
     withDeleted,
   });
 
-  return (data as Record<string, any>[])
+  // A hard-deleted row (e.g. options removed with their product) comes back empty;
+  // its product is dropped from the index by its own product.deleted event
+  return (data as (Record<string, any> | null | undefined)[])
+    .filter((row): row is Record<string, any> => Boolean(row))
     .flatMap(pick)
     .filter((id): id is string => Boolean(id));
 }

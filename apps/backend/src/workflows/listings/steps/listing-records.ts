@@ -49,3 +49,20 @@ export const updateListingStep = createStep(
     await service.updateListings({ id: undo.id, ...undo.data })
   }
 )
+
+// Soft-deletes the listing record; compensation restores it
+export const deleteListingStep = createStep(
+  "delete-listing",
+  async (id: string, { container }) => {
+    const service: ListingModuleService = container.resolve(LISTING_MODULE)
+    await service.softDeleteListings(id)
+    return new StepResponse(id, id)
+  },
+  async (id, { container }) => {
+    if (!id) {
+      return
+    }
+    const service: ListingModuleService = container.resolve(LISTING_MODULE)
+    await service.restoreListings(id)
+  }
+)
