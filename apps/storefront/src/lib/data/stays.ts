@@ -60,3 +60,43 @@ export async function searchStays(
     next: { revalidate: 30 },
   })
 }
+
+// The host as a stay page shows them: no email, no last name
+export type StayHost = {
+  // "Elena V."
+  name: string
+  first_name: string
+  initials: string
+  avatar_url: string | null
+  member_since: number | null
+}
+
+// One stay as /store/stays/:handle returns it
+export type StayDetail = Stay & {
+  description: string
+  photos: string[]
+  cleaning_fee: number
+  check_in_time: string
+  check_out_time: string
+  cancellation_policy: "flexible" | "moderate" | "strict"
+  house_rules: string | null
+  host: StayHost | null
+  // Bookable nights ("YYYY-MM-DD") from today to the end of the booking window
+  available_nights: string[]
+}
+
+// A published stay by handle, or null when there is none
+export async function getStay(handle: string): Promise<StayDetail | null> {
+  return sdk.client
+    .fetch<{ stay: StayDetail }>(`/store/stays/${encodeURIComponent(handle)}`, {
+      method: "GET",
+      next: { revalidate: 30, tags: [`stay-${handle}`] },
+    })
+    .then(({ stay }) => stay)
+    .catch((error: { status?: number }) => {
+      if (error?.status === 404) {
+        return null
+      }
+      throw error
+    })
+}

@@ -1,8 +1,9 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 
 import {
   addDays,
+  addMonths,
   isBookable,
   nightState,
   todayIso,
@@ -278,4 +279,145 @@ export const searchStays = async (
     limit,
     offset,
   }
+}
+
+// One stay's page (the storefront's /stays/[handle]): the search fields plus
+// the description, every photo, fees, rules, the host's public profile and
+// the nights guests can book. Still no street address and no host email.
+
+const STAY_DETAIL_FIELDS = [
+  ...STAY_FIELDS,
+  "cleaning_fee",
+  "check_in_time",
+  "check_out_time",
+  "cancellation_policy",
+  "house_rules",
+  "customer.first_name",
+  "customer.last_name",
+  "customer.metadata",
+  "customer.created_at",
+]
+
+type StayDetailRecord = StayRecord & {
+  cleaning_fee: number | null
+  check_in_time: string
+  check_out_time: string
+  cancellation_policy: "flexible" | "moderate" | "strict"
+  house_rules: string | null
+  customer?: {
+    first_name: string | null
+    last_name: string | null
+    metadata: Record<string, unknown> | null
+    created_at?: string | Date
+  } | null
+}
+
+export type StayHost = {
+  // "Elena V."
+  name: string
+  first_name: string
+  initials: string
+  avatar_url: string | null
+  // Year the host joined
+  member_since: number | null
+}
+
+export type StayDetail = Stay & {
+  description: string
+  photos: string[]
+  cleaning_fee: number
+  check_in_time: string
+  check_out_time: string
+  cancellation_policy: "flexible" | "moderate" | "strict"
+  house_rules: string | null
+  host: StayHost | null
+  // Bookable nights from today to the end of the booking window, in order
+  available_nights: string[]
+}
+
+const publicHost = (
+  customer: StayDetailRecord["customer"]
+): StayHost | null => {
+  if (!customer) {
+    return null
+  }
+  const first = customer.first_name?.trim() || "Host"
+  const last = customer.last_name?.trim() ?? ""
+  const avatar = customer.metadata?.avatar_url
+  const joined = customer.created_at ? new Date(customer.created_at) : null
+  return {
+    name: last ? `${first} ${last[0]}.` : first,
+    first_name: first,
+    initials: `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase(),
+    avatar_url: typeof avatar === "string" && avatar ? avatar : null,
+    member_since:
+      joined && !Number.isNaN(joined.getTime()) ? joined.getUTCFullYear() : null,
+  }
+}
+
+// Every bookable night from today until the booking window closes
+export const availableNights = (rules: AvailabilityRules, today = todayIso()) => {
+  const nights: string[] = []
+  const end = addMonths(today, rules.booking_window_months)
+  for (let day = today; day < end; day = addDays(day, 1)) {
+    if (isBookable(nightState(day, rules, today))) {
+      nights.push(day)
+    }
+  }
+  return nights
+}
+
+// The stay page's data, or null unless the listing is published. Exported
+// for unit tests.
+export const toStayDetail = (
+  listing: StayDetailRecord,
+  today = todayIso()
+): StayDetail | null => {
+  if (listing.product?.status !== "published") {
+    return null
+  }
+  const stay = toStay(listing)
+  if (!stay) {
+    return null
+  }
+  return {
+    ...stay,
+    description: listing.product?.description ?? "",
+    photos: ((listing.photos ?? []) as ListingPhoto[]).map((p) => p.url),
+    cleaning_fee: Number(listing.cleaning_fee ?? 0),
+    check_in_time: listing.check_in_time,
+    check_out_time: listing.check_out_time,
+    cancellation_policy: listing.cancellation_policy,
+    house_rules: listing.house_rules,
+    host: publicHost(listing.customer),
+    available_nights: availableNights(rulesOf(listing), today),
+  }
+}
+
+// A published stay by its product handle; 404 otherwise
+export const getStay = async (scope: MedusaContainer, handle: string) => {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const notFound = () =>
+    new MedusaError(MedusaError.Types.NOT_FOUND, `Stay "${handle}" was not found`)
+
+  const { data: products } = await query.graph({
+    entity: "product",
+    fields: ["listing.id"],
+    filters: { handle, status: "published" },
+  })
+  const id = (products as { listing?: { id: string } | null }[])[0]?.listing?.id
+  if (!id) {
+    throw notFound()
+  }
+
+  const { data } = await query.graph({
+    entity: "listing",
+    fields: STAY_DETAIL_FIELDS,
+    filters: { id },
+  })
+  const stay = data[0] ? toStayDetail(data[0] as unknown as StayDetailRecord) : null
+  if (!stay) {
+    throw notFound()
+  }
+  return stay
 }

@@ -360,7 +360,7 @@ function ListedBody({
           </LocalizedClientLink>
         )}
         {status === "published" && listing.handle && (
-          <LocalizedClientLink href={`/products/${listing.handle}`} className={BTN.ghost}>
+          <LocalizedClientLink href={`${ROUTES.stays}/${listing.handle}`} className={BTN.ghost}>
             <Icon name="eye" className="w-4 h-4" strokeWidth={1.75} />
             <span>View</span>
           </LocalizedClientLink>

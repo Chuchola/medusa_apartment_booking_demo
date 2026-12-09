@@ -1,7 +1,7 @@
 import type { Stay } from "@lib/data/stays"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Icon from "@modules/layout/components/icon"
-import { BADGE, CARD } from "@modules/layout/site-map"
+import { BADGE, CARD, ROUTES } from "@modules/layout/site-map"
 
 import { money, TYPE_LABELS } from "../params"
 
@@ -55,7 +55,7 @@ export default function StayCard({ stay }: { stay: Stay }) {
         <div className="min-w-0">
           <h3 className="text-title-md text-on-surface">
             <LocalizedClientLink
-              href={`/products/${stay.handle}`}
+              href={`${ROUTES.stays}/${stay.handle}`}
               className="after:absolute after:inset-0 focus:outline-none"
             >
               {stay.title}

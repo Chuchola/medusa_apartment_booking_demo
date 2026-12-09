@@ -1,5 +1,6 @@
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { getStay } from "@lib/data/stays"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
@@ -105,6 +106,12 @@ const ProductMetaTags = ({
 
 export default async function ProductPage(props: Props) {
   const params = await props.params
+
+  // A listing's product: its page is the stay page
+  if (await getStay(params.handle)) {
+    redirect(`/${params.countryCode}/stays/${params.handle}`)
+  }
+
   const region = await getRegion(params.countryCode)
 
   if (!region) {

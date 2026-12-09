@@ -6,6 +6,8 @@ import type { IconName } from "@modules/layout/components/icon"
 export const ROUTES = {
   home: "/",
   search: "/search",
+  // Stay page: /stays/<product handle>
+  stays: "/stays",
   signIn: "/login",
   signUp: "/signup",
   resetPassword: "/reset-password",
