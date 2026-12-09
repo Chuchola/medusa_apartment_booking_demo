@@ -20,6 +20,10 @@ import {
   updateListingStep,
   type AvailabilityExceptionData,
 } from "./steps/listing-records"
+import { geocodeListingStep } from "./steps/geocode-listing"
+import type { ListingArea } from "../../modules/listing/geocode"
+
+const AREA_FIELDS = ["city", "province", "postal_code"] as const
 import { loadListingStep } from "./steps/load-listing"
 import { productImages, withoutUndefined } from "./utils"
 
@@ -100,13 +104,30 @@ export const updateListingWorkflow = createWorkflow(
         variantId: listing.product!.variants?.[0]?.id,
         price: price ?? null,
         removedFileIds,
+        // The area after the update, when the location step changed it
+        area: AREA_FIELDS.some((key) => key in fields)
+          ? (Object.fromEntries(
+              AREA_FIELDS.map((key) => [
+                key,
+                (key in fields ? fields[key] : listing[key]) ?? null,
+              ])
+            ) as ListingArea)
+          : null,
       }
     })
 
-    updateListingStep(
+    // The map pin follows the location
+    const coordinates = geocodeListingStep(
       transform({ input, plan }, ({ input, plan }) => ({
+        listing_id: input.listing_id,
+        area: plan.area,
+      }))
+    )
+
+    updateListingStep(
+      transform({ input, plan, coordinates }, ({ input, plan, coordinates }) => ({
         id: input.listing_id,
-        data: plan.listing,
+        data: { ...plan.listing, ...coordinates },
       }))
     )
 

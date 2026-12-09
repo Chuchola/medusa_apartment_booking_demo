@@ -5,7 +5,7 @@ import type { IconName } from "@modules/layout/components/icon"
 
 export const ROUTES = {
   home: "/",
-  search: "/store",
+  search: "/search",
   signIn: "/login",
   signUp: "/signup",
   resetPassword: "/reset-password",
@@ -75,10 +75,10 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
   {
     title: "Destinations",
     links: [
-      { label: "Big Sur & Lake Tahoe", href: ROUTES.search },
-      { label: "Sedona Red Rocks", href: ROUTES.search },
-      { label: "Blue Ridge & Asheville", href: ROUTES.search },
-      { label: "Hudson Valley", href: ROUTES.search },
+      { label: "Big Sur & Lake Tahoe", href: `${ROUTES.search}?q=California` },
+      { label: "Sedona Red Rocks", href: `${ROUTES.search}?q=Sedona` },
+      { label: "Blue Ridge & Asheville", href: `${ROUTES.search}?q=Asheville` },
+      { label: "Hudson Valley", href: `${ROUTES.search}?q=Hudson+Valley` },
     ],
   },
   {

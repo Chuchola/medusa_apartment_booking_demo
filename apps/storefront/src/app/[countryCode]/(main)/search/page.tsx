@@ -1,72 +1,45 @@
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
 
-import { listProducts } from "@lib/data/products"
-import { getRegion } from "@lib/data/regions"
-import ProductPreview from "@modules/products/components/product-preview"
-import SearchForm from "@modules/search/components/search-form"
-
-const RESULT_LIMIT = 24
+import { searchStays } from "@lib/data/stays"
+import Pagination from "@modules/search/components/pagination"
+import SearchView from "@modules/search/components/search-view"
+import StayCard from "@modules/search/components/stay-card"
+import { parseSearch, toApiParams } from "@modules/search/params"
 
 type Props = {
   params: Promise<{ countryCode: string }>
-  searchParams: Promise<{ q?: string | string[] }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-const getQuery = (q?: string | string[]) =>
-  (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 200) ?? ""
-
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const query = getQuery((await props.searchParams).q)
+  const { q } = parseSearch(await props.searchParams)
   return {
-    title: query ? `Search results for "${query}"` : "Search",
+    title: q ? `Stays for "${q}"` : "Countryside cottages & glampings",
     robots: { index: false, follow: true },
   }
 }
 
+// Search results (design/04_search_results_page) with a MapLibre map
 export default async function SearchPage(props: Props) {
-  const { countryCode } = await props.params
-  const query = getQuery((await props.searchParams).q)
-
-  const region = await getRegion(countryCode)
-  if (!region) {
-    notFound()
-  }
-
-  const { response } = query
-    ? await listProducts({
-        countryCode,
-        queryParams: { q: query, limit: RESULT_LIMIT },
-      })
-    : { response: { products: [], count: 0 } }
+  const state = parseSearch(await props.searchParams)
+  const { stays, count } = await searchStays(toApiParams(state))
 
   return (
-    <div className="content-container py-6" data-testid="search-container">
-      <h1 className="text-2xl-semi mb-6">
-        {query ? `Search results for "${query}"` : "Search"}
-      </h1>
-      <SearchForm countryCode={countryCode} defaultValue={query} className="mb-8 max-w-xl" />
-      {query && (
-        <p className="text-small-regular text-ui-fg-subtle mb-6">
-          {response.count} {response.count === 1 ? "product" : "products"} found
-        </p>
-      )}
-      {query && response.products.length === 0 ? (
-        <p className="text-ui-fg-subtle">
-          No products match your search. Try a different keyword.
-        </p>
-      ) : (
+    <div data-testid="search-container">
+      <SearchView state={state} count={count} stays={stays}>
+        {/* Map on: one card column at lg (map takes 440px), two from xl */}
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 lg:group-data-[map=off]/results:grid-cols-3 gap-gutter-lg items-stretch"
           data-testid="search-results"
         >
-          {response.products.map((product) => (
-            <li key={product.id}>
-              <ProductPreview product={product} region={region} />
+          {stays.map((stay) => (
+            <li key={stay.id}>
+              <StayCard stay={stay} />
             </li>
           ))}
         </ul>
-      )}
+        <Pagination state={state} count={count} />
+      </SearchView>
     </div>
   )
 }

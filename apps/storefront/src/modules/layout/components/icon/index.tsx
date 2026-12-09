@@ -125,6 +125,16 @@ const ICONS = {
   upload: ["M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"],
   arrowLeft: ["M7 16l-4-4m0 0l4-4m-4 4h18"],
   chevronLeft: ["M15 19l-7-7 7-7"],
+  adjustments: [
+    "M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4",
+  ],
+  map: [
+    "M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7",
+  ],
+  list: ["M4 6h16M4 10h16M4 14h16M4 18h16"],
+  expand: [
+    "M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4",
+  ],
 } as const
 
 export type IconName = keyof typeof ICONS

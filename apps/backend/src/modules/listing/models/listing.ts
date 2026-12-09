@@ -24,6 +24,10 @@ const Listing = model
     city: model.text().nullable(),
     province: model.text().nullable(),
     postal_code: model.text().nullable(),
+    // Map pin: the approximate spot of city, state and ZIP (never the street),
+    // set when the location is saved; null until then or if lookup failed
+    latitude: model.float().nullable(),
+    longitude: model.float().nullable(),
 
     // Amenities: labels, e.g. ["Hot tub", "Wi-Fi"]
     amenities: model.json().nullable(),

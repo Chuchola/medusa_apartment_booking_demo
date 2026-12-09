@@ -15,6 +15,7 @@ import {
   StoreCreateListing,
   StoreUpdateListing,
 } from './store/listings/validators'
+import { StoreGetStaysParams } from './store/stays/validators'
 
 import { z } from '@medusajs/framework/zod'
 
@@ -47,6 +48,12 @@ export default defineMiddlewares({
       method: ['DELETE'],
       matcher: '/store/customers/me/avatar',
       middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    // Public stay search (published listings only)
+    {
+      method: ['GET'],
+      matcher: '/store/stays',
+      middlewares: [validateAndTransformQuery(StoreGetStaysParams, {})],
     },
     // Listings: every signed-in customer can host
     {
