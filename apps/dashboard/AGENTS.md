@@ -40,6 +40,15 @@ Mark new deviations in code with a `// @dtc:` comment and list them here.
 - `src/routes/orders/order-detail/components/order-summary-section/order-summary-section.tsx`:
   `AdminReservation` imported from `@medusajs/types` instead of `@medusajs/types/src/http`.
 - `.prettierrc`: upstream root config with the Tailwind plugin for every file.
+- `src/routes/products/product-edit/components/edit-product-form/edit-product-form.tsx`: changing a
+  host's listing (`metadata.is_listing`) to Rejected asks for a reason, sent as
+  `additional_data.review_note` (saved by `apps/backend/src/workflows/hooks/listing-review-note.ts`);
+  keys `products.edit.rejectionReason*` in `en.json`, `uk.json` and `$schema.json`.
+- `src/routes/products/product-detail/product-detail.tsx`: a host's listing (`metadata.is_listing`)
+  hides the Options, Variants, Metadata, JSON, Sales Channels, Shipping configuration, Organize
+  and Attributes sections.
+- `src/i18n/translations/en.json`, `uk.json`: product status `proposed` reads "In review" /
+  "На модерації" (a host's listing waiting for moderation).
 
 ## Commands
 

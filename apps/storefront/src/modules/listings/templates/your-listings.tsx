@@ -5,9 +5,10 @@ import { useState, useTransition } from "react"
 import {
   closeListing,
   deleteListing,
-  openListing,
+  submitListing,
   type Listing,
 } from "@lib/data/listings"
+import ConfirmDialog from "@modules/common/components/confirm-dialog"
 import { FormAlert } from "@modules/common/components/form"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Icon from "@modules/layout/components/icon"
@@ -19,22 +20,21 @@ import { BOOKING_MODES, CANCEL_POLICIES, LISTING_STEPS } from "../data"
 // listings with their status and actions. Bookings, requests and payouts are not
 // built yet, so the design's summary tiles and per-listing booking stats are left out;
 // the tiles show the listing's own facts instead. Actions: edit (any status but in
-// review), close / open (published / closed) and delete (any status). Availability is
-// not built yet.
+// review), close (published: it becomes a draft, and opening it again goes through
+// review) and delete (any status). Availability is not built yet.
 
 type Status = Listing["status"]
-type Filter = "all" | "published" | "review" | "drafts" | "closed"
+type Filter = "all" | "published" | "review" | "drafts"
 
 const STATUS: Record<Status, { label: string; badge: string; filter: Filter }> = {
   published: { label: "Published", badge: BADGE.success, filter: "published" },
-  pending: { label: "In review", badge: BADGE.info, filter: "review" },
+  proposed: { label: "In review", badge: BADGE.info, filter: "review" },
   draft: { label: "Draft", badge: BADGE.neutral, filter: "drafts" },
   rejected: {
     label: "Needs changes",
     badge: "bg-error-container text-error-on-container",
     filter: "drafts",
   },
-  closed: { label: "Closed", badge: BADGE.muted, filter: "closed" },
 }
 
 const FILTERS: [Filter, string][] = [
@@ -42,7 +42,6 @@ const FILTERS: [Filter, string][] = [
   ["published", "Published"],
   ["review", "In review"],
   ["drafts", "Drafts"],
-  ["closed", "Closed"],
 ]
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
@@ -66,11 +65,7 @@ function StatusBadge({ status }: { status: Status }) {
 function Cover({ listing }: { listing: Listing }) {
   const cover = listing.photos[0]?.url
   const faded =
-    listing.status === "closed"
-      ? "grayscale"
-      : listing.status === "draft" || listing.status === "rejected"
-        ? "opacity-60"
-        : ""
+    listing.status === "draft" || listing.status === "rejected" ? "opacity-60" : ""
 
   return (
     <div className="relative aspect-[16/10] sm:aspect-auto sm:min-h-full bg-surface-container">
@@ -108,10 +103,12 @@ function Title({ listing, meta }: { listing: Listing; meta: string }) {
 function DraftBody({
   listing,
   busy,
+  onSubmit,
   onDelete,
 }: {
   listing: Listing
   busy: boolean
+  onSubmit: () => void
   onDelete: () => void
 }) {
   const rejected = listing.status === "rejected"
@@ -157,20 +154,42 @@ function DraftBody({
       <p className="text-body-sm text-on-surface-variant">
         {rejected
           ? "Fix what our team noted and send it for review again."
-          : "Only you can see drafts. Finish the steps to publish it."}
+          : next
+            ? "Only you can see drafts. Finish the steps to publish it."
+            : "Only you can see drafts. Send it for review to publish it."}
       </p>
 
       <div className="flex flex-wrap items-center gap-gutter-sm mt-auto">
-        <LocalizedClientLink href={editHref(listing)} className={BTN.primary}>
-          {rejected ? "Fix and resubmit" : "Continue editing"}
-        </LocalizedClientLink>
+        {/* A complete draft goes to review from here, no need to walk the wizard */}
+        {!rejected && !next ? (
+          <>
+            <button
+              type="button"
+              onClick={onSubmit}
+              disabled={busy}
+              aria-busy={busy}
+              className={`${BTN.primary} disabled:opacity-50`}
+              data-testid="listing-submit"
+            >
+              <Icon name="send" className="w-4 h-4" />
+              <span>{busy ? "Sending…" : "Submit for review"}</span>
+            </button>
+            <LocalizedClientLink href={editHref(listing)} className={BTN.ghost}>
+              Edit listing
+            </LocalizedClientLink>
+          </>
+        ) : (
+          <LocalizedClientLink href={editHref(listing)} className={BTN.primary}>
+            {rejected ? "Fix and resubmit" : "Continue editing"}
+          </LocalizedClientLink>
+        )}
         <DeleteAction busy={busy} onDelete={onDelete} draft={!rejected} />
       </div>
     </div>
   )
 }
 
-// Delete with an inline "are you sure" step; deleting can't be undone
+// Delete after a warning dialog: deleting can't be undone
 function DeleteAction({
   busy,
   onDelete,
@@ -182,52 +201,91 @@ function DeleteAction({
 }) {
   const [confirming, setConfirming] = useState(false)
 
-  if (!confirming) {
-    return (
+  return (
+    <>
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className={`${BTN.ghost} !text-error`}
+        disabled={busy}
+        className={`${BTN.ghost} !text-error disabled:opacity-50`}
       >
         <Icon name="trash" className="w-4 h-4" strokeWidth={1.75} />
         <span>{draft ? "Delete draft" : "Delete"}</span>
       </button>
-    )
-  }
-
-  return (
-    <span className="flex flex-wrap items-center gap-gutter-sm">
-      <span className="text-body-sm text-on-surface-variant">
-        {draft
-          ? "Delete this draft and its photos?"
-          : "Delete this listing for good? It leaves search, and its photos are removed."}
-      </span>
-      <button
-        type="button"
-        onClick={onDelete}
-        disabled={busy}
-        aria-busy={busy}
-        className={`${BTN.ghost} !text-error disabled:opacity-50`}
+      <ConfirmDialog
+        open={confirming}
+        danger
+        title={draft ? "Delete this draft?" : "Delete this listing?"}
+        confirmLabel={draft ? "Delete draft" : "Delete listing"}
+        cancelLabel="Keep it"
+        onConfirm={() => {
+          setConfirming(false)
+          onDelete()
+        }}
+        onCancel={() => setConfirming(false)}
+        data-testid="delete-listing-confirm"
       >
-        Delete
-      </button>
-      <button type="button" onClick={() => setConfirming(false)} className={BTN.ghost}>
-        Keep it
-      </button>
-    </span>
+        <p>
+          {draft
+            ? "The draft and its photos are removed."
+            : "It leaves search and can't be booked, and its photos are removed."}
+        </p>
+        <p className="mt-gutter-sm">This can&apos;t be undone.</p>
+      </ConfirmDialog>
+    </>
   )
 }
 
-// Published, closed or in review: the listing's facts and its actions
+// Close after a confirmation dialog: a closed listing is a draft again, so it
+// goes back through review before it can be booked
+function CloseAction({ busy, onClose }: { busy: boolean; onClose: () => void }) {
+  const [confirming, setConfirming] = useState(false)
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        disabled={busy}
+        aria-busy={busy}
+        className={`${BTN.ghost} disabled:opacity-50`}
+      >
+        Close listing
+      </button>
+      <ConfirmDialog
+        open={confirming}
+        title="Close this listing?"
+        confirmLabel="Close listing"
+        cancelLabel="Keep it open"
+        onConfirm={() => {
+          setConfirming(false)
+          onClose()
+        }}
+        onCancel={() => setConfirming(false)}
+        data-testid="close-listing-confirm"
+      >
+        <p>
+          It leaves search and can&apos;t be booked. Confirmed stays still happen.
+        </p>
+        <p className="mt-gutter-sm">
+          To open it again you&apos;ll send it for review, and it goes live once our team
+          approves it.
+        </p>
+      </ConfirmDialog>
+    </>
+  )
+}
+
+// Published or in review: the listing's facts and its actions
 function ListedBody({
   listing,
   busy,
-  onToggle,
+  onClose,
   onDelete,
 }: {
   listing: Listing
   busy: boolean
-  onToggle: () => void
+  onClose: () => void
   onDelete: () => void
 }) {
   const { status } = listing
@@ -277,7 +335,7 @@ function ListedBody({
         ))}
       </dl>
 
-      {status === "pending" && (
+      {status === "proposed" && (
         <div className="rounded-sm bg-primary-subtle text-primary p-gutter-sm flex items-start gap-gutter-sm">
           <Icon name="clock" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
           <div className="flex flex-col gap-gutter-xs">
@@ -292,16 +350,10 @@ function ListedBody({
           </div>
         </div>
       )}
-      {status === "closed" && (
-        <p className="flex items-start gap-gutter-sm text-body-sm text-on-surface-variant">
-          <Icon name="info" className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
-          Closed: hidden from search and not bookable. Confirmed stays still happen.
-        </p>
-      )}
 
       <div className="flex flex-wrap items-center gap-gutter-sm mt-auto">
         {/* In review the listing is locked: only deleting (withdrawing) it is possible */}
-        {status !== "pending" && (
+        {status !== "proposed" && (
           <LocalizedClientLink href={editHref(listing)} className={BTN.secondary}>
             <Icon name="cog" className="w-4 h-4" strokeWidth={1.75} />
             <span>Edit listing</span>
@@ -313,17 +365,7 @@ function ListedBody({
             <span>View</span>
           </LocalizedClientLink>
         )}
-        {(status === "published" || status === "closed") && (
-          <button
-            type="button"
-            onClick={onToggle}
-            disabled={busy}
-            aria-busy={busy}
-            className={`${status === "closed" ? BTN.primary : BTN.ghost} disabled:opacity-50`}
-          >
-            {status === "closed" ? "Open listing" : "Close listing"}
-          </button>
-        )}
+        {status === "published" && <CloseAction busy={busy} onClose={onClose} />}
         <span className="sm:ml-auto">
           <DeleteAction busy={busy} onDelete={onDelete} />
         </span>
@@ -379,13 +421,25 @@ export default function YourListings({ listings: initial }: { listings: Listing[
     })
   }
 
-  const toggle = (l: Listing) => {
-    const close = l.status === "published"
+  const close = (l: Listing) => {
     let updated: Listing | undefined
     run(
       l.id,
       async () => {
-        const result = await (close ? closeListing(l.id) : openListing(l.id))
+        const result = await closeListing(l.id)
+        updated = result.listing
+        return result
+      },
+      () => setListings((all) => all.map((x) => (x.id === l.id && updated ? updated : x)))
+    )
+  }
+
+  const submit = (l: Listing) => {
+    let updated: Listing | undefined
+    run(
+      l.id,
+      async () => {
+        const result = await submitListing(l.id)
         updated = result.listing
         return result
       },
@@ -437,12 +491,17 @@ export default function YourListings({ listings: initial }: { listings: Listing[
               >
                 <Cover listing={l} />
                 {draft ? (
-                  <DraftBody listing={l} busy={busyId === l.id} onDelete={() => remove(l)} />
+                  <DraftBody
+                    listing={l}
+                    busy={busyId === l.id}
+                    onSubmit={() => submit(l)}
+                    onDelete={() => remove(l)}
+                  />
                 ) : (
                   <ListedBody
                     listing={l}
                     busy={busyId === l.id}
-                    onToggle={() => toggle(l)}
+                    onClose={() => close(l)}
                     onDelete={() => remove(l)}
                   />
                 )}

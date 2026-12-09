@@ -16,6 +16,9 @@ import {
   StoreUpdateListing,
 } from './store/listings/validators'
 
+import { z } from '@medusajs/framework/zod'
+
+import { requireReviewNote } from './utils/require-review-note'
 import { StoreUpdateCustomerAvatar } from './store/customers/me/avatar/validators'
 import { StoreUpdateCustomerPassword } from './store/customers/me/password/validators'
 
@@ -77,6 +80,16 @@ export default defineMiddlewares({
       method: ['POST'],
       matcher: '/admin/listings/:id/review',
       middlewares: [validateAndTransformBody(AdminReviewListing)],
+    },
+    // Rejecting a listing's product on the product form takes a reason for the
+    // host (src/workflows/hooks/listing-review-note.ts saves it)
+    {
+      method: ['POST'],
+      matcher: '/admin/products/:id',
+      additionalDataValidator: {
+        review_note: z.string().trim().max(1000).nullish(),
+      },
+      middlewares: [requireReviewNote],
     },
     // The product index declares filterable `status` and `sales_channel_ids`, so
     // the route narrows it to published products in the key's sales channels.

@@ -5,12 +5,11 @@ import {
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
 import {
-  LIVE_STATUSES,
   MAX_PHOTOS,
   type ListingPhoto,
   type ListingStatus,
 } from "../../../modules/listing/constants"
-import { LISTING_FIELDS, type ListingRecord } from "../utils"
+import { LISTING_FIELDS, listingStatus, type ListingRecord } from "../utils"
 
 export type LoadListingStepInput = {
   listing_id: string
@@ -48,10 +47,11 @@ export const loadListingStep = createStep(
       )
     }
 
-    if (input.statuses && !input.statuses.includes(listing.status)) {
+    const status = listingStatus(listing)
+    if (input.statuses && !input.statuses.includes(status)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        `A ${listing.status} listing can't be changed this way`
+        `A ${status} listing can't be changed this way`
       )
     }
 
@@ -62,7 +62,7 @@ export const loadListingStep = createStep(
         `A listing can have up to ${MAX_PHOTOS} photos`
       )
     }
-    if (input.photo_ids?.length === 0 && LIVE_STATUSES.includes(listing.status)) {
+    if (input.photo_ids?.length === 0 && status === "published") {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         "A live listing needs at least one photo"

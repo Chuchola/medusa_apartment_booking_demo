@@ -15,7 +15,6 @@ import {
   SUBMITTABLE_STATUSES,
   MIN_DESCRIPTION,
   MIN_NIGHTLY_PRICE,
-  PRODUCT_STATUS,
 } from "../../modules/listing/constants"
 import { updateListingStep } from "./steps/listing-records"
 import { loadListingStep } from "./steps/load-listing"
@@ -65,7 +64,7 @@ export type SubmitListingInput = {
 }
 
 // Sends a complete draft (or a fixed rejected listing) to moderation: the
-// listing becomes pending, its product proposed. The host's metadata gets
+// product becomes proposed. The host's metadata gets
 // has_listing, which shows payouts in account settings.
 export const submitListingWorkflow = createWorkflow(
   "submit-listing",
@@ -82,7 +81,6 @@ export const submitListingWorkflow = createWorkflow(
       transform({ input }, ({ input }) => ({
         id: input.listing_id,
         data: {
-          status: "pending",
           submitted_at: new Date(),
           reviewed_at: null,
           review_note: null,
@@ -93,7 +91,7 @@ export const submitListingWorkflow = createWorkflow(
     updateProductsWorkflow.runAsStep({
       input: transform({ listing }, ({ listing }) => ({
         selector: { id: listing.product!.id },
-        update: { status: PRODUCT_STATUS.pending as never },
+        update: { status: "proposed" as never },
       })),
     })
 

@@ -30,7 +30,7 @@ export default async function NewListingPage(props: {
     notFound()
   }
   // A listing in review is locked until our team reviews it: its status is on its card
-  if (listing?.status === "pending") {
+  if (listing?.status === "proposed") {
     redirect(`/${countryCode}${ROUTES.listings}`)
   }
 

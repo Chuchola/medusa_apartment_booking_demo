@@ -1791,9 +1791,25 @@
             },
             "successToast": {
               "type": "string"
+            },
+            "rejectionReason": {
+              "type": "string"
+            },
+            "rejectionReasonHint": {
+              "type": "string"
+            },
+            "rejectionReasonRequired": {
+              "type": "string"
             }
           },
-          "required": ["header", "description", "successToast"],
+          "required": [
+            "header",
+            "description",
+            "successToast",
+            "rejectionReason",
+            "rejectionReasonHint",
+            "rejectionReasonRequired"
+          ],
           "additionalProperties": false
         },
         "create": {

@@ -6,10 +6,7 @@ import {
   generateJwtToken,
   Modules,
 } from "@medusajs/framework/utils"
-import {
-  medusaIntegrationTestRunner,
-  TestEventUtils,
-} from "@medusajs/test-utils"
+import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 jest.setTimeout(120 * 1000)
 
@@ -181,7 +178,7 @@ medusaIntegrationTestRunner({
         expect(product.thumbnail).toEqual(saved.data.listing.photos[0].url)
 
         const submitted = await api.post(`/store/listings/${id}/submit`, {}, host)
-        expect(submitted.data.listing.status).toEqual("pending")
+        expect(submitted.data.listing.status).toEqual("proposed")
         expect(submitted.data.listing.submitted_at).toBeTruthy()
         expect((await productOf(saved.data.listing.product_id)).status).toEqual(
           "proposed"
@@ -285,20 +282,24 @@ medusaIntegrationTestRunner({
         return id
       }
 
-      it("closes a published listing and opens it again", async () => {
+      it("closes a published listing into a draft that goes back through review", async () => {
         const id = await publish()
 
         const closed = await api.post(`/store/listings/${id}/close`, {}, host)
-        expect(closed.data.listing.status).toEqual("closed")
+        expect(closed.data.listing.status).toEqual("draft")
         expect((await productOf(closed.data.listing.product_id)).status).toEqual(
           "draft"
         )
 
-        const opened = await api.post(`/store/listings/${id}/open`, {}, host)
-        expect(opened.data.listing.status).toEqual("published")
-        expect((await productOf(opened.data.listing.product_id)).status).toEqual(
-          "published"
+        const resubmitted = await api.post(`/store/listings/${id}/submit`, {}, host)
+        expect(resubmitted.data.listing.status).toEqual("proposed")
+
+        const approved = await api.post(
+          `/admin/listings/${id}/review`,
+          { decision: "approve" },
+          admin
         )
+        expect(approved.data.listing.status).toEqual("published")
       })
 
       it("only closes published listings, and only the host's", async () => {
@@ -376,19 +377,39 @@ medusaIntegrationTestRunner({
     })
 
     describe("moderation", () => {
-      it("lists pending listings with their host", async () => {
+      it("lists listings in review with their host", async () => {
         const id = await createComplete()
         await api.post(`/store/listings/${id}/submit`, {}, host)
         await api.post("/store/listings", DETAILS, host)
 
-        const res = await api.get("/admin/listings?status=pending", admin)
+        const res = await api.get("/admin/listings?status=proposed", admin)
         expect(res.data.count).toEqual(1)
         expect(res.data.listings[0]).toEqual(
           expect.objectContaining({
             id,
-            status: "pending",
+            status: "proposed",
             host: expect.objectContaining({ email: "host@example.com" }),
           })
+        )
+      })
+
+      it("finds the listing of a product", async () => {
+        const id = await createComplete()
+        const submitted = await api.post(`/store/listings/${id}/submit`, {}, host)
+        await api.post("/store/listings", DETAILS, host)
+
+        const res = await api.get(
+          `/admin/listings?product_id=${submitted.data.listing.product_id}`,
+          admin
+        )
+        expect(res.data.count).toEqual(1)
+        expect(res.data.listings[0]).toEqual(
+          expect.objectContaining({ id, status: "proposed" })
+        )
+
+        const none = await api.get("/admin/listings?product_id=prod_missing", admin)
+        expect(none.data).toEqual(
+          expect.objectContaining({ listings: [], count: 0 })
         )
       })
 
@@ -423,7 +444,7 @@ medusaIntegrationTestRunner({
           host
         )
         const resubmitted = await api.post(`/store/listings/${id}/submit`, {}, host)
-        expect(resubmitted.data.listing.status).toEqual("pending")
+        expect(resubmitted.data.listing.status).toEqual("proposed")
         expect(resubmitted.data.listing.review_note).toBeNull()
 
         const approved = await api.post(
@@ -442,28 +463,65 @@ medusaIntegrationTestRunner({
         expect(again.status).toEqual(400)
       })
 
-      it("follows a product status change made on the Products page", async () => {
+      it("has its product's status", async () => {
         const id = await createComplete()
         const submitted = await api.post(`/store/listings/${id}/submit`, {}, host)
         const productId = submitted.data.listing.product_id
-        const eventBus = getContainer().resolve(Modules.EVENT_BUS)
 
-        const publish = async (status: string) => {
-          const synced = TestEventUtils.waitSubscribersExecution(
-            "product.updated",
-            eventBus
-          )
+        const withStatus = async (status: string) => {
           await api.post(`/admin/products/${productId}`, { status }, admin)
-          await synced
           return (await api.get(`/store/listings/${id}`, host)).data.listing
         }
 
-        const published = await publish("published")
-        expect(published.status).toEqual("published")
-        expect(published.reviewed_at).toBeTruthy()
+        expect((await withStatus("published")).status).toEqual("published")
+        // Unpublished by an admin: a draft, back in the store only after review
+        expect((await withStatus("draft")).status).toEqual("draft")
+        const reopen = await api.post(`/store/listings/${id}/submit`, {}, host)
+        expect(reopen.data.listing.status).toEqual("proposed")
+      })
 
-        // Unpublishing a live listing hides it
-        expect((await publish("draft")).status).toEqual("closed")
+      it("takes a reason when the product form rejects a listing", async () => {
+        const id = await createComplete()
+        const submitted = await api.post(`/store/listings/${id}/submit`, {}, host)
+        const productId = submitted.data.listing.product_id
+
+        const noReason = await api
+          .post(`/admin/products/${productId}`, { status: "rejected" }, admin)
+          .catch(failed)
+        expect(noReason.status).toEqual(400)
+        expect((await productOf(productId)).status).toEqual("proposed")
+
+        await api.post(
+          `/admin/products/${productId}`,
+          { status: "rejected", additional_data: { review_note: "Add a bedroom photo." } },
+          admin
+        )
+        const rejected = (await api.get(`/store/listings/${id}`, host)).data.listing
+        expect(rejected).toEqual(
+          expect.objectContaining({
+            status: "rejected",
+            review_note: "Add a bedroom photo.",
+            reviewed_at: expect.any(String),
+          })
+        )
+
+        // Saving the form again doesn't ask for a new reason
+        const again = await api.post(
+          `/admin/products/${productId}`,
+          { status: "rejected", title: "Cedar Ridge" },
+          admin
+        )
+        expect(again.status).toEqual(200)
+
+        // The host fixes it; publishing on the form clears the note
+        await api.post(`/store/listings/${id}/submit`, {}, host)
+        await api.post(`/admin/products/${productId}`, { status: "published" }, admin)
+        const published = (await api.get(`/store/listings/${id}`, host)).data.listing
+        expect(published.status).toEqual("published")
+        expect(published.review_note).toBeNull()
+        expect(new Date(published.reviewed_at).getTime()).toBeGreaterThan(
+          new Date(published.submitted_at).getTime()
+        )
       })
 
       it("is not open to customers", async () => {

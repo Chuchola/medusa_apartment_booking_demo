@@ -473,7 +473,10 @@
     "edit": {
       "header": "Редагувати продукт",
       "description": "Редагуйте деталі продукту.",
-      "successToast": "Продукт {{title}} успішно оновлений."
+      "successToast": "Продукт {{title}} успішно оновлений.",
+      "rejectionReason": "Причина відхилення",
+      "rejectionReasonHint": "Хост побачить цю нотатку, зможе виправити лістинг і знову подати його на модерацію.",
+      "rejectionReasonRequired": "Напишіть хосту, що виправити."
     },
     "create": {
       "title": "Створити продукт",
@@ -629,7 +632,7 @@
     "productStatus": {
       "draft": "Чернетка",
       "published": "Опубліковано",
-      "proposed": "Запропоновано",
+      "proposed": "На модерації",
       "rejected": "Відхилено"
     },
     "columns": {

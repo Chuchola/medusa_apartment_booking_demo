@@ -8,7 +8,8 @@ import { getAuthHeaders, getCacheTag } from "./cookies"
 // A host's listing as /store/listings returns it (apps/backend/src/workflows/listings/utils.ts)
 export type Listing = {
   id: string
-  status: "draft" | "pending" | "published" | "rejected" | "closed"
+  // The product's status: a closed listing is a draft again
+  status: "draft" | "proposed" | "published" | "rejected"
   title: string
   description: string
   handle: string | null
@@ -96,14 +97,10 @@ export async function listListings(): Promise<Listing[]> {
     .then(({ listings }) => listings)
 }
 
-// Hides a published listing from search and booking; confirmed stays still happen
+// Hides a published listing from search and booking; confirmed stays still
+// happen. It becomes a draft: to open it again the host submits it for review.
 export async function closeListing(id: string): Promise<ListingResult> {
   return send(`/store/listings/${id}/close`, {})
-}
-
-// Publishes a closed listing again
-export async function openListing(id: string): Promise<ListingResult> {
-  return send(`/store/listings/${id}/open`, {})
 }
 
 // Deletes a draft with its photos

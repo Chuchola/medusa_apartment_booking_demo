@@ -5,7 +5,6 @@ import {
 } from "@medusajs/framework/workflows-sdk"
 import { updateProductsWorkflow } from "@medusajs/medusa/core-flows"
 
-import { PRODUCT_STATUS } from "../../modules/listing/constants"
 import { updateListingStep } from "./steps/listing-records"
 import { loadListingStep } from "./steps/load-listing"
 
@@ -18,13 +17,13 @@ export type ReviewListingInput = {
 
 // Moderation by an admin user: approving publishes the listing (its product
 // shows in search and on the store), rejecting sends it back to the host
-// with a note. Only pending listings can be reviewed.
+// with a note. Only listings in review (proposed) can be reviewed.
 export const reviewListingWorkflow = createWorkflow(
   "review-listing",
   (input: ReviewListingInput) => {
     const listing = loadListingStep({
       listing_id: input.listing_id,
-      statuses: ["pending"],
+      statuses: ["proposed"],
     })
 
     const status = transform({ input }, ({ input }) =>
@@ -35,7 +34,6 @@ export const reviewListingWorkflow = createWorkflow(
       transform({ input, status }, ({ input, status }) => ({
         id: input.listing_id,
         data: {
-          status,
           reviewed_at: new Date(),
           review_note: input.note?.trim() || null,
         },
@@ -45,7 +43,7 @@ export const reviewListingWorkflow = createWorkflow(
     updateProductsWorkflow.runAsStep({
       input: transform({ listing, status }, ({ listing, status }) => ({
         selector: { id: listing.product!.id },
-        update: { status: PRODUCT_STATUS[status] as never },
+        update: { status: status as never },
       })),
     })
 

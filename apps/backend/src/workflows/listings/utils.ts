@@ -27,7 +27,6 @@ export const LISTING_FIELDS = [
 // The listing as Query returns it with LISTING_FIELDS
 export type ListingRecord = {
   id: string
-  status: ListingStatus
   photos: ListingPhoto[] | null
   amenities: string[] | null
   product?: {
@@ -35,7 +34,7 @@ export type ListingRecord = {
     title: string
     description: string | null
     handle: string
-    status: string
+    status: ListingStatus
     variants?: {
       id: string
       prices?: { amount: number; currency_code: string }[]
@@ -64,6 +63,10 @@ export const productImages = (photos: ListingPhoto[]) => ({
   thumbnail: photos[0]?.url ?? null,
 })
 
+// The listing's status: its product's
+export const listingStatus = (listing: ListingRecord): ListingStatus =>
+  listing.product?.status ?? "draft"
+
 // What the store and admin APIs return: the listing and its product fields
 // flattened. `withHost` adds the host's name and email (admin only).
 export const serializeListing = (
@@ -74,6 +77,7 @@ export const serializeListing = (
 
   return {
     ...fields,
+    status: listingStatus(listing),
     amenities: listing.amenities ?? [],
     photos: listing.photos ?? [],
     title: product?.title ?? "",

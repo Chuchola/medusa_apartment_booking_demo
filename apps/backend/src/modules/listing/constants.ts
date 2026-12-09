@@ -1,39 +1,28 @@
 // Values shared by the data model, the validators and the workflows. The
 // storefront wizard (apps/storefront/src/modules/listings/data.ts) mirrors them.
 
+// A listing's status is its product's status: draft (being written, or
+// closed by the host), proposed (in review), published (in search and
+// bookable), rejected (sent back with a note).
 export const LISTING_STATUSES = [
   "draft",
-  "pending",
+  "proposed",
   "published",
   "rejected",
-  // Hidden by the host: out of search and not bookable; reopening publishes it again
-  "closed",
 ] as const
 export type ListingStatus = (typeof LISTING_STATUSES)[number]
 
 // The host may change these. A listing in review is locked until it is
-// reviewed. Changes to a published or closed listing apply right away.
+// reviewed. Changes to a published listing apply right away.
 export const EDITABLE_STATUSES: ListingStatus[] = [
   "draft",
   "rejected",
   "published",
-  "closed",
 ]
 
-// Live listings (in search, or hidden by the host) must stay complete
-export const LIVE_STATUSES: ListingStatus[] = ["published", "closed"]
-
-// These can be sent to moderation
+// These can be sent to moderation. A closed listing is a draft again, so
+// opening it again goes through review too.
 export const SUBMITTABLE_STATUSES: ListingStatus[] = ["draft", "rejected"]
-
-// Product status for each listing status
-export const PRODUCT_STATUS: Record<ListingStatus, string> = {
-  draft: "draft",
-  pending: "proposed",
-  published: "published",
-  rejected: "rejected",
-  closed: "draft",
-}
 
 export const PROPERTY_TYPES = [
   "cottage",

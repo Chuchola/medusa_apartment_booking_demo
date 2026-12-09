@@ -4,6 +4,8 @@ import { LISTING_STATUSES } from "../../../modules/listing/constants"
 
 export const AdminGetListingsParams = z.object({
   status: z.enum(LISTING_STATUSES).optional(),
+  // The listing of one product (the product page's moderation widget)
+  product_id: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 })

@@ -46,6 +46,10 @@ export const ProductDetail = () => {
     throw error
   }
 
+  // @dtc: a host's listing shows only what applies to a stay; its variant,
+  // channel, shipping and catalog setup are fixed by the listing workflows
+  const isListing = product.metadata?.is_listing === true
+
   return (
     <LayoutComposer
       widgetsZonePrefix="product.details"
@@ -60,20 +64,31 @@ export const ProductDetail = () => {
             <LayoutComposer.Entry id="ProductMediaSection">
               <ProductMediaSection product={product} />
             </LayoutComposer.Entry>
-            <LayoutComposer.Entry id="ProductOptionSection">
-              <PermissionGuard permission="product_option:read">
-                <ProductOptionSection product={product} />
-              </PermissionGuard>
-            </LayoutComposer.Entry>
-            <LayoutComposer.Entry id="ProductVariantSection">
-              <PermissionGuard permission="product_variant:read">
-                <ProductVariantSection product={product} />
-              </PermissionGuard>
-            </LayoutComposer.Entry>
-            {detailPageDefaultEntries(product)}
+            {/* @dtc: not for listings */}
+            {!isListing && (
+              <LayoutComposer.Entry id="ProductOptionSection">
+                <PermissionGuard permission="product_option:read">
+                  <ProductOptionSection product={product} />
+                </PermissionGuard>
+              </LayoutComposer.Entry>
+            )}
+            {!isListing && (
+              <LayoutComposer.Entry id="ProductVariantSection">
+                <PermissionGuard permission="product_variant:read">
+                  <ProductVariantSection product={product} />
+                </PermissionGuard>
+              </LayoutComposer.Entry>
+            )}
+            {detailPageDefaultEntries(product, {
+              metadata: !isListing,
+              jsonView: !isListing,
+            })}
           </>
         ),
-        side: (
+        // @dtc: listings have no core side sections (the Listing widget sits there)
+        side: isListing ? (
+          <></>
+        ) : (
           <>
             <LayoutComposer.Entry id="ProductSalesChannelSection">
               <PermissionGuard permission="sales_channel:read">

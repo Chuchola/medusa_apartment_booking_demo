@@ -448,7 +448,10 @@
     "edit": {
       "header": "Edit Product",
       "description": "Edit the product details.",
-      "successToast": "Product {{title}} was successfully updated."
+      "successToast": "Product {{title}} was successfully updated.",
+      "rejectionReason": "Reason for rejecting",
+      "rejectionReasonHint": "The host sees this note and can fix the listing and send it for review again.",
+      "rejectionReasonRequired": "Tell the host what to fix."
     },
     "create": {
       "title": "Create Product",
@@ -598,7 +601,7 @@
     "productStatus": {
       "draft": "Draft",
       "published": "Published",
-      "proposed": "Proposed",
+      "proposed": "In review",
       "rejected": "Rejected"
     },
     "columns": {

@@ -27,6 +27,8 @@ const EditProductSchema = zod.object({
   material: zod.string().optional(),
   description: zod.string().optional(),
   discountable: zod.boolean(),
+  // @dtc: reason for rejecting a host's listing, sent as additional_data
+  review_note: zod.string().optional(),
 })
 
 export const EditProductForm = ({ product }: EditProductFormProps) => {
@@ -46,6 +48,7 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
       handle: product.handle || "",
       description: product.description || "",
       discountable: product.discountable,
+      review_note: "", // @dtc
     },
     schema: EditProductSchema,
     configs: configs,
@@ -54,8 +57,28 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
 
   const { mutateAsync, isPending } = useUpdateProduct(product.id)
 
+  // @dtc: rejecting a host's listing (a product with metadata.is_listing)
+  // asks for a reason; the host sees it as the review note
+  const isListing = product.metadata?.is_listing === true
+  const asksReason =
+    isListing &&
+    form.watch("status") === "rejected" &&
+    product.status !== "rejected"
+
   const handleSubmit = form.handleSubmit(async (data) => {
-    const { title, discountable, handle, status, ...optional } = data
+    // @dtc: review_note is not a product field
+    const { title, discountable, handle, status, review_note, ...optional } =
+      data
+
+    // @dtc
+    const reviewNote = review_note?.trim() ?? ""
+    if (asksReason && !reviewNote) {
+      form.setError("review_note", {
+        type: "required",
+        message: t("products.edit.rejectionReasonRequired"),
+      })
+      return
+    }
 
     const nullableData = transformNullableFormData(optional)
 
@@ -66,6 +89,10 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
         handle,
         status: status as HttpTypes.AdminProductStatus,
         ...nullableData,
+        // @dtc
+        ...(asksReason
+          ? { additional_data: { review_note: reviewNote } }
+          : {}),
       },
       {
         onSuccess: ({ product }) => {
@@ -129,6 +156,29 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
                   )
                 }}
               />
+              {/* @dtc: reason for rejecting a host's listing */}
+              {asksReason && (
+                <Form.Field
+                  control={form.control}
+                  name="review_note"
+                  render={({ field }) => {
+                    return (
+                      <Form.Item>
+                        <Form.Label>
+                          {t("products.edit.rejectionReason")}
+                        </Form.Label>
+                        <Form.Hint>
+                          {t("products.edit.rejectionReasonHint")}
+                        </Form.Hint>
+                        <Form.Control>
+                          <Textarea {...field} />
+                        </Form.Control>
+                        <Form.ErrorMessage />
+                      </Form.Item>
+                    )
+                  }}
+                />
+              )}
               <Form.Field
                 control={form.control}
                 name="title"

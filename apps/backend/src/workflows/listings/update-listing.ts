@@ -36,7 +36,7 @@ export type UpdateListingInput = {
   data: UpdateListingData
 }
 
-// Saves a wizard step of a draft, rejected, published or closed listing
+// Saves a wizard step of a draft, rejected or published listing
 // (a published one changes in the store right away). Title and description
 // go to the product, the price to its variant, photos to both, the rest to
 // the listing record.

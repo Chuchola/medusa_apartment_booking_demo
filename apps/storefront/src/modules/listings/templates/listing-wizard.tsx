@@ -64,9 +64,8 @@ import {
 const STATUS_LABEL: Record<Listing["status"], string> = {
   draft: "Draft",
   rejected: "Changes requested",
-  pending: "In review",
+  proposed: "In review",
   published: "Published",
-  closed: "Closed",
 }
 
 // The "flex" utility would beat the hidden attribute, so hidden steps swap it for "hidden"
@@ -286,7 +285,7 @@ function PreviewCard({
       <div className="rounded-md bg-surface-low border border-outline-variant p-gutter-md flex items-start gap-gutter-sm text-body-sm text-on-surface-variant">
         <Icon name="info" className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
         <span>
-          {status === "published" || status === "closed"
+          {status === "published"
             ? "Changes are saved at every step and show to travelers right away."
             : "Your draft is saved at every step. Nothing is public until our team approves it."}
         </span>
@@ -320,8 +319,8 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
   const photos = listing?.photos ?? []
   const last = step === LISTING_STEPS.length - 1
   const busy = pending || uploading > 0
-  // Published or closed: edits apply right away, no new review
-  const live = listing?.status === "published" || listing?.status === "closed"
+  // Published: edits apply right away, no new review
+  const live = listing?.status === "published"
 
   const refreshPreview = () => setPreview(previewOf(formRef.current, listing))
 
@@ -385,7 +384,7 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
       setError("Add at least one photo to submit.")
       return
     }
-    // A published or closed listing changes in place: save the step and go back
+    // A published listing changes in place: save the step and go back
     if (live) {
       const data = stepData(current.key, formRef.current!)
       startTransition(async () => {

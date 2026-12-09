@@ -1,20 +1,13 @@
 import { model } from "@medusajs/framework/utils"
 
-import {
-  BOOKING_MODES,
-  CANCELLATION_POLICIES,
-  LISTING_STATUSES,
-  PROPERTY_TYPES,
-} from "../constants"
+import { BOOKING_MODES, CANCELLATION_POLICIES, PROPERTY_TYPES } from "../constants"
 
 // A stay posted by a host (any customer). The linked product holds the title,
-// description, photos and nightly price, so search, the product page and the
-// cart keep working; this record holds everything a product has no field for.
-// The product's status mirrors `status`: draft, proposed (pending review),
-// published, rejected.
+// description, photos, nightly price and the status (draft, proposed,
+// published, rejected), so search, the product page and the cart keep
+// working; this record holds everything a product has no field for.
 const Listing = model.define("listing", {
   id: model.id({ prefix: "lst" }).primaryKey(),
-  status: model.enum([...LISTING_STATUSES]).default("draft"),
 
   // Details
   property_type: model.enum([...PROPERTY_TYPES]),

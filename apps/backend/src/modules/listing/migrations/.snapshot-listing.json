@@ -22,28 +22,6 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "'draft'",
-          "comment": null,
-          "enumItems": [
-            "draft",
-            "pending",
-            "published",
-            "rejected",
-            "closed"
-          ],
-          "mappedType": "enum"
-        },
         "property_type": {
           "name": "property_type",
           "type": "text",
