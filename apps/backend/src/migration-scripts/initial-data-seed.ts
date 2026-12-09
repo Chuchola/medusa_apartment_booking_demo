@@ -6,9 +6,12 @@ import {
   Modules,
   ProductStatus,
 } from "@medusajs/framework/utils";
+import { createListingWorkflow } from "../workflows/listings/create-listing";
+import { updateListingWorkflow } from "../workflows/listings/update-listing";
 import {
   createApiKeysWorkflow,
   createCollectionsWorkflow,
+  createCustomerAccountWorkflow,
   createInventoryLevelsWorkflow,
   createProductCategoriesWorkflow,
   createProductOptionsWorkflow,
@@ -107,6 +110,13 @@ export default async function initial_data_seed({
           payment_providers: ["pp_system_default"],
           metadata: DEFAULT_REGION_STORE_POLICIES,
         },
+        {
+          name: "United States",
+          currency_code: "usd",
+          countries: ["us"],
+          payment_providers: ["pp_system_default"],
+          metadata: DEFAULT_REGION_STORE_POLICIES,
+        },
       ],
     },
   });
@@ -115,7 +125,7 @@ export default async function initial_data_seed({
 
   logger.info("Seeding tax regions...");
   await createTaxRegionsWorkflow(container).run({
-    input: countries.map((country_code) => ({
+    input: [...countries, "us"].map((country_code) => ({
       country_code,
       provider_id: "tp_system",
     })),
@@ -838,4 +848,107 @@ export default async function initial_data_seed({
   });
 
   logger.info("Finished seeding inventory levels data.");
+
+  logger.info("Seeding users...");
+  const authModuleService = container.resolve(Modules.AUTH);
+
+  const createUser = async (customer: {
+    email: string;
+    password: string;
+    first_name: string;
+    last_name: string;
+  }) => {
+    const { email, password, ...names } = customer;
+    const { success, authIdentity, error } = await authModuleService.register(
+      "emailpass",
+      { body: { email, password } }
+    );
+    if (!success || !authIdentity) {
+      throw new Error(`Could not register ${email}: ${error}`);
+    }
+    const { result } = await createCustomerAccountWorkflow(container).run({
+      input: {
+        authIdentityId: authIdentity.id,
+        customerData: { email, ...names },
+      },
+    });
+    return result;
+  };
+
+  await createUser({
+    email: "customer@site.com",
+    password: "Customer",
+    first_name: "Alex",
+    last_name: "Mercer",
+  });
+  const provider = await createUser({
+    email: "provider@site.com",
+    password: "Provider",
+    first_name: "Elena",
+    last_name: "Vance",
+  });
+  logger.info("Finished seeding users.");
+
+  logger.info("Seeding draft listings...");
+  const listings = [
+    {
+      title: "Pine Hollow A-Frame",
+      description:
+        "A quiet A-frame cabin among tall pines, a short walk from the lake. Wake up to birdsong, cook in the full kitchen and end the day by the firepit.",
+      property_type: "aframe",
+      guests: 4,
+      bedrooms: 2,
+      beds: 2,
+      baths: 1,
+      price: 220,
+      address_1: "1420 Pine Hollow Road",
+      address_2: null,
+      city: "South Lake Tahoe",
+      province: "CA",
+      postal_code: "96150",
+      amenities: ["Fireplace", "Wi-Fi", "Full kitchen", "Firepit", "Lake or river access"],
+      cleaning_fee: 60,
+    },
+    {
+      title: "Blue Ridge Stone Cottage",
+      description:
+        "A restored stone cottage on a hillside above the valley, with a hot tub on the porch, a wood stove inside and hiking trails starting at the gate.",
+      property_type: "cottage",
+      guests: 2,
+      bedrooms: 1,
+      beds: 1,
+      baths: 1,
+      price: 180,
+      address_1: "87 Ridgecrest Lane",
+      address_2: "Cottage B",
+      city: "Asheville",
+      province: "NC",
+      postal_code: "28801",
+      amenities: ["Hot tub", "Fireplace", "Wi-Fi", "Hiking trail", "Self check-in"],
+      cleaning_fee: 45,
+    },
+  ];
+
+  for (const { title, description, property_type, guests, bedrooms, beds, baths, ...details } of listings) {
+    const { result: listing } = await createListingWorkflow(container).run({
+      input: {
+        customer_id: provider.id,
+        title,
+        description,
+        property_type,
+        guests,
+        bedrooms,
+        beds,
+        baths,
+      },
+    });
+    await updateListingWorkflow(container).run({
+      input: {
+        listing_id: listing.id,
+        customer_id: provider.id,
+        data: details,
+      },
+    });
+  }
+  logger.info("Finished seeding draft listings.");
 }
