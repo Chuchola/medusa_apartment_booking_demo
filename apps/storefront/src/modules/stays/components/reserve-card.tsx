@@ -21,9 +21,7 @@ import {
   plural,
   priceLines,
 } from "../data"
-
-const SELECT =
-  "appearance-none bg-transparent text-label-lg text-on-surface focus:outline-none pr-6 cursor-pointer disabled:cursor-default"
+import StayDatesPicker from "./stay-dates-picker"
 
 // Reserve card (+reserveCard) and, below lg, the bar pinned to the bottom
 // (+reserveBar). Dates come from the host's calendar; booking itself is not
@@ -68,10 +66,6 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
     : null
   const instant = stay.booking_mode === "instant"
   const open = days.length > 0
-  const nightOptions = Array.from(
-    { length: Math.max(0, maxNights - minNights + 1) },
-    (_, i) => minNights + i
-  )
 
   return (
     <>
@@ -98,58 +92,18 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
 
         {open ? (
           <div className="rounded border border-outline-variant divide-y divide-outline-variant">
-            <div className="grid grid-cols-2 divide-x divide-outline-variant">
-              <div className="relative flex flex-col px-gutter-lg py-gutter-sm">
-                <label htmlFor="checkin-select" className="text-label-md text-on-surface-variant">
-                  Check-in
-                </label>
-                <select
-                  id="checkin-select"
-                  value={checkIn}
-                  onChange={(e) => {
-                    setCheckIn(e.target.value)
-                    setRequested(false)
-                  }}
-                  className={SELECT}
-                  data-testid="checkin-select"
-                >
-                  {days.map((day) => (
-                    <option key={day} value={day}>
-                      {formatDay(day)}
-                    </option>
-                  ))}
-                </select>
-                <Icon
-                  name="chevronDown"
-                  className="w-4 h-4 text-on-surface-variant absolute right-gutter-md bottom-3 pointer-events-none"
-                />
-              </div>
-              <div className="relative flex flex-col px-gutter-lg py-gutter-sm">
-                <label htmlFor="nights-select" className="text-label-md text-on-surface-variant">
-                  Stay length
-                </label>
-                <select
-                  id="nights-select"
-                  value={length}
-                  onChange={(e) => {
-                    setNights(Number(e.target.value))
-                    setRequested(false)
-                  }}
-                  className={SELECT}
-                  data-testid="nights-select"
-                >
-                  {nightOptions.map((n) => (
-                    <option key={n} value={n}>
-                      {plural(n, "night")}
-                    </option>
-                  ))}
-                </select>
-                <Icon
-                  name="chevronDown"
-                  className="w-4 h-4 text-on-surface-variant absolute right-gutter-md bottom-3 pointer-events-none"
-                />
-              </div>
-            </div>
+            <StayDatesPicker
+              days={days}
+              nights={nightSet}
+              minNights={minNights}
+              checkIn={checkIn}
+              length={length}
+              onChange={(day, n) => {
+                setCheckIn(day)
+                setNights(n)
+                setRequested(false)
+              }}
+            />
             <div className="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm">
               <div>
                 <span id="guests-title" className="block text-label-md text-on-surface-variant">
