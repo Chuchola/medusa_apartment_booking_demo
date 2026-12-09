@@ -99,6 +99,11 @@ export async function retrieveListing(id: string): Promise<Listing | null> {
     .catch(() => null)
 }
 
+// Whether the signed-in user posted this listing: a host can't book their own stay
+export async function isOwnListing(id: string): Promise<boolean> {
+  return (await retrieveListing(id)) !== null
+}
+
 // The signed-in host's listings, newest first
 export async function listListings(): Promise<Listing[]> {
   const headers = await getAuthHeaders()

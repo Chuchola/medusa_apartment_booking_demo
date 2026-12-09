@@ -1,6 +1,8 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+
+import { isOwnListing } from "@lib/data/listings"
 
 import type { StayDetail } from "@lib/data/stays"
 import { FormAlert } from "@modules/common/components/form"
@@ -38,6 +40,26 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
   const length = Math.min(Math.max(nights, minNights), Math.max(maxNights, minNights))
   const [guests, setGuests] = useState(Math.min(2, stay.guests))
   const [requested, setRequested] = useState(false)
+  // The host looking at their own stay can't book it. Checked for whoever is
+  // signed in (key); undefined while the answer for them is on its way.
+  const ownerKey = person?.isHost ? `${person.email}:${stay.id}` : null
+  const [ownCheck, setOwnCheck] = useState<{ key: string; mine: boolean } | null>(null)
+  const own = ownerKey
+    ? ownCheck?.key === ownerKey
+      ? ownCheck.mine
+      : undefined
+    : false
+
+  useEffect(() => {
+    if (!ownerKey) return
+    let live = true
+    isOwnListing(stay.id)
+      .catch(() => false)
+      .then((mine) => live && setOwnCheck({ key: ownerKey, mine }))
+    return () => {
+      live = false
+    }
+  }, [ownerKey, stay.id])
 
   const lines = priceLines(stay, length)
   const today = new Date().toISOString().slice(0, 10)
@@ -187,11 +209,20 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
               </LocalizedClientLink>
             </p>
           </div>
+        ) : own ? (
+          <FormAlert tone="info" title="This is your listing" data-testid="reserve-own">
+            Hosts can&apos;t book their own stays, so booking is turned off
+            here. Guests see the dates and price above. To change them, open{" "}
+            <LocalizedClientLink href={ROUTES.listings} className="text-primary underline">
+              Your listings
+            </LocalizedClientLink>
+            .
+          </FormAlert>
         ) : (
           <div className="flex flex-col gap-gutter-sm">
             <button
               type="button"
-              disabled={!open || person === undefined || requested}
+              disabled={!open || person === undefined || own === undefined || requested}
               onClick={() => setRequested(true)}
               className={`${BTN.primary} w-full min-h-12`}
               data-testid="reserve-button"
@@ -209,7 +240,7 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
           </div>
         )}
 
-        {open && !requested && (
+        {open && !requested && !own && (
           <p className="text-body-sm text-on-surface-variant text-center">
             {[note, "You won't be charged yet"].filter(Boolean).join(" · ")}
           </p>
@@ -259,8 +290,8 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
               </span>
             )}
           </div>
-          <a href="#reserve" className={BTN.primary}>
-            Reserve
+          <a href="#reserve" className={own ? BTN.secondary : BTN.primary}>
+            {own ? "Your listing" : "Reserve"}
           </a>
         </div>
       </div>
