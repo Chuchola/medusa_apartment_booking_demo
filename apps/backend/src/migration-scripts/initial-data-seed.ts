@@ -7,6 +7,11 @@ import {
 } from "@medusajs/framework/utils";
 import { createListingWorkflow } from "../workflows/listings/create-listing";
 import { updateListingWorkflow } from "../workflows/listings/update-listing";
+import { submitListingWorkflow } from "../workflows/listings/submit-listing";
+import { reviewListingWorkflow } from "../workflows/listings/review-listing";
+import { productImages } from "../workflows/listings/utils";
+import { LISTING_MODULE } from "../modules/listing";
+import type ListingModuleService from "../modules/listing/service";
 import {
   createApiKeysWorkflow,
   createCustomerAccountWorkflow,
@@ -18,6 +23,7 @@ import {
   createTaxRegionsWorkflow,
   linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
+  updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows";
 
 export default async function initial_data_seed({
@@ -340,7 +346,7 @@ export default async function initial_data_seed({
   });
   logger.info("Finished seeding users.");
 
-  logger.info("Seeding draft listings...");
+  logger.info("Seeding published listings...");
   const listings = [
     {
       title: "Pine Hollow A-Frame",
@@ -359,6 +365,14 @@ export default async function initial_data_seed({
       postal_code: "96150",
       amenities: ["Fireplace", "Wi-Fi", "Full kitchen", "Firepit", "Lake or river access"],
       cleaning_fee: 60,
+      // Files in apps/backend/static
+      photos: [
+        "1796833041255-listing-lst_01M9DSCHH2PYDKXK0N98JD9AT7-1796833041238.jpg",
+        "1796833041442-listing-lst_01M9DSCHH2PYDKXK0N98JD9AT7-1796833041427.jpg",
+        "1796833041580-listing-lst_01M9DSCHH2PYDKXK0N98JD9AT7-1796833041566.jpg",
+        "1796833041709-listing-lst_01M9DSCHH2PYDKXK0N98JD9AT7-1796833041697.jpg",
+        "1796833041865-listing-lst_01M9DSCHH2PYDKXK0N98JD9AT7-1796833041851.jpg",
+      ],
     },
     {
       title: "Blue Ridge Stone Cottage",
@@ -377,10 +391,25 @@ export default async function initial_data_seed({
       postal_code: "28801",
       amenities: ["Hot tub", "Fireplace", "Wi-Fi", "Hiking trail", "Self check-in"],
       cleaning_fee: 45,
+      // Files in apps/backend/static
+      photos: [
+        "1796833023810-listing-lst_01M9DSCHSKFTAWHJZ6C3CZZAZC-1796833023781.jpg",
+        "1796833024055-listing-lst_01M9DSCHSKFTAWHJZ6C3CZZAZC-1796833024030.jpg",
+        "1796833024258-listing-lst_01M9DSCHSKFTAWHJZ6C3CZZAZC-1796833024232.jpg",
+        "1796833024440-listing-lst_01M9DSCHSKFTAWHJZ6C3CZZAZC-1796833024423.jpg",
+        "1796833024639-listing-lst_01M9DSCHSKFTAWHJZ6C3CZZAZC-1796833024621.jpg",
+      ],
     },
   ];
 
-  for (const { title, description, property_type, guests, bedrooms, beds, baths, ...details } of listings) {
+  // The photos are files kept in the repo (static): the listings point at
+  // them instead of uploading copies, so seeding again doesn't add files to
+  // static, and they are marked seeded so deleting them keeps the files
+  const fileModuleService = container.resolve(Modules.FILE);
+  const listingModuleService: ListingModuleService =
+    container.resolve(LISTING_MODULE);
+
+  for (const { title, description, property_type, guests, bedrooms, beds, baths, photos: photoFiles, ...details } of listings) {
     const { result: listing } = await createListingWorkflow(container).run({
       input: {
         customer_id: provider.id,
@@ -400,6 +429,37 @@ export default async function initial_data_seed({
         data: details,
       },
     });
+
+    const photos = await Promise.all(
+      photoFiles.map((file) => fileModuleService.retrieveFile(file))
+    ).then((files) => files.map(({ id, url }) => ({ id, url, seeded: true })));
+    // photos is a json column, typed as an object
+    await listingModuleService.updateListings({
+      id: listing.id,
+      photos: photos as unknown as Record<string, unknown>,
+    });
+    const {
+      data: [{ product }],
+    } = await query.graph({
+      entity: "listing",
+      fields: ["product.id"],
+      filters: { id: listing.id },
+    });
+    await updateProductsWorkflow(container).run({
+      input: {
+        selector: { id: product!.id },
+        update: productImages(photos),
+      },
+    });
+
+    // Published the way a real one is: the host submits it for review and
+    // moderation approves it
+    await submitListingWorkflow(container).run({
+      input: { listing_id: listing.id, customer_id: provider.id },
+    });
+    await reviewListingWorkflow(container).run({
+      input: { listing_id: listing.id, decision: "approve" },
+    });
   }
-  logger.info("Finished seeding draft listings.");
+  logger.info("Finished seeding published listings.");
 }

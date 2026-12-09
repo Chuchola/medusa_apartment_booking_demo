@@ -24,5 +24,3 @@ build
 !.yarn/versions
 
 .medusa
-# Files uploaded through the local File Module provider (profile photos)
-/static

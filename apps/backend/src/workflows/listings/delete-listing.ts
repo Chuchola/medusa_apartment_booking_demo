@@ -45,7 +45,9 @@ export const deleteListingWorkflow = createWorkflow(
     })
 
     const fileIds = transform({ listing }, ({ listing }) =>
-      ((listing.photos ?? []) as ListingPhoto[]).map((photo) => photo.id)
+      ((listing.photos ?? []) as ListingPhoto[])
+        .filter((photo) => !photo.seeded)
+        .map((photo) => photo.id)
     )
     // Files go last, once nothing points at them
     when({ fileIds }, ({ fileIds }) => fileIds.length > 0).then(() => {

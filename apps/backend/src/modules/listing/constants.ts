@@ -68,7 +68,9 @@ export const MAX_TITLE = 60
 export const MAX_PHOTOS = 20
 export const LISTING_CURRENCY = "usd"
 
-export type ListingPhoto = { id: string; url: string }
+// seeded: a photo of a seeded listing, a file kept in the repo (static) that
+// deleting the photo or the listing leaves in place
+export type ListingPhoto = { id: string; url: string; seeded?: boolean }
 
 // Availability: the nights hosted every week (0 = Sunday … 6 = Saturday, as
 // Date#getDay), how far ahead guests can book and how much notice the host

@@ -80,7 +80,7 @@ export const updateListingWorkflow = createWorkflow(
         const byId = new Map(current.map((photo) => [photo.id, photo]))
         photos = [...new Set(photo_ids)].map((id) => byId.get(id)!)
         removedFileIds = current
-          .filter((photo) => !photo_ids.includes(photo.id))
+          .filter((photo) => !photo_ids.includes(photo.id) && !photo.seeded)
           .map((photo) => photo.id)
       }
 
