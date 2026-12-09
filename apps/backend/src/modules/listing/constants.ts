@@ -69,3 +69,15 @@ export const MAX_PHOTOS = 20
 export const LISTING_CURRENCY = "usd"
 
 export type ListingPhoto = { id: string; url: string }
+
+// Availability: the nights hosted every week (0 = Sunday … 6 = Saturday, as
+// Date#getDay), how far ahead guests can book and how much notice the host
+// needs. Exceptions are date ranges that open or close nights against the
+// weekly ones.
+export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
+export const BOOKING_WINDOW_MONTHS = [3, 6, 12] as const
+export const ADVANCE_NOTICE_DAYS = [0, 1, 2, 7] as const
+export const EXCEPTION_TYPES = ["available", "unavailable"] as const
+export type ExceptionType = (typeof EXCEPTION_TYPES)[number]
+export const MAX_EXCEPTIONS = 100
+export const MAX_EXCEPTION_NOTE = 200

@@ -15,7 +15,11 @@ import {
   LISTING_CURRENCY,
   type ListingPhoto,
 } from "../../modules/listing/constants"
-import { updateListingStep } from "./steps/listing-records"
+import {
+  replaceAvailabilityExceptionsStep,
+  updateListingStep,
+  type AvailabilityExceptionData,
+} from "./steps/listing-records"
 import { loadListingStep } from "./steps/load-listing"
 import { productImages, withoutUndefined } from "./utils"
 
@@ -26,6 +30,9 @@ export type UpdateListingData = {
   price?: number
   // Photo ids in the new order; ids left out are deleted
   photo_ids?: string[]
+  // The whole new set of availability exceptions
+  availability_exceptions?: AvailabilityExceptionData[]
+  hosted_weekdays?: number[]
   // Listing fields
   [key: string]: unknown
 }
@@ -39,7 +46,7 @@ export type UpdateListingInput = {
 // Saves a wizard step of a draft, rejected or published listing
 // (a published one changes in the store right away). Title and description
 // go to the product, the price to its variant, photos to both, the rest to
-// the listing record.
+// the listing record, availability exceptions to their own records.
 export const updateListingWorkflow = createWorkflow(
   "update-listing",
   (input: UpdateListingInput) => {
@@ -51,7 +58,15 @@ export const updateListingWorkflow = createWorkflow(
     })
 
     const plan = transform({ input, listing }, ({ input, listing }) => {
-      const { title, description, price, photo_ids, ...fields } = input.data
+      const {
+        title,
+        description,
+        price,
+        photo_ids,
+        availability_exceptions,
+        hosted_weekdays,
+        ...fields
+      } = input.data
       const current = (listing.photos ?? []) as ListingPhoto[]
 
       let photos: ListingPhoto[] | undefined
@@ -72,7 +87,14 @@ export const updateListingWorkflow = createWorkflow(
       })
 
       return {
-        listing: withoutUndefined({ ...fields, photos }),
+        listing: withoutUndefined({
+          ...fields,
+          photos,
+          hosted_weekdays: hosted_weekdays
+            ? [...new Set(hosted_weekdays)].sort()
+            : undefined,
+        }),
+        exceptions: availability_exceptions ?? null,
         productId: listing.product!.id,
         product: Object.keys(product).length ? product : null,
         variantId: listing.product!.variants?.[0]?.id,
@@ -87,6 +109,15 @@ export const updateListingWorkflow = createWorkflow(
         data: plan.listing,
       }))
     )
+
+    when({ plan }, ({ plan }) => plan.exceptions !== null).then(() => {
+      replaceAvailabilityExceptionsStep(
+        transform({ input, plan }, ({ input, plan }) => ({
+          listing_id: input.listing_id,
+          exceptions: plan.exceptions!,
+        }))
+      )
+    })
 
     when({ plan }, ({ plan }) => !!plan.product).then(() => {
       updateProductsWorkflow.runAsStep({

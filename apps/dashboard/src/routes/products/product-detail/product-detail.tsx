@@ -6,6 +6,11 @@ import { LayoutComposer, detailPageDefaultEntries } from "../../../components/la
 import { useProduct } from "../../../hooks/api/products"
 import { ProductAttributeSection } from "./components/product-attribute-section"
 import { ProductGeneralSection } from "./components/product-general-section"
+import {
+  ProductListingBookingSection,
+  ProductListingPricingSection,
+  ProductListingSection,
+} from "./components/product-listing-section"
 import { ProductMediaSection } from "./components/product-media-section"
 import { ProductOptionSection } from "./components/product-option-section"
 import { ProductOrganizationSection } from "./components/product-organization-section"
@@ -61,6 +66,17 @@ export const ProductDetail = () => {
             <LayoutComposer.Entry id="ProductGeneralSection">
               <ProductGeneralSection product={product} />
             </LayoutComposer.Entry>
+            {/* @dtc: a listing's pricing and booking, above its photos */}
+            {isListing && (
+              <LayoutComposer.Entry id="ProductListingPricingSection">
+                <ProductListingPricingSection product={product} />
+              </LayoutComposer.Entry>
+            )}
+            {isListing && (
+              <LayoutComposer.Entry id="ProductListingBookingSection">
+                <ProductListingBookingSection product={product} />
+              </LayoutComposer.Entry>
+            )}
             <LayoutComposer.Entry id="ProductMediaSection">
               <ProductMediaSection product={product} />
             </LayoutComposer.Entry>
@@ -85,9 +101,11 @@ export const ProductDetail = () => {
             })}
           </>
         ),
-        // @dtc: listings have no core side sections (the Listing widget sits there)
+        // @dtc: a listing's side column is what the host entered
         side: isListing ? (
-          <></>
+          <LayoutComposer.Entry id="ProductListingSection">
+            <ProductListingSection product={product} />
+          </LayoutComposer.Entry>
         ) : (
           <>
             <LayoutComposer.Entry id="ProductSalesChannelSection">

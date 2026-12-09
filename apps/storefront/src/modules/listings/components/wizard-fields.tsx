@@ -81,12 +81,20 @@ export function ChoiceTile({
   name,
   choice,
   defaultChecked,
+  checked,
+  onChange,
   required,
+  form,
 }: {
   name: string
   choice: Choice
   defaultChecked?: boolean
+  // Controlled use
+  checked?: boolean
+  onChange?: () => void
   required?: boolean
+  // Another form's id: keeps the field out of the wizard's form data
+  form?: string
 }) {
   return (
     <label className="flex items-start gap-gutter-md p-gutter-md rounded-md border border-outline-variant bg-surface-lowest cursor-pointer hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/30 transition-colors duration-state-change">
@@ -95,7 +103,10 @@ export function ChoiceTile({
         name={name}
         value={choice.value}
         defaultChecked={defaultChecked}
+        checked={checked}
+        onChange={onChange}
         required={required}
+        form={form}
         className="sr-only peer"
       />
       {choice.icon && (

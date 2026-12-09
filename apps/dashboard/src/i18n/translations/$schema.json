@@ -1812,6 +1812,184 @@
           ],
           "additionalProperties": false
         },
+        "listing": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "pricingTitle": {
+              "type": "string"
+            },
+            "bookingTitle": {
+              "type": "string"
+            },
+            "loadError": {
+              "type": "string"
+            },
+            "host": {
+              "type": "string"
+            },
+            "submitted": {
+              "type": "string"
+            },
+            "reviewed": {
+              "type": "string"
+            },
+            "reviewNote": {
+              "type": "string"
+            },
+            "incomplete": {
+              "type": "string"
+            },
+            "propertyType": {
+              "type": "string"
+            },
+            "capacity": {
+              "type": "string"
+            },
+            "capacityValue": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "amenities": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "cleaningFee": {
+              "type": "string"
+            },
+            "booking": {
+              "type": "string"
+            },
+            "bookingValue": {
+              "type": "string"
+            },
+            "requestToBook": {
+              "type": "string"
+            },
+            "instantBook": {
+              "type": "string"
+            },
+            "availability": {
+              "type": "string"
+            },
+            "everyNight": {
+              "type": "string"
+            },
+            "bookingWindow_zero": {
+              "type": "string"
+            },
+            "bookingWindow_one": {
+              "type": "string"
+            },
+            "bookingWindow_two": {
+              "type": "string"
+            },
+            "bookingWindow_few": {
+              "type": "string"
+            },
+            "bookingWindow_many": {
+              "type": "string"
+            },
+            "bookingWindow_other": {
+              "type": "string"
+            },
+            "notice_zero": {
+              "type": "string"
+            },
+            "notice_one": {
+              "type": "string"
+            },
+            "notice_two": {
+              "type": "string"
+            },
+            "notice_few": {
+              "type": "string"
+            },
+            "notice_many": {
+              "type": "string"
+            },
+            "notice_other": {
+              "type": "string"
+            },
+            "sameDay": {
+              "type": "string"
+            },
+            "exceptions": {
+              "type": "string"
+            },
+            "exceptionsTitle": {
+              "type": "string"
+            },
+            "exceptionOpen": {
+              "type": "string"
+            },
+            "exceptionClosed": {
+              "type": "string"
+            },
+            "nights_zero": {
+              "type": "string"
+            },
+            "nights_one": {
+              "type": "string"
+            },
+            "nights_two": {
+              "type": "string"
+            },
+            "nights_few": {
+              "type": "string"
+            },
+            "nights_many": {
+              "type": "string"
+            },
+            "nights_other": {
+              "type": "string"
+            },
+            "cancellation": {
+              "type": "string"
+            },
+            "houseRules": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "pricingTitle",
+            "bookingTitle",
+            "loadError",
+            "host",
+            "submitted",
+            "reviewed",
+            "reviewNote",
+            "incomplete",
+            "propertyType",
+            "capacity",
+            "capacityValue",
+            "address",
+            "amenities",
+            "price",
+            "cleaningFee",
+            "booking",
+            "bookingValue",
+            "requestToBook",
+            "instantBook",
+            "availability",
+            "everyNight",
+            "sameDay",
+            "exceptions",
+            "exceptionsTitle",
+            "exceptionOpen",
+            "exceptionClosed",
+            "cancellation",
+            "houseRules"
+          ],
+          "additionalProperties": false
+        },
         "create": {
           "type": "object",
           "properties": {
@@ -3146,6 +3324,7 @@
         "domain",
         "list",
         "edit",
+        "listing",
         "create",
         "export",
         "import",

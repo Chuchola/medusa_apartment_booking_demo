@@ -1,11 +1,23 @@
 import { z } from "@medusajs/framework/zod"
 
 import {
+  addDays,
+  addMonths,
+  findOverlap,
+  isIsoDate,
+  todayIso,
+} from "../../../modules/listing/availability"
+import {
+  ADVANCE_NOTICE_DAYS,
   AMENITIES,
   BOOKING_MODES,
+  BOOKING_WINDOW_MONTHS,
   CANCELLATION_POLICIES,
   CHECK_IN_TIMES,
   CHECK_OUT_TIMES,
+  EXCEPTION_TYPES,
+  MAX_EXCEPTION_NOTE,
+  MAX_EXCEPTIONS,
   MAX_PHOTOS,
   MAX_PRICE,
   MAX_TITLE,
@@ -13,10 +25,61 @@ import {
   MIN_NIGHTS,
   PROPERTY_TYPES,
   US_STATES,
+  WEEKDAYS,
 } from "../../../modules/listing/constants"
 
 const count = (min: number, max: number) => z.number().int().min(min).max(max)
 const text = (max: number) => z.string().trim().min(1).max(max)
+const oneOf = (values: readonly number[], unit: string) =>
+  z
+    .number()
+    .int()
+    .refine((n) => values.includes(n), {
+      message: `Choose ${values.join(", ")} ${unit}.`,
+    })
+
+const day = z.string().refine(isIsoDate, "Use a YYYY-MM-DD date.")
+
+// One availability exception: the first and last night (inclusive)
+const AvailabilityException = z
+  .object({
+    start_date: day,
+    end_date: day,
+    type: z.enum(EXCEPTION_TYPES),
+    note: z.string().trim().max(MAX_EXCEPTION_NOTE).nullable().optional(),
+  })
+  .strict()
+  .refine((e) => e.end_date >= e.start_date, {
+    message: "The last night can't be before the first night.",
+    path: ["end_date"],
+  })
+
+// The listing's whole set of exceptions, replacing the saved one. Ranges may
+// not share a night. Past ones are allowed (a published listing's calendar
+// keeps them); none may end after the longest booking window, with a day of
+// slack for the host's time zone.
+const AvailabilityExceptions = z
+  .array(AvailabilityException)
+  .max(MAX_EXCEPTIONS)
+  .superRefine((exceptions, ctx) => {
+    const overlap = findOverlap(exceptions)
+    if (overlap) {
+      ctx.addIssue({
+        code: "custom",
+        message: `Exceptions from ${overlap[0].start_date} and ${overlap[1].start_date} share a night.`,
+      })
+    }
+    const last = addDays(
+      addMonths(todayIso(), Math.max(...BOOKING_WINDOW_MONTHS)),
+      1
+    )
+    if (exceptions.some((e) => e.end_date > last)) {
+      ctx.addIssue({
+        code: "custom",
+        message: `Exceptions must end by ${last}.`,
+      })
+    }
+  })
 
 // Wizard step 1 (details): starts the draft
 export const StoreCreateListing = z
@@ -54,15 +117,18 @@ export const StoreUpdateListing = StoreCreateListing.partial()
     // Booking rules
     check_in_time: z.enum(CHECK_IN_TIMES).optional(),
     check_out_time: z.enum(CHECK_OUT_TIMES).optional(),
-    min_nights: z
-      .number()
-      .int()
-      .refine((n) => (MIN_NIGHTS as readonly number[]).includes(n), {
-        message: `Choose ${MIN_NIGHTS.join(", ")} nights.`,
-      })
-      .optional(),
+    min_nights: oneOf(MIN_NIGHTS, "nights").optional(),
     cancellation_policy: z.enum(CANCELLATION_POLICIES).optional(),
     house_rules: z.string().trim().max(2000).nullable().optional(),
+    // Availability
+    hosted_weekdays: z
+      .array(z.number().int().min(0).max(6))
+      .min(1, "Pick at least one night of the week.")
+      .max(WEEKDAYS.length)
+      .optional(),
+    booking_window_months: oneOf(BOOKING_WINDOW_MONTHS, "months").optional(),
+    advance_notice_days: oneOf(ADVANCE_NOTICE_DAYS, "days").optional(),
+    availability_exceptions: AvailabilityExceptions.optional(),
     // Photos: ids in the new order, the first is the cover; ids left out are deleted
     photo_ids: z.array(z.string().min(1)).max(MAX_PHOTOS).optional(),
   })

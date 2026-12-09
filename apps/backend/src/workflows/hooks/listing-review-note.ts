@@ -12,7 +12,7 @@ type ReviewFields = {
 }
 
 // An admin may review a listing by changing its product's status on the
-// product form instead of the listing widget. The listing then records the
+// product form instead of POST /admin/listings/:id/review. The listing then records the
 // review: rejecting with a reason (additional_data.review_note, required by
 // src/api/utils/require-review-note.ts) saves it as the note to the host;
 // publishing a submitted listing clears the note. Other product updates

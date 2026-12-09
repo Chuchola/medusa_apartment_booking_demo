@@ -33,6 +33,12 @@ export type Listing = {
   min_nights: number
   cancellation_policy: "flexible" | "moderate" | "strict"
   house_rules: string | null
+  // Availability: weekdays hosted every week (0 = Sunday), how far ahead
+  // guests can book and the notice needed; exceptions override the weekdays
+  hosted_weekdays: number[]
+  booking_window_months: number
+  advance_notice_days: number
+  availability_exceptions: AvailabilityException[]
   photos: { id: string; url: string }[]
   submitted_at: string | null
   reviewed_at: string | null
@@ -41,6 +47,16 @@ export type Listing = {
   updated_at: string
   // Wizard steps still to fill before submitting
   missing: string[]
+}
+
+// A date range that opens or closes nights against the weekly ones. Dates are
+// calendar days ("2026-12-24"); end_date is the last night, inclusive.
+export type AvailabilityException = {
+  id?: string
+  start_date: string
+  end_date: string
+  type: "available" | "unavailable"
+  note: string | null
 }
 
 export type ListingResult =

@@ -274,6 +274,149 @@ medusaIntegrationTestRunner({
       })
     })
 
+    describe("availability", () => {
+      // Calendar days from today on, so the dates stay inside the booking window
+      const day = (offset: number) => {
+        const d = new Date()
+        d.setUTCDate(d.getUTCDate() + offset)
+        return d.toISOString().slice(0, 10)
+      }
+
+      it("defaults to every night, a 6-month window and a day's notice", async () => {
+        const created = await api.post("/store/listings", DETAILS, host)
+        expect(created.data.listing).toEqual(
+          expect.objectContaining({
+            hosted_weekdays: [0, 1, 2, 3, 4, 5, 6],
+            booking_window_months: 6,
+            advance_notice_days: 1,
+            availability_exceptions: [],
+          })
+        )
+      })
+
+      it("saves the weekly nights and replaces the exceptions", async () => {
+        const created = await api.post("/store/listings", DETAILS, host)
+        const id = created.data.listing.id
+
+        const saved = await api.post(
+          `/store/listings/${id}`,
+          {
+            hosted_weekdays: [6, 0, 5, 5],
+            booking_window_months: 12,
+            advance_notice_days: 2,
+            availability_exceptions: [
+              { start_date: day(40), end_date: day(42), type: "available", note: "Holiday week" },
+              { start_date: day(10), end_date: day(11), type: "unavailable" },
+            ],
+          },
+          host
+        )
+        expect(saved.data.listing).toEqual(
+          expect.objectContaining({
+            hosted_weekdays: [0, 5, 6],
+            booking_window_months: 12,
+            advance_notice_days: 2,
+            availability_exceptions: [
+              {
+                id: expect.stringMatching(/^avex_/),
+                start_date: day(10),
+                end_date: day(11),
+                type: "unavailable",
+                note: null,
+              },
+              expect.objectContaining({
+                start_date: day(40),
+                type: "available",
+                note: "Holiday week",
+              }),
+            ],
+          })
+        )
+
+        // Other steps leave them alone; a new set replaces the old one
+        const titled = await api.post(`/store/listings/${id}`, { title: "Renamed" }, host)
+        expect(titled.data.listing.availability_exceptions).toHaveLength(2)
+        const replaced = await api.post(
+          `/store/listings/${id}`,
+          {
+            availability_exceptions: [
+              { start_date: day(20), end_date: day(20), type: "unavailable", note: "" },
+            ],
+          },
+          host
+        )
+        expect(replaced.data.listing.availability_exceptions).toEqual([
+          expect.objectContaining({ start_date: day(20), end_date: day(20), note: null }),
+        ])
+        const cleared = await api.post(
+          `/store/listings/${id}`,
+          { availability_exceptions: [] },
+          host
+        )
+        expect(cleared.data.listing.availability_exceptions).toEqual([])
+      })
+
+      it("rejects invalid availability", async () => {
+        const created = await api.post("/store/listings", DETAILS, host)
+        const id = created.data.listing.id
+
+        for (const body of [
+          { hosted_weekdays: [] },
+          { hosted_weekdays: [7] },
+          { booking_window_months: 5 },
+          { advance_notice_days: 3 },
+          // Last night before the first
+          {
+            availability_exceptions: [
+              { start_date: day(5), end_date: day(4), type: "unavailable" },
+            ],
+          },
+          // Not a calendar day
+          {
+            availability_exceptions: [
+              { start_date: "2026-02-30", end_date: "2026-03-01", type: "unavailable" },
+            ],
+          },
+          // Shares a night
+          {
+            availability_exceptions: [
+              { start_date: day(5), end_date: day(8), type: "unavailable" },
+              { start_date: day(8), end_date: day(9), type: "available" },
+            ],
+          },
+          // Past the longest booking window
+          {
+            availability_exceptions: [
+              { start_date: day(400), end_date: day(400), type: "unavailable" },
+            ],
+          },
+        ]) {
+          const res = await api.post(`/store/listings/${id}`, body, host).catch(failed)
+          expect(res.status).toEqual(400)
+        }
+      })
+
+      it("deletes the exceptions with the listing", async () => {
+        const created = await api.post("/store/listings", DETAILS, host)
+        const id = created.data.listing.id
+        await api.post(
+          `/store/listings/${id}`,
+          {
+            availability_exceptions: [
+              { start_date: day(5), end_date: day(6), type: "unavailable" },
+            ],
+          },
+          host
+        )
+
+        await api.delete(`/store/listings/${id}`, host)
+        const left = await getContainer()
+          .resolve("listing")
+          .listAvailabilityExceptions({ listing_id: id })
+        expect(left).toEqual([])
+      })
+    })
+
     describe("your listings", () => {
       const publish = async () => {
         const id = await createComplete()

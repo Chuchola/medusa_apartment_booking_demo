@@ -137,7 +137,10 @@ mixin listingWizard()
         p(class="text-body-md text-on-surface-variant text-pretty") Seven short steps. Travelers can book once you publish.
       div(class="flex flex-wrap items-center gap-gutter-md")
         +designPreview("listing-preview", "form", { empty: "Empty", sample: "Example filled" }, "empty")
-        a(href=PAGES.listings class=BTN.ghost) Save & exit
+        //- Saves the current step, then opens Your listings
+        a(href=PAGES.listings class=BTN.secondary)
+          +icon("check", "w-4 h-4")
+          span Save & exit
 
     div(data-wizard-body class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px] gap-gutter-xl items-start")
       +wizardStepNav()

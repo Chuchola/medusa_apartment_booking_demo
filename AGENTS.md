@@ -24,8 +24,7 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 | Events / cron | `apps/backend/src/subscribers/`, `apps/backend/src/jobs/` | `@medusajs/framework` |
 | Product search index | `apps/backend/src/search/` | `@medusajs/framework` (`/types` `SearchTypes`) |
 | One-off scripts | `apps/backend/src/scripts/` (run with `medusa exec`) | `@medusajs/cli` |
-| Admin layout, core pages, menus | `apps/dashboard/src/` | [apps/dashboard/AGENTS.md](./apps/dashboard/AGENTS.md), [docs/admin-dashboard.md](./docs/admin-dashboard.md) |
-| Admin widgets / pages (extensions) | `apps/backend/src/admin/` (loaded by `apps/dashboard`) | `@medusajs/admin-sdk`, `@medusajs/ui`, `@medusajs/icons` |
+| Admin UI: layout, pages, sections, menus | `apps/dashboard/src/` | [apps/dashboard/AGENTS.md](./apps/dashboard/AGENTS.md), [docs/admin-dashboard.md](./docs/admin-dashboard.md) |
 | Module/plugin config | `apps/backend/medusa-config.ts` | `@medusajs/framework` |
 | Tests | `apps/backend/integration-tests/`, `src/**/__tests__/` | `@medusajs/test-utils` |
 | Storefront API calls | `apps/storefront/src/lib/data/` | `@medusajs/js-sdk`, `@medusajs/types` (`HttpTypes`) |
@@ -41,7 +40,6 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 │   │   ├── medusa-config.ts      # Medusa config: DB URL, CORS, secrets, modules
 │   │   ├── integration-tests/    # setup.js (Jest setupFiles) and http/*.spec.ts suites
 │   │   └── src/
-│   │       ├── admin/            # Admin dashboard extensions (widgets/, routes/, i18n/)
 │   │       ├── api/              # API routes: api/store/*, api/admin/* (file-based) + middlewares.ts
 │   │       ├── jobs/             # Scheduled jobs
 │   │       ├── links/            # Module links between modules
@@ -154,7 +152,7 @@ Most useful for this project:
 | `@medusajs/medusa` | Built-in API routes, core subscribers, module re-exports (`@medusajs/medusa/<module>`, `/core-flows`) |
 | `@medusajs/core-flows` | Prebuilt workflows/steps and their hooks — reuse these instead of calling module services directly |
 | `@medusajs/<module>` (`product`, `cart`, `order`, `pricing`, `inventory`, `payment`, `fulfillment`, ...) | That commerce module's data models, service methods, and gotchas |
-| `@medusajs/admin-sdk`, `@medusajs/ui`, `@medusajs/icons` | Admin widgets/routes and UI components |
+| `@medusajs/ui`, `@medusajs/icons` | UI components of the admin dashboard |
 | `@medusajs/js-sdk`, `@medusajs/types` | Storefront client config, store/auth namespaces, `HttpTypes` |
 | `@medusajs/test-utils` | `medusaIntegrationTestRunner`, `moduleIntegrationTestRunner` |
 | `@medusajs/eslint-plugin` | What each `@medusajs/*` lint rule enforces and how to fix it |
@@ -170,7 +168,7 @@ These are optional but strongly recommended — they give documentation-backed a
 **Agentic skills** ([docs](https://docs.medusajs.com/learn/introduction/build-with-llms-ai/agentic-skills)) — if the `medusa-dev` skills are listed as available, load them *before* writing code, not after:
 
 - `building-with-medusa` — any backend work: modules, API routes, workflows, data models, module links
-- `building-admin-dashboard-customizations` — anything under `apps/backend/src/admin`
+- `building-admin-dashboard-customizations` — not used here: the admin has no Admin SDK extensions (see Conventions)
 - `building-storefronts` — anything under `apps/storefront`
 - `db-generate` / `db-migrate` / `new-user` — the DB and user commands above
 
@@ -212,6 +210,7 @@ claude mcp add --transport http medusa-cloud https://cloud.medusajs.com/mcp # or
 
 - **Backend routing is file-based.** A store endpoint is `src/api/store/<path>/route.ts` exporting `GET`/`POST`/etc. Don't add a router or register routes manually.
 - **Business logic belongs in workflows**, not in route handlers. Routes resolve and run a workflow; workflows compose steps.
+- **All admin UI lives in `apps/dashboard`.** No Admin SDK extensions (widgets, UI routes, `apps/backend/src/admin`): a page, section or menu item for custom data is built in the dashboard copy, following [apps/dashboard/AGENTS.md](./apps/dashboard/AGENTS.md).
 - **Mutate commerce data through `core-flows` workflows**, not raw module service calls, so links, events, and inventory stay consistent.
 - Adding a task to `turbo.json` requires declaring its `outputs`, or Turbo will cache nothing/the wrong thing.
 

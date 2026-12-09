@@ -17,7 +17,6 @@ import {
   SelectField,
   TextAreaField,
 } from "@modules/common/components/form"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Icon from "@modules/layout/components/icon"
 import { announceSessionChange } from "@modules/layout/components/use-session-person"
 import {
@@ -30,6 +29,7 @@ import {
   TILE,
 } from "@modules/layout/site-map"
 
+import AvailabilityStep from "../components/availability-step"
 import {
   ChoiceTile,
   Counter,
@@ -56,8 +56,8 @@ import {
   type StepKey,
 } from "../data"
 
-// "Post a new listing" wizard, ported from design/pug/pages/16_new_listing_page.pug
-// without the availability step. Each "Next" checks the step and saves it to the
+// "Post a new listing" wizard, ported from design/pug/pages/16_new_listing_page.pug.
+// Each "Next" checks the step and saves it to the
 // draft (the first one creates it); photos upload as they are picked; the last
 // step sends the listing to moderation.
 
@@ -140,6 +140,13 @@ function stepData(key: StepKey, form: HTMLFormElement) {
         min_nights: parseInt(text("min_nights"), 10),
         cancellation_policy: text("cancellation_policy"),
         house_rules: text("house_rules") || null,
+      }
+    case "availability":
+      return {
+        hosted_weekdays: fd.getAll("hosted_weekdays").map(Number),
+        booking_window_months: num("booking_window_months"),
+        advance_notice_days: num("advance_notice_days"),
+        availability_exceptions: JSON.parse(text("availability_exceptions") || "[]"),
       }
     default:
       return null
@@ -307,6 +314,7 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
   const [pending, startTransition] = useTransition()
   const [uploading, setUploading] = useState(0)
   const [drag, setDrag] = useState(false)
+  const [weekdayError, setWeekdayError] = useState(false)
   const [preview, setPreview] = useState(() => previewOf(null, initial))
   const [capacity, setCapacity] = useState({
     guests: initial?.guests ?? 2,
@@ -344,8 +352,16 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
         ? `Write at least ${MIN_DESCRIPTION} characters.`
         : ""
     )
-    const fields = fieldset.querySelectorAll<HTMLInputElement>("input, select, textarea")
-    return Array.from(fields).every((field) => field.reportValidity())
+    // Fields with a form attribute (the exception form) aren't the wizard's
+    const fields = fieldset.querySelectorAll<HTMLInputElement>(
+      "input:not([form]), select, textarea"
+    )
+    if (!Array.from(fields).every((field) => field.reportValidity())) return false
+    if (current.key === "availability" && !fieldset.querySelector("[name=hosted_weekdays]:checked")) {
+      setWeekdayError(true)
+      return false
+    }
+    return true
   }
 
   // Saves the current step, then shows `target`
@@ -374,6 +390,34 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
       setStep(target)
       setReached((r) => Math.max(r, target))
       window.scrollTo({ top: 0, behavior: "smooth" })
+    })
+  }
+
+  const toListings = () => router.push(`/${countryCode}${ROUTES.listings}`)
+
+  // Saves the current step, then goes to "Your listings". Nothing to save
+  // (an untouched new listing, the photos step, a listing in review): just
+  // leaves. A step with a problem stays open with the problem shown.
+  const saveAndExit = () => {
+    setError(null)
+    const form = formRef.current!
+    const data = stepData(current.key, form)
+    const untouched =
+      !listing && !String(new FormData(form).get("title") ?? "").trim()
+    if (!data || untouched || listing?.status === "proposed") {
+      toListings()
+      return
+    }
+    if (!stepIsValid()) return
+
+    startTransition(async () => {
+      const result = listing
+        ? await updateListing(listing.id, data)
+        : await createListing(data)
+      if (!apply(result)) return
+      // The first draft makes the user a host: the header menu adds "Your listings"
+      if (!listing) announceSessionChange()
+      toListings()
     })
   }
 
@@ -457,12 +501,20 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
           <p className="text-body-md text-on-surface-variant text-pretty">
             {live
               ? "Each step is saved when you move on, and travelers see the changes right away."
-              : "Six short steps. Travelers can book once our team approves your listing."}
+              : "Seven short steps. Travelers can book once our team approves your listing."}
           </p>
         </div>
-        <LocalizedClientLink href={ROUTES.listings} className={BTN.ghost}>
-          Save &amp; exit
-        </LocalizedClientLink>
+        <button
+          type="button"
+          onClick={saveAndExit}
+          disabled={busy}
+          aria-busy={pending}
+          className={`${BTN.secondary} disabled:opacity-60`}
+          data-testid="listing-save-exit"
+        >
+          <Icon name="check" className="w-4 h-4" />
+          <span>Save &amp; exit</span>
+        </button>
       </div>
 
       {listing?.status === "rejected" && (
@@ -756,10 +808,17 @@ export default function ListingWizard({ listing: initial }: { listing: Listing |
             />
           </fieldset>
 
-          {/* 6 Photos */}
+          {/* 6 Availability */}
           <fieldset data-step={5} hidden={step !== 5} className={step === 5 ? STEP : "hidden"}>
-            <legend className="sr-only">Photos</legend>
+            <legend className="sr-only">Availability</legend>
             <StepHeading index={5} />
+            <AvailabilityStep listing={listing} showWeekdayError={weekdayError} />
+          </fieldset>
+
+          {/* 7 Photos */}
+          <fieldset data-step={6} hidden={step !== 6} className={step === 6 ? STEP : "hidden"}>
+            <legend className="sr-only">Photos</legend>
+            <StepHeading index={6} />
             <label
               htmlFor="listing-photos"
               data-drag={drag}

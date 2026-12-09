@@ -28,11 +28,11 @@ Mark new deviations in code with a `// @dtc:` comment and list them here.
 
 - `package.json`: own name, scripts and dependencies (no `workspace:*`, no root-hoisted tools);
   `@tanstack/query-core` added explicitly; `@ariakit/react` pinned to `0.4.44` (upstream lock).
-- `vite.config.mts`: rewritten. Loads extensions from `../backend/src/admin`
-  (`VITE_MEDUSA_PROJECT`), port 5173 with `strictPort` (the origin in `ADMIN_CORS` / `AUTH_CORS`),
+- `vite.config.mts`: rewritten. `admin-vite-plugin` with no sources (the project has no Admin SDK
+  extensions; the plugin only provides the empty `virtual:medusa/*` modules `src/app.tsx` imports),
+  port 5173 with `strictPort` (the origin in `ADMIN_CORS` / `AUTH_CORS`),
   `__MAX_UPLOAD_FILE_SIZE__` from `VITE_MEDUSA_MAX_UPLOAD_FILE_SIZE` (default 1 MB as upstream),
-  `resolve.dedupe` for React, router, query, i18n and `@medusajs/ui` (extensions import them from
-  `apps/backend/node_modules`), no `vite-plugin-inspect`.
+  no `vite-plugin-inspect`.
 - `src/index.css`: `@source` points at `node_modules/@medusajs/ui/dist` instead of the monorepo's
   `design-system/ui/src`.
 - `src/lib/table/filter-utils.ts`: `DataTableFilterType` / `DataTableFilterOption` copied locally
@@ -46,7 +46,13 @@ Mark new deviations in code with a `// @dtc:` comment and list them here.
   keys `products.edit.rejectionReason*` in `en.json`, `uk.json` and `$schema.json`.
 - `src/routes/products/product-detail/product-detail.tsx`: a host's listing (`metadata.is_listing`)
   hides the Options, Variants, Metadata, JSON, Sales Channels, Shipping configuration, Organize
-  and Attributes sections.
+  and Attributes sections; its main column adds the Pricing and Booking & availability sections
+  above Media, its side column is the Listing section.
+- New: `src/routes/products/product-detail/components/product-listing-section/` (the Listing
+  sections: Listing with the host, review and details; Pricing; Booking & availability with the
+  exceptions) and `src/hooks/api/listings.tsx`
+  (`useProductListing`, `GET /admin/listings?product_id=`); keys `products.listing.*` in
+  `en.json`, `uk.json` and `$schema.json`.
 - `src/i18n/translations/en.json`, `uk.json`: product status `proposed` reads "In review" /
   "На модерації" (a host's listing waiting for moderation).
 

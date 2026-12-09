@@ -1,5 +1,7 @@
 import {
   LISTING_CURRENCY,
+  WEEKDAYS,
+  type ExceptionType,
   type ListingPhoto,
   type ListingStatus,
 } from "../../modules/listing/constants"
@@ -8,6 +10,11 @@ import {
 // nightly price) and its host
 export const LISTING_FIELDS = [
   "*",
+  "availability_exceptions.id",
+  "availability_exceptions.start_date",
+  "availability_exceptions.end_date",
+  "availability_exceptions.type",
+  "availability_exceptions.note",
   "product.id",
   "product.title",
   "product.description",
@@ -29,6 +36,14 @@ export type ListingRecord = {
   id: string
   photos: ListingPhoto[] | null
   amenities: string[] | null
+  hosted_weekdays: number[] | null
+  availability_exceptions?: ({
+    id: string
+    start_date: string
+    end_date: string
+    type: ExceptionType
+    note: string | null
+  } | null)[]
   product?: {
     id: string
     title: string
@@ -73,13 +88,25 @@ export const serializeListing = (
   listing: ListingRecord,
   { withHost = false }: { withHost?: boolean } = {}
 ) => {
-  const { product, customer, ...fields } = listing
+  const { product, customer, availability_exceptions, ...fields } = listing
 
   return {
     ...fields,
     status: listingStatus(listing),
     amenities: listing.amenities ?? [],
     photos: listing.photos ?? [],
+    hosted_weekdays: listing.hosted_weekdays ?? [...WEEKDAYS],
+    // In date order
+    availability_exceptions: (availability_exceptions ?? [])
+      .filter((e): e is NonNullable<typeof e> => !!e)
+      .map(({ id, start_date, end_date, type, note }) => ({
+        id,
+        start_date,
+        end_date,
+        type,
+        note,
+      }))
+      .sort((a, b) => (a.start_date < b.start_date ? -1 : 1)),
     title: product?.title ?? "",
     description: product?.description ?? "",
     handle: product?.handle ?? null,
