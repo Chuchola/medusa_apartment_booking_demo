@@ -9,9 +9,7 @@
  * a deterministic handle, and existing handles are skipped.
  */
 import {
-  createCollectionsWorkflow,
   createProductOptionsWorkflow,
-  createProductTagsWorkflow,
   createProductsWorkflow,
 } from '@medusajs/medusa/core-flows'
 import {
@@ -56,14 +54,13 @@ const TYPES = [
   'Overshirt', 'Cap', 'Socks', 'Tote', 'Beanie',
 ]
 
-const COLLECTIONS = ['Summer Essentials', 'Winter Layers', 'Everyday Basics', 'Limited Run']
-const TAGS = ['sale', 'new-arrival', 'organic', 'unisex', 'bestseller', 'last-chance']
-
 /**
- * Extra shared options, so the store page's option facet shows more than the
- * Size and Color the initial seed creates.
+ * Shared options for the demo products, created if missing, so the store
+ * page's option facet has several options to show.
  */
-const EXTRA_OPTIONS = [
+const SHARED_OPTIONS = [
+  { title: 'Size', values: ['S', 'M', 'L', 'XL'] },
+  { title: 'Color', values: ['Black', 'White'] },
   { title: 'Material', values: ['Cotton', 'Linen', 'Merino', 'Fleece'] },
   { title: 'Fit', values: ['Regular', 'Slim', 'Relaxed'] },
   { title: 'Sleeve', values: ['Short', 'Long'] },
@@ -102,10 +99,6 @@ export default async function seedDemoProducts({ container }: ExecArgs) {
     entity: 'shipping_profile',
     fields: ['id'],
   })
-  const { data: categories } = await query.graph({
-    entity: 'product_category',
-    fields: ['id', 'name'],
-  })
   const { data: stores } = await query.graph({
     entity: 'store',
     fields: ['id', 'supported_currencies.currency_code'],
@@ -138,56 +131,16 @@ export default async function seedDemoProducts({ container }: ExecArgs) {
     `Seeding into "${salesChannel.name}" with currencies: ${currencyCodes.join(', ')}`
   )
 
-  // ---- Collections, tags and extra options --------------------------------
+  // ---- Shared options -----------------------------------------------------
 
-  const { data: existingCollections } = await query.graph({
-    entity: 'product_collection',
-    fields: ['id', 'title'],
-  })
-  const missingCollections = COLLECTIONS.filter(
-    (title) => !existingCollections.some((collection) => collection.title === title)
-  )
-
-  if (missingCollections.length) {
-    await createCollectionsWorkflow(container).run({
-      input: { collections: missingCollections.map((title) => ({ title })) },
-    })
-    logger.info(`Created ${missingCollections.length} collection(s)`)
-  }
-
-  const { data: allCollections } = await query.graph({
-    entity: 'product_collection',
-    fields: ['id', 'title'],
-  })
-
-  const { data: existingTags } = await query.graph({
-    entity: 'product_tag',
-    fields: ['id', 'value'],
-  })
-  const missingTags = TAGS.filter(
-    (value) => !existingTags.some((tag) => tag.value === value)
-  )
-
-  if (missingTags.length) {
-    await createProductTagsWorkflow(container).run({
-      input: { product_tags: missingTags.map((value) => ({ value })) },
-    })
-    logger.info(`Created ${missingTags.length} tag(s)`)
-  }
-
-  const { data: allTags } = await query.graph({
-    entity: 'product_tag',
-    fields: ['id', 'value'],
-  })
-
-  // Shared (non-exclusive) options, the way the initial seed defines them.
+  // Shared (non-exclusive) options, reused across products.
   const { data: existingOptions } = await query.graph({
     entity: 'product_option',
     fields: ['id', 'title', 'values.value'],
     filters: { is_exclusive: false },
   })
 
-  const missingOptions = EXTRA_OPTIONS.filter(
+  const missingOptions = SHARED_OPTIONS.filter(
     (option) => !existingOptions.some((existing) => existing.title === option.title)
   )
 
@@ -219,7 +172,7 @@ export default async function seedDemoProducts({ container }: ExecArgs) {
   if (!sizeOption) {
     throw new MedusaError(
       MedusaError.Types.NOT_FOUND,
-      'No shared "Size" option found. Run the initial data seed first.'
+      'No shared "Size" option found.'
     )
   }
 
@@ -276,9 +229,6 @@ export default async function seedDemoProducts({ container }: ExecArgs) {
       combinations = next
     }
 
-    const collection = pick(allCollections)
-    const chosenTags = pickSome(allTags, 3)
-    const chosenCategories = pickSome(categories, 2)
     const thumbnail = pick(IMAGES)
     const basePrice = 10 + Math.floor(random() * 90)
 
@@ -292,9 +242,6 @@ export default async function seedDemoProducts({ container }: ExecArgs) {
       images: [{ url: thumbnail }],
       weight: 300 + Math.floor(random() * 500),
       shipping_profile_id: shippingProfile.id,
-      collection_id: collection?.id,
-      tag_ids: chosenTags.map((tag) => tag.id as string),
-      category_ids: chosenCategories.map((category) => category.id as string),
       sales_channels: [{ id: salesChannel.id }],
       options: chosenOptions.map((option) => ({ id: option.id })),
       variants: combinations.map((combination) => ({
