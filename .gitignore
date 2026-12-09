@@ -19,6 +19,7 @@ coverage
 # Next.js
 **/.next/
 **/out/
+apps/storefront/tsconfig.tsbuildinfo
 
 # Production
 **/build
