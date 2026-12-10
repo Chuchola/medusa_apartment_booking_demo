@@ -21,6 +21,7 @@ import {
   plural,
   priceLines,
 } from "../data"
+import MessageHost from "./message-host"
 import StayDatesPicker from "./stay-dates-picker"
 
 // Reserve card (+reserveCard) and, below lg, the bar pinned to the bottom
@@ -183,6 +184,12 @@ export default function ReserveCard({ stay }: { stay: StayDetail }) {
             >
               {instant ? "Reserve stay" : "Request to book"}
             </button>
+            {/* Questions before booking: opens an inquiry with the host */}
+            <MessageHost
+              stay={stay}
+              className="w-full min-h-12"
+              testId="reserve-message-host"
+            />
             {/* Placeholder: bookings aren't built yet */}
             {requested && (
               <FormAlert tone="info" title="Booking opens soon" data-testid="reserve-soon">

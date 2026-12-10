@@ -24,8 +24,17 @@ const MAX_MESSAGE = 2000
 // "Message host" on the stay page: a guest writes to the host before booking.
 // The first message starts an inquiry; later ones join the same conversation.
 // Sending opens it in the inbox. Guests log in first; hosts don't see it on
-// their own stay.
-export default function MessageHost({ stay }: { stay: StayDetail }) {
+// their own stay. Shown in the host section and, full width, in the reserve
+// card.
+export default function MessageHost({
+  stay,
+  className = "shrink-0",
+  testId = "message-host",
+}: {
+  stay: StayDetail
+  className?: string
+  testId?: string
+}) {
   const person = useSessionPerson()
   const router = useRouter()
   const { countryCode } = useParams()
@@ -66,8 +75,8 @@ export default function MessageHost({ stay }: { stay: StayDetail }) {
     return (
       <LocalizedClientLink
         href={ROUTES.signIn}
-        className={`${BTN.secondary} shrink-0`}
-        data-testid="message-host"
+        className={`${BTN.secondary} ${className}`}
+        data-testid={testId}
       >
         <Icon name="chat" className="w-5 h-5" strokeWidth={1.75} />
         <span>Log in to message host</span>
@@ -95,8 +104,8 @@ export default function MessageHost({ stay }: { stay: StayDetail }) {
         type="button"
         onClick={() => setOpen(true)}
         disabled={person === undefined}
-        className={`${BTN.secondary} shrink-0`}
-        data-testid="message-host"
+        className={`${BTN.secondary} ${className}`}
+        data-testid={testId}
       >
         <Icon name="chat" className="w-5 h-5" strokeWidth={1.75} />
         <span>Message host</span>
