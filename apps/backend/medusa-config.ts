@@ -24,6 +24,9 @@ module.exports = defineConfig({
   // Stays posted by hosts, linked to a product and to the host customer
   modules: [
     { resolve: './src/modules/listing' },
+    // Deals between guests and hosts: bookings, messages, state history
+    // (docs/booking-architecture.md)
+    { resolve: './src/modules/transaction' },
     ...(testUploadDir
       ? [
           {
