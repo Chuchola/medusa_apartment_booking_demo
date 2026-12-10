@@ -10,6 +10,9 @@ export type Person = {
   avatarUrl: string | null
   // Has posted a listing: gets the host's menu items (userMenu)
   isHost: boolean
+  // Messages they haven't read, as guest and as host: the dot on the inbox
+  // icons. The session route fills it in; 0 elsewhere.
+  unreadMessages: number
 }
 
 export const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
@@ -28,5 +31,6 @@ export const toPerson = (customer: HttpTypes.StoreCustomer): Person => {
     email: customer.email,
     avatarUrl: typeof avatarUrl === "string" && avatarUrl ? avatarUrl : null,
     isHost: customer.metadata?.has_listing === true,
+    unreadMessages: 0,
   }
 }

@@ -335,8 +335,15 @@ export type StayDetail = Stay & {
   available_nights: string[]
 }
 
-const publicHost = (
-  customer: StayDetailRecord["customer"]
+// A customer as other people see them: first name, last initial, photo. The
+// stay page shows its host this way, the inbox both sides.
+export const publicHost = (
+  customer: {
+    first_name: string | null
+    last_name: string | null
+    metadata: Record<string, unknown> | null
+    created_at?: string | Date
+  } | null | undefined
 ): StayHost | null => {
   if (!customer) {
     return null

@@ -67,6 +67,9 @@ export const SCHEDULED_TRANSITION_STATUSES = [
 export type ScheduledTransitionStatus =
   (typeof SCHEDULED_TRANSITION_STATUSES)[number]
 
+// Longest message a person can send
+export const MAX_MESSAGE_LENGTH = 2000
+
 // How long the host has to answer a request; if check-in is sooner, the
 // deadline is this long before check-in
 export const RESPONSE_DEADLINE_HOURS = 24

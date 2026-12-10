@@ -9,9 +9,11 @@ import AccountSidebar from "../components/account-sidebar"
 // Account frame (+accountPage in design/pug/components/account/account.pug): heading, side column, content
 const AccountLayout = ({
   customer,
+  unreadMessages,
   children,
 }: {
   customer: HttpTypes.StoreCustomer
+  unreadMessages: number
   children: React.ReactNode
 }) => {
   return (
@@ -22,7 +24,7 @@ const AccountLayout = ({
       <AccountHeading />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
         <div className="lg:col-span-4 xl:col-span-3 flex flex-col">
-          <AccountSidebar customer={customer} />
+          <AccountSidebar customer={customer} unreadMessages={unreadMessages} />
         </div>
         <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-gutter-xl min-w-0">
           {children}

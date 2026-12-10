@@ -5,7 +5,7 @@ import Icon, { type IconName } from "@modules/layout/components/icon"
 import { BADGE, BTN, CONTAINER, ROUTES, TILE } from "@modules/layout/site-map"
 import { TYPE_LABELS } from "@modules/search/params"
 
-import ComingSoonButton from "../components/coming-soon-button"
+import MessageHost from "../components/message-host"
 import ReserveCard from "../components/reserve-card"
 import StayActions from "../components/stay-actions"
 import StayGallery from "../components/stay-gallery"
@@ -26,8 +26,8 @@ const hostPerson = (host: NonNullable<StayDetail["host"]>) => ({
   avatarUrl: host.avatar_url,
 })
 
-// Stay page (design/05_stay_detail_page). Reviews, saving and messaging the
-// host aren't built yet: their spots hold placeholders.
+// Stay page (design/05_stay_detail_page). Reviews and saving aren't built
+// yet: their spots hold placeholders.
 export default function StayPage({ stay }: { stay: StayDetail }) {
   const location = [stay.city, stay.province].filter(Boolean).join(", ")
   const typeLabel = TYPE_LABELS[stay.property_type] ?? "Stay"
@@ -222,14 +222,7 @@ export default function StayPage({ stay }: { stay: StayDetail }) {
                   )}
                 </div>
               </div>
-              {/* Placeholder until the inbox is built */}
-              <ComingSoonButton
-                label="Message host"
-                icon="chat"
-                soon="Messaging opens soon"
-                className={`${BTN.secondary} shrink-0`}
-                data-testid="message-host"
-              />
+              <MessageHost stay={stay} />
             </section>
           )}
         </div>

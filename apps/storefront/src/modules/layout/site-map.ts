@@ -154,6 +154,10 @@ export const ACCOUNT_PAGES: Record<
     title: "Account settings",
     text: "Your photo, name, email, phone, password and payment methods. Payouts appear once you post a listing.",
   },
+  [ROUTES.inbox]: {
+    title: "Inbox",
+    text: "Messages with hosts about your stays and, once you host, with guests about your listings.",
+  },
   [ROUTES.listings]: {
     eyebrow: "Hosting",
     title: "Your listings",

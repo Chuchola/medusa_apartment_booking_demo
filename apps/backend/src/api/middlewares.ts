@@ -16,6 +16,11 @@ import {
   StoreUpdateListing,
 } from './store/listings/validators'
 import { StoreGetStaysParams } from './store/stays/validators'
+import {
+  StoreCreateTransaction,
+  StoreCreateTransactionMessage,
+  StoreGetTransactionsParams,
+} from './store/transactions/validators'
 
 import { z } from '@medusajs/framework/zod'
 
@@ -76,6 +81,26 @@ export default defineMiddlewares({
       matcher: '/store/listings/:id/photos',
       bodyParser: { sizeLimit: '8mb' },
       middlewares: [validateAndTransformBody(StoreAddListingPhoto)],
+    },
+    // Inbox: conversations between a guest and a host (transactions)
+    {
+      matcher: '/store/transactions*',
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    {
+      method: ['GET'],
+      matcher: '/store/transactions',
+      middlewares: [validateAndTransformQuery(StoreGetTransactionsParams, {})],
+    },
+    {
+      method: ['POST'],
+      matcher: '/store/transactions',
+      middlewares: [validateAndTransformBody(StoreCreateTransaction)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/store/transactions/:id/messages',
+      middlewares: [validateAndTransformBody(StoreCreateTransactionMessage)],
     },
     // Listing moderation (admin routes require a signed-in user by default)
     {

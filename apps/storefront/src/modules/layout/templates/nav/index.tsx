@@ -3,6 +3,7 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import HeaderDropdown from "@modules/layout/components/header-dropdown"
 import Icon from "@modules/layout/components/icon"
+import DotIcon from "@modules/layout/components/unread-dot"
 import Avatar from "@modules/layout/components/avatar"
 import Logo from "@modules/layout/components/logo"
 import NavLink from "@modules/layout/components/nav-link"
@@ -55,8 +56,9 @@ function UserMenuList({ person }: { person: Person }) {
         ) : (
           <li key={item.key}>
             <NavLink href={item.href} className={MENU_ITEM}>
-              <Icon
+              <DotIcon
                 name={item.icon}
+                dot={item.key === "inbox" && person.unreadMessages > 0}
                 className="w-5 h-5 text-on-surface-variant shrink-0"
                 strokeWidth={1.75}
               />
@@ -195,10 +197,22 @@ function UserActions({ size, person }: { size: Size; person: Person }) {
       )}
       <NavLink
         href={ROUTES.inbox}
-        aria-label="Inbox"
+        aria-label={
+          person.unreadMessages > 0
+            ? `Inbox, ${person.unreadMessages} unread`
+            : "Inbox"
+        }
         className={`relative ${BTN.icon}`}
+        data-testid="nav-inbox"
       >
         <Icon name="chat" className="w-5 h-5 text-on-surface-variant" />
+        {person.unreadMessages > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-surface-lowest"
+            data-testid="unread-dot"
+          />
+        )}
       </NavLink>
       {size !== "mobile" ? (
         <HeaderDropdown

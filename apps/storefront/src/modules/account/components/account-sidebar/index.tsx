@@ -3,6 +3,7 @@ import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Avatar from "@modules/layout/components/avatar"
 import Icon from "@modules/layout/components/icon"
+import DotIcon from "@modules/layout/components/unread-dot"
 import NavLink from "@modules/layout/components/nav-link"
 import SignOutButton from "@modules/layout/components/sign-out-button"
 import { toPerson } from "@modules/layout/lib/person"
@@ -27,8 +28,11 @@ const COUNT =
 
 export default function AccountSidebar({
   customer,
+  unreadMessages,
 }: {
   customer: HttpTypes.StoreCustomer
+  // Messages not read yet: a dot on the Inbox icon
+  unreadMessages: number
 }) {
   const person = toPerson(customer)
   const counts: Partial<Record<UserMenuKey, number>> = {
@@ -50,7 +54,12 @@ export default function AccountSidebar({
                 href={item.href}
                 className={`${CHIP.base} ${CHIP.off} min-h-10 aria-[current=page]:bg-primary aria-[current=page]:border-primary aria-[current=page]:text-on-primary`}
               >
-                <Icon name={item.icon} className="w-4 h-4" strokeWidth={1.75} />
+                <DotIcon
+                  name={item.icon}
+                  dot={item.key === "inbox" && unreadMessages > 0}
+                  className="w-4 h-4"
+                  strokeWidth={1.75}
+                />
                 <span>{item.label}</span>
                 {!!counts[item.key] && (
                   <span className="tabular-nums opacity-80">
@@ -91,8 +100,9 @@ export default function AccountSidebar({
               ) : (
                 <li key={item.key}>
                   <NavLink href={item.href} className={ITEM}>
-                    <Icon
+                    <DotIcon
                       name={item.icon}
+                      dot={item.key === "inbox" && unreadMessages > 0}
                       className="w-5 h-5 shrink-0"
                       strokeWidth={1.75}
                     />

@@ -31,7 +31,14 @@ const Transaction = model
     delete: ["booking", "messages", "transitions", "scheduled_transitions"],
   })
   .indexes([
-    { on: ["customer_id", "listing_id", "state"] },
+    // A guest has one open inquiry per listing: writing again adds to it
+    {
+      name: "IDX_transaction_open_inquiry_unique",
+      on: ["customer_id", "listing_id"],
+      unique: true,
+      where: "state = 'inquiry' AND deleted_at IS NULL",
+    },
+    { on: ["customer_id", "state"] },
     { on: ["provider_id", "state"] },
     { on: ["listing_id"] },
   ])
